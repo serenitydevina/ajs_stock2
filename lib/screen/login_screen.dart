@@ -1,4 +1,6 @@
 import 'package:ajs_stock2/screen/register_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -13,6 +15,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
+  final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
 
 
   @override
@@ -45,6 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Form(
+                  key: _formKey,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -151,9 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 
                 children: [
                   ElevatedButton(
-                    onPressed: () {
-                     
-                    },
+                    onPressed: _login,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
                       shape: RoundedRectangleBorder(
@@ -174,5 +177,53 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+  }
+  void _login() async{
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    setState(() => _isLoading = true);
+    try{
+      final userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(email: _emailController.text, password: _passwordController.text);
+      final doc = await FirebaseFirestore.instance.collection('Users').doc(userCredential.user!.uid).get();
+      final role = doc['role'];
+      if(role == 'pimpinan'){
+       Navigator.pushReplacementNamed(context, '/pimpinan');
+      }else if(role == 'admin'){
+        Navigator.pushReplacementNamed(context, '/admin');
+      }else{
+        Navigator.pushReplacementNamed(context, '/staffGudang');
+      }
+    }on FirebaseAuthException catch (error) {
+      _showSnackBar(_getAuthErrorMessage(error.code));
+    } catch (error) {
+      _showSnackBar('An error occurred: $error');
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+    void _showSnackBar(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  bool _isValidEmail(String email) {
+    String emailRegex =
+        r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zAZ0-9-]+)*$";
+    return RegExp(emailRegex).hasMatch(email);
+  }
+
+  String _getAuthErrorMessage(String code) {
+    switch (code) {
+      case 'user-not-found':
+        return 'No user found with that email';
+      case 'wrong-password':
+        return 'Wrong password. Please try again.';
+      default:
+        return 'An error occurred. Please try again.';
+    }
   }
 }
