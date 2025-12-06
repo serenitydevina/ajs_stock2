@@ -8,8 +8,155 @@ class TambahpelangganScreen extends StatefulWidget {
 }
 
 class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
+  final TextEditingController _namacontroller = TextEditingController();
+  final TextEditingController _asalcontroller = TextEditingController();
+  final TextEditingController _alamatcontroller = TextEditingController();
+  final TextEditingController _telpcontroller = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: (){
+            Navigator.pop(context);},
+          icon: Icon(Icons.arrow_back, color: Colors.black,),
+        ),
+        title: Text('Tambah Pelanggan', style: TextStyle(color: Colors.black),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding : EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _namacontroller,
+                decoration: InputDecoration(
+                  labelText: 'Nama Pelanggan',
+                  labelStyle: TextStyle(color: Colors.black),
+                  hintText: 'Nama Usaha / Individu',
+                  hintStyle: TextStyle(color: Colors.black),
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color : Colors.black),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Colors.black),
+                  ),
+                  suffixIcon: IconButton(
+                    onPressed: (){
+                      _namacontroller.clear();}, 
+                    icon: Icon(Icons.cancel_outlined, 
+                      color: Colors.black),
+                    ),
+          
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Harap Di isi!';
+                  }
+                  return null;
+                },
+              ),
+
+              Padding(
+                padding: EdgeInsets.all(5.0),
+                child: TextFormField(
+                  controller: _asalcontroller,
+                  decoration: InputDecoration(
+                    labelText: 'Asal',
+                    labelStyle: TextStyle(color: Colors.black),
+                    hintText: 'Nama Kota',
+                    hintStyle: TextStyle(color: Colors.black),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide(color : Colors.black),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.black),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: (){
+                        _asalcontroller.clear();}, 
+                      icon: Icon(Icons.cancel_outlined, 
+                        color: Colors.black),
+                      ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Harap Di isi!';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(5.0),
+                child: TextFormField(
+                  controller: _alamatcontroller,
+                  decoration: InputDecoration(
+                    labelText: 'Alamat',
+                    labelStyle: TextStyle(color: Colors.black),
+                    hintText: 'Lokasi Tempat Pelanggan',
+                    hintStyle: TextStyle(color: Colors.black),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide(color : Colors.black),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.black),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: (){
+                        _alamatcontroller.clear();}, 
+                      icon: Icon(Icons.cancel_outlined, 
+                        color: Colors.black),
+                      ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(5.0),
+                child: TextFormField(
+                  controller: _telpcontroller,
+                  decoration: InputDecoration(
+                    labelText: 'Nomor Telepon',
+                    labelStyle: TextStyle(color: Colors.black),
+                    hintText: 'Nomor Telepon Perusahaan',
+                    hintStyle: TextStyle(color: Colors.black),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide(color : Colors.black),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.black),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: (){
+                        _telpcontroller.clear();}, 
+                      icon: Icon(Icons.cancel_outlined, 
+                        color: Colors.black),
+                      ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: (){
+
+                }, 
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(50),
+                  ),
+                ),
+                child: Text('Tambah', style: TextStyle(color: Colors.white),),
+                )
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

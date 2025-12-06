@@ -139,7 +139,7 @@ Future<void> loadUserData() async {
                 height: 55,
                 child: ElevatedButton.icon(
                   onPressed: (){
-                     Navigator.of(context).pushReplacement(MaterialPageRoute(builder :(context) => DetailpelangganScreen(),
+                     Navigator.of(context).pushReplacement(MaterialPageRoute(builder :(context) => DetailpelangganScreen(role: widget.role,),
                     ),
                     );
                     // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DetailpelangganScreen()));
