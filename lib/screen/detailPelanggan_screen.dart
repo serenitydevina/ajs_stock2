@@ -10,6 +10,10 @@ class DetailpelangganScreen extends StatefulWidget {
 class _DetailpelangganScreenState extends State<DetailpelangganScreen> {
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Scaffold(
+      body: SingleChildScrollView(
+        
+      ),
+    );
   }
 }

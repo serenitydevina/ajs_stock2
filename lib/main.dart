@@ -22,7 +22,8 @@ class MainApp extends StatelessWidget {
     return MaterialApp(
       title: 'AJS STOCK',
       theme: ThemeData(
-        fontFamily: 'Righteous',
+        fontFamily: 'Righteous', 
+        scaffoldBackgroundColor: Color.fromRGBO(253, 240, 213, 1.0),
         // This is the theme of your application.
         //
         // TRY THIS: Try running your application with "flutter run". You'll see
@@ -75,12 +76,17 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
+  late List<Widget> _screens;
 
-late List<Widget> _screens = [
-  HomeScreen(role: widget.role,),
-  SearchScreen(),
-  ProfileScreen(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _screens = [
+      HomeScreen(role: widget.role),
+      const SearchScreen(),
+      const ProfileScreen(),
+    ];
+  }
   
   @override
   Widget build(BuildContext context) {
@@ -96,31 +102,65 @@ late List<Widget> _screens = [
         currentIndex: _currentIndex,
         onTap: (index) => setState(() => _currentIndex = index),
         items: [
-          
+          _buildBottomNavigationBarItem(
+            icon: Icons.home, 
+            label: 'Home', 
+            isSelected: _currentIndex == 0,
+            context: context,
+            ),
+          _buildBottomNavigationBarItem(
+            icon: Icons.search, 
+            label: 'Search', 
+            isSelected: _currentIndex == 1,
+            context: context,
+            ),
+          _buildBottomNavigationBarItem(
+            icon: Icons.person, 
+            label: 'Profile', 
+            isSelected: _currentIndex == 2,
+            context: context,
+            ),
         ],
+        backgroundColor: Color.fromRGBO(193, 18, 31, 1.0) ,
+        selectedItemColor: Colors.white,
+        unselectedItemColor: Colors.white,
       ),
+      floatingActionButton: 
+      widget.role == 'pimpinan' && _currentIndex == 0
+      ? FloatingActionButton(
+        onPressed: (){}, 
+        backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+        child: Icon(Icons.add),
+        foregroundColor: Colors.white,
+        shape: CircleBorder(),
+        ) 
+        : null
     );
     
   }
-  // BottomNavigationBarItem _buildBottomNavigationBarItem({
-  //   required IconData icon,
-  //   required String label,
-  //   required bool isSelected ,
-  // }) {
-  //   return BottomNavigationBarItem(
-  //    icon: Stack(
-  //     alignment: Alignment.center,
-  //     children: [
-  //       if(isSelected)
-  //       Container(
-  //         width: 40,
-  //         height: 40,
-  //         decoration: BoxDecoration(
-  //           shape: BoxShape.circle,
-  //         ),
-  //       )
-  //     ]
-  //    )
-  //   );
-  // }
+  BottomNavigationBarItem _buildBottomNavigationBarItem({
+    required IconData icon,
+    required String label,
+    required bool isSelected ,
+    required BuildContext context,
+  }) {
+    return BottomNavigationBarItem(
+     icon: Stack(
+      alignment: Alignment.center,
+      children: [
+        if(isSelected)
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Color.fromRGBO(0, 48, 73, 1.0),
+          ),
+        ),
+        Icon(icon),
+      ]
+     ),
+     label: label,
+    );
+  }
 }
