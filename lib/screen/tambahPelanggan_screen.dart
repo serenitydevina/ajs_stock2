@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class TambahpelangganScreen extends StatefulWidget {
@@ -14,14 +16,47 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
   final TextEditingController _telpcontroller = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
+ Future<void> _tambahPelanggan() async {
+  final uid = FirebaseAuth.instance.currentUser?.uid;
+   final now = DateTime.now();
+  if (uid == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('User not found')),
+    );
+    return;
+  }
+
+  if (_formKey.currentState!.validate()) {
+    final nama = _namacontroller.text.trim();
+    final asal = _asalcontroller.text.trim();
+    final alamat = _alamatcontroller.text.trim();
+    final telp = _telpcontroller.text.trim();
+
+    await FirebaseFirestore.instance.collection('Pelanggan').add({
+      'nama': nama,
+      'asal': asal,
+      'alamat': alamat,
+      'telp': telp,
+      'createdAt': now,
+      'uid': uid,
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Pelanggan Berhasil Ditambahkan')),
+    );
+    Navigator.pop(context);  // ⬅ kembali ke halaman sebelumnya
+  }
+}
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         leading: IconButton(
           onPressed: (){
-            Navigator.pop(context);},
+            Navigator.pop(context);
+            },
           icon: Icon(Icons.arrow_back, color: Colors.black,),
         ),
         title: Text('Tambah Pelanggan', style: TextStyle(color: Colors.black),
@@ -33,33 +68,36 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
           key: _formKey,
           child: Column(
             children: [
-              TextFormField(
-                controller: _namacontroller,
-                decoration: InputDecoration(
-                  labelText: 'Nama Pelanggan',
-                  labelStyle: TextStyle(color: Colors.black),
-                  hintText: 'Nama Usaha / Individu',
-                  hintStyle: TextStyle(color: Colors.black),
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide(color : Colors.black),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.black),
-                  ),
-                  suffixIcon: IconButton(
-                    onPressed: (){
-                      _namacontroller.clear();}, 
-                    icon: Icon(Icons.cancel_outlined, 
-                      color: Colors.black),
+              Padding(
+                padding: const EdgeInsets.all(5.0),
+                child: TextFormField(
+                  controller: _namacontroller,
+                  decoration: InputDecoration(
+                    labelText: 'Nama Pelanggan',
+                    labelStyle: TextStyle(color: Colors.black),
+                    hintText: 'Nama Usaha / Individu',
+                    hintStyle: TextStyle(color: Colors.black),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide(color : Colors.black),
                     ),
-          
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.black),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: (){
+                        _namacontroller.clear();}, 
+                      icon: Icon(Icons.cancel_outlined, 
+                        color: Colors.black),
+                      ),
+                          
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Harap Di isi!';
+                    }
+                    return null;
+                  },
                 ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Harap Di isi!';
-                  }
-                  return null;
-                },
               ),
 
               Padding(
@@ -142,14 +180,13 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: (){
-
-                }, 
+                onPressed:  _tambahPelanggan,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(50),
                   ),
+                  padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
                 ),
                 child: Text('Tambah', style: TextStyle(color: Colors.white),),
                 )

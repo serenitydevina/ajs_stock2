@@ -299,7 +299,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     await FirebaseFirestore.instance.collection('Users').doc(userCredential.user!.uid).set({ 
       'gambarUrl': _base64Image ?? '',
-      'fullname': _namaController.text.trim(),
+      'userName': _namaController.text.trim(),
       'email': email,
       'role': 'Staff Gudang'
     });

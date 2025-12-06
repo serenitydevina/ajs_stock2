@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:ajs_stock2/screen/login_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -15,12 +17,25 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState(){
     super.initState();
   
-  Timer(Duration(seconds: 3), () {
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => LoginScreen())
+  Timer(Duration(seconds: 5), () async {
+    
+    final user = FirebaseAuth.instance.currentUser;
+    if(user == null){
+       Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => LoginScreen())
     );
-  }
-  );
-  }
+    }else {
+      final doc = await FirebaseFirestore.instance.collection('Users').doc(user.uid).get();
+      final role = doc['role'];
+      if(role == 'pimpinan'){
+        Navigator.pushReplacementNamed(context, '/pimpinan');
+      }else if(role == 'admin'){
+        Navigator.pushReplacementNamed(context, '/admin');
+      }else{
+        Navigator.pushReplacementNamed(context, '/staffGudang');
+      }
+    }
+  });
+}
   
   @override
   Widget build(BuildContext context) {
