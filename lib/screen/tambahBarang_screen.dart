@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-class TambahbarangScreen extends StatefulWidget {
-  const TambahbarangScreen({super.key});
+class TambahBarangScreen extends StatefulWidget {
+  const TambahBarangScreen({super.key});
 
   @override
-  State<TambahbarangScreen> createState() => _TambahbarangScreenState();
+  State<TambahBarangScreen> createState() => _TambahbarangScreenState();
 }
 
-class _TambahbarangScreenState extends State<TambahbarangScreen> {
+class _TambahbarangScreenState extends State<TambahBarangScreen> {
   @override
   Widget build(BuildContext context) {
     return const Placeholder();

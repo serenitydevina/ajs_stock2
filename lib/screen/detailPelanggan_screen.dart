@@ -164,7 +164,7 @@ class _DetailpelangganScreenState extends State<DetailpelangganScreen> {
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => DetailInfoPelangganScreen(pelanggan: pelanggan,),
+                              builder: (context) => DetailInfoPelangganScreen(pelanggan: pelanggan, role: widget.role,),
                             ),
                           );
                         },
@@ -189,7 +189,7 @@ class _DetailpelangganScreenState extends State<DetailpelangganScreen> {
               }, 
              child: Icon(Icons.add),
              foregroundColor: Colors.white, 
-             backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+             backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
              shape: CircleBorder(),
               )
               : null,

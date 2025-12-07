@@ -16,6 +16,17 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
   final TextEditingController _telpcontroller = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
+  Future<bool> _cekDuplikat(String nama, String asal, String alamat, String telp) async {
+    final snapshot = await FirebaseFirestore.instance
+        .collection('Pelanggan')
+        .where('nama', isEqualTo: nama)
+        .where('asal', isEqualTo: asal)
+        .where('alamat', isEqualTo: alamat)
+        .where('telp', isEqualTo: telp)
+        .get();
+    return snapshot.docs.isNotEmpty;
+  }
+
  Future<void> _tambahPelanggan() async {
   final uid = FirebaseAuth.instance.currentUser?.uid;
    final now = DateTime.now();
@@ -29,13 +40,23 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
   if (_formKey.currentState!.validate()) {
     final nama = _namacontroller.text.trim();
     final asal = _asalcontroller.text.trim();
-    final alamat = _alamatcontroller.text.trim();
-    final telp = _telpcontroller.text.trim();
+    final alamat =
+    //  _alamatcontroller.text.trim();
+    _alamatcontroller.text.isEmpty ? '-' : _alamatcontroller.text.trim();
+    final telp = 
+    // _telpcontroller.text.trim();
+    _telpcontroller.text.isEmpty ? '-' : _telpcontroller.text.trim();
 
+    if (await _cekDuplikat(nama, asal, alamat, telp)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Pelanggan sudah ada')),
+      );
+      return;
+    }
     await FirebaseFirestore.instance.collection('Pelanggan').add({
       'nama': nama,
       'asal': asal,
-      'alamat': alamat,
+      'alamat': alamat ,
       'telp': telp,
       'createdAt': now,
       'uid': uid,
@@ -44,7 +65,7 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Pelanggan Berhasil Ditambahkan')),
     );
-    Navigator.pop(context);  // ⬅ kembali ke halaman sebelumnya
+    Navigator.pop(context);  
   }
 }
   @override

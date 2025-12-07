@@ -1,7 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:ajs_stock2/model/brand.dart';
+import 'package:ajs_stock2/screen/detailBrand_screen.dart';
 import 'package:ajs_stock2/screen/detailPelanggan_screen.dart';
+import 'package:ajs_stock2/screen/detailSupplier_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -167,7 +170,11 @@ Future<void> loadUserData() async {
               SizedBox(
                 height: 55,
                 child: ElevatedButton.icon(onPressed: (){
-                
+                Navigator.of(context).push(MaterialPageRoute(builder :(context) => DetailSupplierScreen(role: widget.role,),
+                    ),
+                    );
+                    // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DetailpelangganScreen()));
+                  
                 }, 
                 icon: Icon(Icons.person), 
                 label: Text('Supplier'),
@@ -190,6 +197,117 @@ Future<void> loadUserData() async {
               ),
             ],
           ),
+          SizedBox(height: 10,),
+          StreamBuilder(
+            stream: FirebaseFirestore.instance
+            .collection('Brand')
+            .orderBy('nama', descending: false)
+            .snapshots(), 
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) return CircularProgressIndicator();
+              final brands = snapshot.data!.docs.map((doc){
+                final data = doc.data() as Map<String, dynamic>;
+                 DateTime createdAt;
+                        if (data['createdAt'] is Timestamp) {
+                          createdAt = (data['createdAt'] as Timestamp).toDate();
+                        } else if (data['createdAt'] is String) {
+                          createdAt =
+                              DateTime.tryParse(data['createdAt']) ??
+                              DateTime.now();
+                        } else {
+                          createdAt = DateTime.now();
+                        }
+                        return Brand(
+                          id: doc.id,
+                          nama: data['nama'],
+                          gambarUrl: data['gambarUrl'],
+                          createdAt: createdAt,
+                        );
+              }). toList();
+              return GridView.builder(
+                shrinkWrap: true, 
+                itemCount: brands.length, 
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2, childAspectRatio: 1.1), 
+                itemBuilder: (context, index) {
+                  final brand = brands[index]; 
+                  String heroTag = 
+                  'brand-image-${brand.id}';
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => DetailBrandScreen(
+                            brand: brand,
+                            role: widget.role,
+                          ),
+                        ),
+                      );
+                    },
+                    child: SizedBox(
+                      //height: 176,
+                      width: 175,
+                      child: Card(
+                        shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ), 
+                            color: Colors.white,
+                            elevation: 2,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(10),
+                                    ),
+                                    child: Hero(
+                                      tag: heroTag,
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: brand.gambarUrl.isNotEmpty 
+                                        ? Image.memory(
+                                          base64Decode(brand.gambarUrl), 
+                                          //width: double.infinity, 
+                                          width: 154,
+                                          height: 110,
+                                          fit: BoxFit.cover,
+                                          ) //Gambar tersimpan di firestore
+                                          : Image.asset(
+                                          'assets/logo CV AJS.jpg', 
+                                          //width: 154, 
+                                          height: 110,
+                                          fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                      ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 16, top: 10, bottom: 10),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          brand.nama,
+                                          style: TextStyle(
+                                            fontFamily: 'Righteous',
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                ],
+                                                    ),
+                            ),
+                    )
+                  ),
+                  );
+                }
+                );
+              })
         ],
       ),
       ),

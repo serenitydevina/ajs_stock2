@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
-class DetailsupplierScreen extends StatefulWidget {
-  const DetailsupplierScreen({super.key});
+class DetailSupplierScreen extends StatefulWidget {
+  final String role;
+  const DetailSupplierScreen({super.key, required this.role});
 
   @override
-  State<DetailsupplierScreen> createState() => _DetailsupplierScreenState();
+  State<DetailSupplierScreen> createState() => _DetailsupplierScreenState();
 }
 
-class _DetailsupplierScreenState extends State<DetailsupplierScreen> {
+class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
   @override
   Widget build(BuildContext context) {
     return const Placeholder();

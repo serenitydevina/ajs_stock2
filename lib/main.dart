@@ -4,6 +4,7 @@ import 'package:ajs_stock2/screen/login_screen.dart';
 import 'package:ajs_stock2/screen/profile_screen.dart';
 import 'package:ajs_stock2/screen/register_screen.dart';
 import 'package:ajs_stock2/screen/search_screen.dart';
+import 'package:ajs_stock2/screen/tambahBrand_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:ajs_stock2/screen/splash_screen.dart';
@@ -128,7 +129,9 @@ class _MainScreenState extends State<MainScreen> {
       floatingActionButton: 
       widget.role == 'pimpinan' && _currentIndex == 0
       ? FloatingActionButton(
-        onPressed: (){}, 
+        onPressed: (){
+          Navigator.of(context). push(MaterialPageRoute(builder: (context) => TambahbrandScreen()));
+        }, 
         backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
         child: Icon(Icons.add),
         foregroundColor: Colors.white,
