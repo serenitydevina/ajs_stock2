@@ -1,7 +1,7 @@
 import 'package:ajs_stock2/model/pelanggan.dart';
 import 'package:ajs_stock2/screen/editPelanggan_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+//import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class DetailInfoPelangganScreen extends StatefulWidget {
@@ -14,7 +14,7 @@ class DetailInfoPelangganScreen extends StatefulWidget {
 }
 
 class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
-  final user =  FirebaseAuth.instance.currentUser;
+  //final user =  FirebaseAuth.instance.currentUser;
 
   @override
   void initState() {
@@ -31,13 +31,13 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
         .doc(widget.pelanggan.id)
         .snapshots(),
     builder: (context, snapshot) {
-      if (!snapshot.hasData) {
-        return Text("Loading...");
-      }
-      final data = snapshot.data!.data()  as Map<String, dynamic>; 
-      //final nama =  (data['nama'] ?? '') ;
-      return Text(data['nama'] ?? '');
-    },
+  if (!snapshot.hasData || snapshot.data == null || !snapshot.data!.exists) {
+    return Text("Loading...");
+  }
+
+  final data = snapshot.data!.data() as Map<String, dynamic>;
+  return Text(data['nama'] ?? '');
+},
   ),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         leading: IconButton(
@@ -53,19 +53,25 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
         .doc(widget.pelanggan.id)
         .snapshots(),
         builder: (context, snapshot) {
-          if(!snapshot.hasData){
-            return CircularProgressIndicator();
-            }
-            //  if (!snapshot.hasData || snapshot.data == null || !snapshot.data!.exists) {
-            // return Center(child: Text('Data pelanggan tidak ditemukan'));
-            // }
-            
-            final data = snapshot.data!.data()!;
-            final nama = (data['nama'] ?? '-') as String;
-            final asal = (data['asal'] ?? '-') as String;
-            final alamat = (data['alamat'] ?? '-') as String;
-            final telp = (data['telp'] ?? '-') as String;
-          return SingleChildScrollView(
+  if (!snapshot.hasData || snapshot.data == null) {
+    return Center(child: CircularProgressIndicator());
+  }
+
+  if (!snapshot.data!.exists) {
+    // Jika data sudah dihapus → langsung tutup halaman
+    Future.microtask(() {
+      if (Navigator.canPop(context)) Navigator.pop(context);
+    });
+    return SizedBox();
+  }
+
+  final data = snapshot.data!.data()!;
+  final nama = data['nama'] ?? '-';
+  final asal = data['asal'] ?? '-';
+  final alamat = data['alamat'] ?? '-';
+  final telp = data['telp'] ?? '-';
+
+  return SingleChildScrollView(
             child: Column(
             children: [
               Center(
@@ -124,7 +130,7 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
               onPressed: () async{
           await FirebaseFirestore.instance.collection('Pelanggan').doc(widget.pelanggan.id).delete();
           
-          Navigator.pop(context);
+          //Navigator.pop(context);
           
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Pelanggan berhasil dihapus')));
               },

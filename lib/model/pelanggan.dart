@@ -22,10 +22,10 @@ class Pelanggan {
     final data = doc.data() as Map<String, dynamic>;
     return Pelanggan(
       id: doc.id,
-      nama: doc['nama']?? "",
-      asal: doc['asal']??"",
-      alamat: doc['alamat']??"",
-      telp: doc['telp']??"",
+      nama: data['nama']?? "",
+      asal: data['asal']??"",
+      alamat: data['alamat']??"",
+      telp: data['telp']??"",
       createdAt: DateTime.parse(data['createdAt']), 
       //uid: '',
     );

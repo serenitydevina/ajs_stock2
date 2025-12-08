@@ -43,6 +43,7 @@ dependencies:
   provider: ^6.1.5+1
   crypto: ^3.0.7
   flutter_speed_dial: ^7.0.0
+  dropdown_button2: ^2.3.9
 
 dev_dependencies:
   flutter_test:

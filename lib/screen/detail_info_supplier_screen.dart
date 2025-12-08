@@ -1,7 +1,12 @@
+import 'package:ajs_stock2/model/supplier.dart';
+import 'package:ajs_stock2/screen/editSupplier_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 class DetailInfoSupplierScreen extends StatefulWidget {
-  const DetailInfoSupplierScreen({super.key});
+  final Supplier supplier;
+  final String role;
+  const DetailInfoSupplierScreen({super.key, required this.supplier, required this.role});
 
   @override
   State<DetailInfoSupplierScreen> createState() => _DetailInfoSupplierScreenState();
@@ -9,7 +14,163 @@ class DetailInfoSupplierScreen extends StatefulWidget {
 
 class _DetailInfoSupplierScreenState extends State<DetailInfoSupplierScreen> {
   @override
+  void initState() {
+    super.initState();
+  }
+  @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        appBar: AppBar(
+          title: StreamBuilder<DocumentSnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('Supplier')
+                .doc(widget.supplier.id)
+                .snapshots(), 
+            builder: (context, snapshot) {
+              if (!snapshot.hasData || snapshot.data == null || !snapshot.data!.exists) {
+    return Text("Loading...");
+  }
+
+            final data = snapshot.data!.data() as Map<String, dynamic>;
+              return Text(data['nama'] ?? '');
+            }),
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          leading: IconButton
+          (onPressed: () {
+            Navigator.pop(context);
+            },
+            icon: Icon(Icons.arrow_back, color: Colors.black,),
+            ),
+        ),
+        body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+          stream: FirebaseFirestore.instance
+              .collection('Supplier')
+              .doc(widget.supplier.id)
+              .snapshots(),
+          builder: (context, snapshot) {
+            if(!snapshot.hasData) {
+              return CircularProgressIndicator();
+            }
+            if (!snapshot.data!.exists) {
+    // Jika data sudah dihapus → langsung tutup halaman
+    Future.microtask(() {
+      if (Navigator.canPop(context)) Navigator.pop(context);
+    });
+    return SizedBox();
+  }
+//            if (!snapshot.hasData || snapshot.data!.data() == null) {
+//   return Center(child: Text("Data tidak ditemukan"));
+// }
+
+            final data = snapshot.data!.data()!;
+            final nama = (data['nama'] ?? '-') as String;
+            final brandId = (data['brandId'] ?? '-') as String;
+            final alamat = (data['alamat'] ?? '-') as String;
+            final telp = (data['telp'] ?? '-') as String;
+  return SingleChildScrollView(
+  child: Column(
+    children: [
+      Center(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Icon(Icons.account_circle, size: 200, color: Colors.black),
+        ),
+      ),
+
+      Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Text('Supplier Dari : ',textAlign: TextAlign.center, style: TextStyle(fontSize: 40, color: Colors.black ),),
+      ),
+
+      Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: StreamBuilder<DocumentSnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection('Brand')
+              .doc(brandId)
+              .snapshots(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) return Text("Loading...");
+            final data = snapshot.data!.data() as Map<String, dynamic>;
+            return Text(
+              data['nama'] ?? '-',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.black, fontSize: 40),
+            );
+          },
+        ),
+      ),
+            Padding(
+              padding: const EdgeInsets.only(top: 16.0),
+              child: Text('Alamat : ',textAlign: TextAlign.center, style: TextStyle(color: Colors.black, fontSize: 32),),
+            ),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text(alamat,textAlign: TextAlign.center, style: TextStyle(color: Colors.black, fontSize: 32),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 16.0),
+                child: Text('No Telepon : ',textAlign: TextAlign.center, style: TextStyle(color: Colors.black, fontSize: 32),),
+              ),
+              Padding(
+                padding: EdgeInsets.all(8.0),
+              
+                child: Text(telp, textAlign: TextAlign.center ,
+                style: TextStyle(color: Colors.black, fontSize: 32),),
+              ),
+          
+              SizedBox(height: 8), 
+              Visibility(
+            visible: widget.role == "pimpinan",
+            child: ElevatedButton(
+              onPressed: () async{
+          await Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditSupplierScreen(supplier: widget.supplier)));
+          
+              },
+              child: Text(
+          'Edit Informasi',
+          style: TextStyle(color: Colors.white),
+              ),
+              style: ElevatedButton.styleFrom(
+          backgroundColor: Color.fromRGBO(0, 48, 73, 1.0),
+          shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(50),
+           ),
+            padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
+          ),
+              ),
+          ),
+          SizedBox(height: 8),
+          Visibility(
+            visible: widget.role == "pimpinan",
+            child: ElevatedButton(
+              onPressed: () async{
+           await FirebaseFirestore.instance.collection('Supplier').doc(widget.supplier.id).delete();
+          
+          //Navigator.pop(context);
+          
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Supplier berhasil dihapus')));
+              },
+              child: Text(
+          'Hapus Supplier',
+          style: TextStyle(color: Colors.white),
+              ),
+              style: ElevatedButton.styleFrom(
+          backgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
+          shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(50),
+           ),
+            padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
+          ),
+              ),
+          ),
+            ],
+          ),
+);
+          },
+        ),
+    );
   }
 }

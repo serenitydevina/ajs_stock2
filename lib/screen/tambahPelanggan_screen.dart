@@ -182,7 +182,7 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
                   decoration: InputDecoration(
                     labelText: 'Nomor Telepon',
                     labelStyle: TextStyle(color: Colors.black),
-                    hintText: 'Nomor Telepon Perusahaan',
+                    hintText: 'Nomor Telepon Pelanggan',
                     hintStyle: TextStyle(color: Colors.black),
                     border: OutlineInputBorder(
                       borderSide: BorderSide(color : Colors.black),
