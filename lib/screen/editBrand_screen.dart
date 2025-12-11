@@ -37,10 +37,9 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
   .get();
 
   final data = doc.data();
+  if (!mounted) return;
   if (data != null) {
     setState(() {
-      
-    
       _namaController.text = data['nama'] ?? '';
       gambar = data['gambarUrl'] ?? '';
 });
@@ -50,6 +49,7 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
     final pickedFile = await _picker.pickImage(source: source);
     if(pickedFile !=null){
       setState((){
+        if (!mounted) return;
         _image = File(pickedFile.path);
       });
       await _compressAndEncodeImage();
@@ -64,6 +64,7 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
       quality: 50,
     );
     if(compressedImage == null) return;
+    if (!mounted) return;
     setState(() {
       _base64Image = base64Encode(compressedImage);
     });
@@ -96,6 +97,8 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
       'nama': nama,
       'gambarUrl': finalImage,
     });
+
+    if (!mounted) return;
 
     Navigator.pop(context);
     return;
@@ -200,6 +203,7 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
             ElevatedButton(
               onPressed: (){
                 _updateBrand();
+                Navigator.of(context).pop();
               },
               child: Text('Simpan', style: TextStyle(color: Colors.white),), 
               style: ElevatedButton.styleFrom(
