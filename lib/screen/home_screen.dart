@@ -201,7 +201,7 @@ Future<void> loadUserData() async {
           StreamBuilder(
             stream: FirebaseFirestore.instance
             .collection('Brand')
-            .orderBy('nama', descending: false)
+            .orderBy('createdAt', descending: false)
             .snapshots(), 
             builder: (context, snapshot) {
               if (!snapshot.hasData) return CircularProgressIndicator();
@@ -266,20 +266,20 @@ Future<void> loadUserData() async {
                                     child: Hero(
                                       tag: heroTag,
                                       child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(12),
                                         child: brand.gambarUrl.isNotEmpty 
                                         ? Image.memory(
                                           base64Decode(brand.gambarUrl), 
                                           //width: double.infinity, 
                                           width: 154,
                                           height: 110,
-                                          fit: BoxFit.cover,
+                                          fit: BoxFit.fitWidth,
                                           ) //Gambar tersimpan di firestore
                                           : Image.asset(
                                           'assets/logo CV AJS.jpg', 
                                           //width: 154, 
                                           height: 110,
-                                          fit: BoxFit.cover,
+                                          fit: BoxFit.fitWidth,
                                           ),
                                         ),
                                       ),

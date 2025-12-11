@@ -1,13 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:ajs_stock2/screen/editProfil_screen.dart';
 import 'package:ajs_stock2/screen/login_screen.dart';
+import 'package:ajs_stock2/screen/manageAkun_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final String role;
+  const ProfileScreen({super.key, required this.role});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -22,6 +25,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
+    loadData();
   }
 
   Future<void> loadData() async{
@@ -55,32 +59,71 @@ Future<void> signOut(BuildContext context) async{
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Padding(
-              padding: EdgeInsets.only(top: 10),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(15),
-                child: gambarUrl.isNotEmpty
-                ? Image.memory(
-                  base64Decode(gambarUrl),
-                  width: 100,
-                  height: 100,
-                  fit: BoxFit.cover,
-                )
-                : Image.asset(
-                  'assets/logo CV AJS.jpg',
-                  width: 100,
-                  height: 100,
-                  fit: BoxFit.cover,
+            Center(
+              child: Padding(
+                padding: EdgeInsets.only(top: 50),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
+                  child: gambarUrl.isNotEmpty
+                  ? Image.memory(
+                    base64Decode(gambarUrl),
+                    width: 200,
+                    height: 200,
+                    fit: BoxFit.cover,
+                  )
+                  : Image.asset(
+                    'assets/logo CV AJS.jpg',
+                    width: 200,
+                    height: 200,
+                    fit: BoxFit.cover,
+                  ),
+                ), 
                 ),
-              ), 
-              
-              ),
+            ),
               const SizedBox(height: 10),
               Text(nama,textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),),
-              const SizedBox(height: 10),
+             // const SizedBox(height: 10),
               Text(email,textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),),
               const SizedBox(height: 10),
-              
+              const Divider(thickness: 1,),
+              const SizedBox(height: 10),
+              ListTile(
+                leading: Icon(Icons.edit),
+                title: Text('Edit Profile'),
+                trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () async {
+                  final result = await Navigator.push(context, 
+                    MaterialPageRoute(builder: (context) => EditProfilScreen())
+                    );
+                    if(result == true){
+                      await loadData();
+                    }
+                },
+              ),
+              const Divider(thickness: 1),
+              const SizedBox(height: 5),
+              Visibility(
+                visible : widget.role == "pimpinan", 
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(Icons.account_circle),
+                      title: Text('Atur Akun Pekerja'),
+                      trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => ManageAkunScreen()));
+                      }),
+                      const Divider(thickness: 1),
+                  ],
+                ),
+                ),
+                const SizedBox(height: 5),
+              ListTile(
+                leading: Icon(Icons.logout, ),
+                title: Text('Logout'),
+                trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () => signOut(context),
+              ),
           ],
         ),
       ),

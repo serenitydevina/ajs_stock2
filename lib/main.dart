@@ -85,7 +85,7 @@ class _MainScreenState extends State<MainScreen> {
     _screens = [
       HomeScreen(role: widget.role),
       const SearchScreen(),
-      const ProfileScreen(),
+      ProfileScreen(role: widget.role,),
     ];
   }
   
@@ -153,10 +153,11 @@ class _MainScreenState extends State<MainScreen> {
       children: [
         if(isSelected)
         Container(
-          width: 40,
-          height: 40,
+          width: 64,
+          height: 32,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
+            //shape: BoxShape.rectangle,
+            borderRadius: BorderRadius.circular(16),
             color: Color.fromRGBO(0, 48, 73, 1.0),
           ),
         ),

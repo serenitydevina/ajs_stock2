@@ -75,7 +75,7 @@ class _DetailpelangganScreenState extends State<DetailpelangganScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   color: Color.fromRGBO(193, 18, 31, 1.0),
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(40),
                 ),
                 child: TextField(
                   controller: _searchController,
@@ -87,9 +87,9 @@ class _DetailpelangganScreenState extends State<DetailpelangganScreen> {
                     prefixIcon: Icon(Icons.search),
                     prefixIconColor: Colors.white,
                     border: InputBorder.none,
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.black),
-                    ),
+                    // focusedBorder: OutlineInputBorder(
+                    //   borderSide: BorderSide(color: Colors.black),
+                    // ),
                     contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   ),
                 ),

@@ -43,10 +43,6 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
     
       _namaController.text = data['nama'] ?? '';
       gambar = data['gambarUrl'] ?? '';
-//       if (gambar != null && gambar!.isEmpty) {
-//         gambar = null; 
-//         // hindari base64Decode error
-// }
 });
     }
 }
@@ -56,8 +52,6 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
       setState((){
         _image = File(pickedFile.path);
       });
-    //   final bytes = await _image!.readAsBytes();
-    // gambarUrl = base64Encode(bytes); // disimpan di variabel
       await _compressAndEncodeImage();
     }
     

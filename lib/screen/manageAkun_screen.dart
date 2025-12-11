@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-class ManageakunScreen extends StatefulWidget {
-  const ManageakunScreen({super.key});
+class ManageAkunScreen extends StatefulWidget {
+  const ManageAkunScreen({super.key});
 
   @override
-  State<ManageakunScreen> createState() => _ManageakunScreenState();
+  State<ManageAkunScreen> createState() => _ManageakunScreenState();
 }
 
-class _ManageakunScreenState extends State<ManageakunScreen>
+class _ManageakunScreenState extends State<ManageAkunScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 

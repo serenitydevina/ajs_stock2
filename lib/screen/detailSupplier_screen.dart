@@ -73,7 +73,7 @@ class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   color: Color.fromRGBO(193, 18, 31, 1.0),
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(40),
                 ),
                 child: TextField(
                   controller: _searchController,

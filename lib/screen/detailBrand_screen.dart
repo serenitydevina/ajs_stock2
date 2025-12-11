@@ -51,8 +51,17 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
       body: SingleChildScrollView(
 
       ),
-    floatingActionButton: buildSpeedDial(),
-      );
+    floatingActionButton: widget.role == "pimpinan"?buildSpeedDial() :widget.role == "admin"
+    ? FloatingActionButton(
+      onPressed:(){
+        Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahBarangScreen()));
+    }, 
+    child: Icon(Icons.add),
+    foregroundColor: Colors.white,
+    backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
+    shape: CircleBorder(),
+     ) : null,
+  );
   }
   SpeedDial buildSpeedDial() {
     return SpeedDial(
