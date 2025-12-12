@@ -197,6 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }else{
         Navigator.pushReplacementNamed(context, '/staffGudang');
       }
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Login Berhasil')));
     }on FirebaseAuthException catch (error) {
       _showSnackBar(_getAuthErrorMessage(error.code));
     } catch (error) {

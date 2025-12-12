@@ -38,7 +38,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final data = doc.data();
       if(data != null){
         setState(() {
-          nama = data['fullname'] ?? 'Anonim';
+          nama = data['userName'] ?? 'Anonim';
           email = data['email'] ?? 'Anonim';
           gambarUrl = data['gambarUrl'] ?? '';
         });

@@ -65,7 +65,7 @@ class _DetailInfoSupplierScreenState extends State<DetailInfoSupplierScreen> {
 
             final data = snapshot.data!.data()!;
             final nama = (data['nama'] ?? '-') as String;
-            final brandId = (data['brandId'] ?? '-') as String;
+            final brandId = List<String>.from(data['brandId'] ?? []);
             final alamat = (data['alamat'] ?? '-') as String;
             final telp = (data['telp'] ?? '-') as String;
   return SingleChildScrollView(
@@ -85,16 +85,28 @@ class _DetailInfoSupplierScreenState extends State<DetailInfoSupplierScreen> {
 
       Padding(
         padding: const EdgeInsets.all(8.0),
-        child: StreamBuilder<DocumentSnapshot>(
+        child: StreamBuilder<QuerySnapshot>(
           stream: FirebaseFirestore.instance
               .collection('Brand')
-              .doc(brandId)
               .snapshots(),
           builder: (context, snapshot) {
             if (!snapshot.hasData) return Text("Loading...");
-            final data = snapshot.data!.data() as Map<String, dynamic>;
+            //final data = snapshot.data!.data() as Map<String, dynamic>;
+              final allBrands = snapshot.data!.docs;
+             // Ambil hanya brand yang ID-nya ada di brandId supplier
+          final supplierBrands = allBrands.where((brandDoc) {
+            return brandId.contains(brandDoc.id);
+          }).toList();
+
+          if (supplierBrands.isEmpty) {
             return Text(
-              data['nama'] ?? '-',
+              "Tidak ada Brand",
+              style: TextStyle(fontSize: 30, color: Colors.black),
+            );
+          }
+
+            return Text(
+              supplierBrands.map((brandDoc) => brandDoc['nama']).join(', ') ?? '-',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.black, fontSize: 40),
             );

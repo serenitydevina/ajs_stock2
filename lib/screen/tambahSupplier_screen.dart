@@ -14,14 +14,14 @@ class _TambahsupplierScreenState extends State<TambahSupplierScreen> {
 final TextEditingController _namaController = TextEditingController();
 final TextEditingController _alamatController = TextEditingController();
 final TextEditingController _telpController = TextEditingController();
-String? _selectedBrand;
+//String? _selectedBrand;
+List<String> _selectedBrands = [];
  final _formKey = GlobalKey<FormState>();
 
- Future<bool> _cekDuplikat(String nama, String brandId, String alamat, String telp) async {
+ Future<bool> _cekDuplikat(String nama, String alamat, String telp) async {
     final snapshot = await FirebaseFirestore.instance
         .collection('Supplier')
         .where('nama', isEqualTo: nama)
-        .where('brandId', isEqualTo: brandId)
         .where('alamat', isEqualTo: alamat)
         .where('telp', isEqualTo: telp)
         .get();
@@ -40,7 +40,7 @@ String? _selectedBrand;
 
   if (_formKey.currentState!.validate()) {
     final nama = _namaController.text.trim();
-    final brand = _selectedBrand;
+    //final brand = _selectedBrands;
     final alamat =
     //  _alamatcontroller.text.trim();
     _alamatController.text.isEmpty ? '-' : _alamatController.text.trim();
@@ -48,7 +48,7 @@ String? _selectedBrand;
     // _telpcontroller.text.trim();
     _telpController.text.isEmpty ? '-' : _telpController.text.trim();
 
-    if (await _cekDuplikat(nama, brand!, alamat, telp)) {
+    if (await _cekDuplikat(nama, alamat, telp)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Supplier ini sudah ada')),
       );
@@ -56,7 +56,7 @@ String? _selectedBrand;
     }
     await FirebaseFirestore.instance.collection('Supplier').add({
       'nama': nama,
-      'brandId': brand,
+      'brandId': _selectedBrands,
       'alamat': alamat ,
       'telp': telp,
       'createdAt': now,
@@ -134,56 +134,38 @@ String? _selectedBrand;
                 
                     final docs = snapshot.data!.docs;
                 
-                    return DropdownButtonFormField2<String>(
-                       isExpanded: true,
-                       isDense: false,
-                      decoration: InputDecoration(
-                        labelText: "Brand", 
-                        hintText: "Pilih Brand",
-                        labelStyle: TextStyle(color: Colors.black),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.black),
-                        ),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                         //contentPadding: EdgeInsets.only(left: 10, right: 10, top: 5, bottom: 5),
-                        ),
-                        // buttonStyleData: ButtonStyleData(
-                        //   //width: 48,
-                        //   padding: EdgeInsets.zero
-                        // ),
-                        
-                      items: docs.map((doc) {
-                        return DropdownMenuItem<String>(
-                          value: doc.id,
-                          child: Text(doc['nama']),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          _selectedBrand = value!;
-                        });
-                      },
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                return 'Harap Di isi!';
-                          }
-                           return null;
-                      },
-                      dropdownStyleData: DropdownStyleData(
-                
-                        //padding: EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          
-                        ),
-                      ),
-                      menuItemStyleData: MenuItemStyleData(
-                
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                      ),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pilih Brand',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                          ),
+                          SizedBox(height: 8),
+
+                          ...docs.map((doc){
+                            final brandId = doc.id;
+                            final brandName = doc['nama'];
+
+                            return CheckboxListTile(
+                              title: Text(brandName),
+                              value: _selectedBrands.contains(brandId),
+                              onChanged: (isChecked ){
+                                setState((){
+                                  if(isChecked==true){
+                                    _selectedBrands.add(brandId);
+                                  }else{
+                                    _selectedBrands.remove(brandId);
+                                  }
+                                });
+                              },
+                            );
+                          }).toList(),
+                      ],
                     );
                   },
                 ),

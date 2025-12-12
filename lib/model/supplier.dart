@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class Supplier {
   final String id;
   final String nama;
-  final String brandId;
+  final List<String> brandId;
   final String alamat;
   final String telp;
   final DateTime createdAt;
@@ -21,7 +21,7 @@ class Supplier {
     return Supplier(
       id: doc.id,
       nama: data['nama'] ?? '',
-      brandId: data['brandId']??'',
+      brandId: List<String>.from(data['brandId'] ?? []),
       alamat: data['alamat']??'',
       telp: data['telp']??'',
       createdAt: DateTime.parse(data['createdAt']),

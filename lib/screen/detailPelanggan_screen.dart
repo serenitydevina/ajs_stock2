@@ -182,7 +182,7 @@ class _DetailpelangganScreenState extends State<DetailpelangganScreen> {
         ),
       ),
        floatingActionButton:
-            widget.role == "pimpinan" ?
+            widget.role == "pimpinan" || widget.role == "admin" ?
               FloatingActionButton(
                 onPressed: (){
                   Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahpelangganScreen()));

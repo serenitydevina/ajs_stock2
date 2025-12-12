@@ -46,7 +46,7 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
    Future<bool> _cekDuplikat(String nama) async {
     final snapshot = await FirebaseFirestore.instance
         .collection('Brand')
-        .where('nama', isEqualTo: nama)
+        .where('nama', isEqualTo: nama )
         .get();
     return snapshot.docs.isNotEmpty;
   }

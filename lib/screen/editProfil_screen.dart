@@ -41,7 +41,7 @@ Future<void> _loadData() async{
   if(data != null){
     if (!mounted) return;
     setState(() {
-      _namaController.text = data['fullname'] ?? '';
+      _namaController.text = data['userName'] ?? '';
       gambar = data['gambarUrl'] ?? '';
     });
   }
@@ -86,7 +86,7 @@ Future<void> _loadData() async{
     .collection('Users')
     .doc(FirebaseAuth.instance.currentUser!.uid)
     .update({
-      'fullname': nama,
+      'userName': nama,
       'gambarUrl': finalImage,
     });
 

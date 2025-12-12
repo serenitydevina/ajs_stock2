@@ -16,7 +16,8 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
   final TextEditingController _alamatController = TextEditingController();
   final TextEditingController _telpController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  String? _selectedBrand;
+  //String? _selectedBrand;
+  List<String> _selectedBrands = [];
 
   @override 
   void initState() {
@@ -35,37 +36,57 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
     .get();
 
     final data = doc.data();
+    if(!mounted) return;
     if(data != null){
       _namaController.text = data['nama'] ?? '';
       _alamatController.text = data['alamat'] ?? '';
       _telpController.text = data['telp'] ?? '';
-      _selectedBrand = data['brandId'] ?? '';
+      //_selectedBrands = data['brandId'] ?? '';
+      _selectedBrands = List<String>.from(data['brandId'] ?? []);
     }
   }
-  Future<bool> _cekDuplikat(String nama, String brandId, String alamat, String telp) async {
-    final snapshot = await FirebaseFirestore.instance
-        .collection('Supplier')
-        .where('nama', isEqualTo: nama)
-        .where('brandId', isEqualTo: brandId)
-        .where('alamat', isEqualTo: alamat)
-        .where('telp', isEqualTo: telp)
-        .get();
-    return snapshot.docs.isNotEmpty;
+  // Future<bool> _cekDuplikat(String nama, String alamat, String telp) async {
+  //   final snapshot = await FirebaseFirestore.instance
+  //       .collection('Supplier')
+  //       .where('nama', isEqualTo: nama)
+  //       .where('alamat', isEqualTo: alamat)
+  //       .where('telp', isEqualTo: telp)
+  //       .get();
+        
+  //   return snapshot.docs.isNotEmpty;
+  // }
+
+  Future<bool> _cekDuplikat(String nama, String alamat, String telp) async {
+  final snapshot = await FirebaseFirestore.instance
+      .collection('Supplier')
+      .where('nama', isEqualTo: nama)
+      .where('alamat', isEqualTo: alamat)
+      .where('telp', isEqualTo: telp)
+      .get();
+
+  //jika ada data tetapi bukan dirinya sendiri → duplikat
+  for (var doc in snapshot.docs) {
+    if (doc.id != widget.supplier.id) {
+      return true; // ada supplier lain yang identik
+    }
   }
+  return false; // tidak ada duplikat
+   //return snapshot.docs.any((doc) => doc.id != widget.supplier.id);
+}
 
   Future<void> _updateData() async {
     final newNama = _namaController.text.trim();
-    final newBrand = _selectedBrand;
+    final newBrand = _selectedBrands;
     final newAlamat = _alamatController.text.trim();
     final newTelp = _telpController.text.trim();
 
     if (_formKey.currentState!.validate()) {
       final nama = _namaController.text.trim();
-      final brand = _selectedBrand;
+      final brand = _selectedBrands;
       final alamat = _alamatController.text.trim();
       final telp = _telpController.text.trim();
 
-      if (await _cekDuplikat(nama, _selectedBrand!, alamat, telp)) {
+      if (await _cekDuplikat(nama, alamat, telp)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Supplier ini sudah ada')),
         );
@@ -145,57 +166,38 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                 
                     final docs = snapshot.data!.docs;
                 
-                    return DropdownButtonFormField2<String>(
-                      value: _selectedBrand,
-                       isExpanded: true,
-                       isDense: false,
-                      decoration: InputDecoration(
-                        labelText: "Brand", 
-                        hintText: "Pilih Brand",
-                        labelStyle: TextStyle(color: Colors.black),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.black),
-                        ),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                         //contentPadding: EdgeInsets.only(left: 10, right: 10, top: 5, bottom: 5),
-                        ),
-                        // buttonStyleData: ButtonStyleData(
-                        //   //width: 48,
-                        //   padding: EdgeInsets.zero
-                        // ),
-                        
-                      items: docs.map((doc) {
-                        return DropdownMenuItem<String>(
-                          value: doc.id,
-                          child: Text(doc['nama']),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          _selectedBrand = value!;
-                        });
-                      },
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                return 'Harap Di isi!';
-                          }
-                           return null;
-                      },
-                      dropdownStyleData: DropdownStyleData(
-                
-                        //padding: EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          
-                        ),
-                      ),
-                      menuItemStyleData: MenuItemStyleData(
-                
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                      ),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pilih Brand',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                          ),
+                          SizedBox(height: 8),
+
+                          ...docs.map((doc){
+                            final brandId = doc.id;
+                            final brandName = doc['nama'];
+
+                            return CheckboxListTile(
+                              title: Text(brandName),
+                              value: _selectedBrands.contains(brandId),
+                              onChanged: (isChecked ){
+                                setState((){
+                                  if(isChecked==true){
+                                    _selectedBrands.add(brandId);
+                                  }else{
+                                    _selectedBrands.remove(brandId);
+                                  }
+                                });
+                              },
+                            );
+                          }).toList(),
+                      ],
                     );
                   },
                 ),
@@ -272,7 +274,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
                 ),
-                child: Text('Tambah', style: TextStyle(color: Colors.white),),
+                child: Text('Save', style: TextStyle(color: Colors.white),),
                 )
            ],
       

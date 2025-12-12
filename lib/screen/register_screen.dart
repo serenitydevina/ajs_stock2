@@ -54,7 +54,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     showDialog(
       context: context, 
       builder: (context) =>AlertDialog(
-        backgroundColor:  Color.fromRGBO(141, 153, 174, 1),
+        backgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
         title: Text('Choose Image Source', style: TextStyle(color: Colors.white),
         ),
         actions : [
@@ -305,6 +305,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
     if (!mounted) return;
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => LoginScreen()));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Akun berhasil dibuat')));
+
     //Navigator.pushReplacementNamed(context, role == 'admin' ? '/admin' : '/user');
     }on FirebaseAuthException catch(error){
       _showErrorMessage(_getAuthErrorMessage(error.code));

@@ -76,7 +76,13 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
         .where('nama', isEqualTo: nama)
         .get();
     // return snapshot.docs.isNotEmpty;
-     return snapshot.docs.any((doc) => doc.id != widget.brand.id);
+     //return snapshot.docs.any((doc) => doc.id != widget.brand.id);
+     for (var doc in snapshot.docs) {
+    if (doc.id != widget.brand.id) {
+      return true; // ada brand lain yang identik
+    }
+  }
+  return false;
   }
 
  Future<void> _updateBrand() async {
@@ -203,7 +209,7 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
             ElevatedButton(
               onPressed: (){
                 _updateBrand();
-                Navigator.of(context).pop();
+                //Navigator.of(context).pop();
               },
               child: Text('Simpan', style: TextStyle(color: Colors.white),), 
               style: ElevatedButton.styleFrom(

@@ -41,7 +41,7 @@ Future<void> loadUserData() async {
       if (data != null) {
         setState(() {
           gambarUrl = data['gambarUrl'] ?? '';
-          name = data['fullname'] ?? 'Anonim';
+          name = data['userName'] ?? 'Anonim';
           userRole = data['role'] ?? widget.role;
         });
       }
@@ -118,10 +118,10 @@ Future<void> loadUserData() async {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text(name, style: TextStyle(fontFamily: 'Righteous', fontSize: 14, ),
+                                Text(name, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Righteous', fontSize: 14, ),
                                 ),
                                 SizedBox(height: 10),
-                                Text(userRole, style: TextStyle(fontFamily: 'Righteous', fontSize: 14),
+                                Text(userRole, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Righteous', fontSize: 14),
                                 ),
                               ],
                             ),
@@ -226,6 +226,7 @@ Future<void> loadUserData() async {
               }). toList();
               return GridView.builder(
                 shrinkWrap: true, 
+                 physics: NeverScrollableScrollPhysics(),
                 itemCount: brands.length, 
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2, childAspectRatio: 1.1), 
