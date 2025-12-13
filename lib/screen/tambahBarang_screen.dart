@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:ajs_stock2/model/brand.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -176,13 +177,240 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                     return null;
                   },
                 ),
-                // TextFormField(
-                //   controller: _kategoriController,
-                //   decoration: const InputDecoration(labelText: 'Kategori'),
-                //   validator: (value) {
-                //     if (value == null || value.isEmpty) {
-                  
-                // }})
+                Padding(
+                  padding: EdgeInsets.all(5),
+                  child: StreamBuilder<QuerySnapshot>(
+                    stream: 
+                      FirebaseFirestore.instance.collection('Brand').snapshots(), 
+                    builder: (context, snapshot){
+                      if(!snapshot.hasData){
+                        return  CircularProgressIndicator();
+                      }
+                      final docs = snapshot.data!.docs;
+
+                      return DropdownButtonFormField2<String>(
+                        isExpanded: true,
+                        isDense: false,
+                        decoration: InputDecoration(
+                          labelText: 'Brand',
+                          hintText: 'Pilih Brand',
+                          labelStyle: TextStyle(color: Colors.black),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(color: Colors.black),
+                          ),
+                          contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        ),
+                        items: docs.map((doc){
+                          return DropdownMenuItem(
+                            value: doc.id,
+                             child: Text(doc['nama']),
+                          );
+                        }).toList(), 
+                        onChanged:(value){
+                          setState(() {
+                            _selectedBrand = value!;
+                          });
+                        },
+                        validator: (value) {
+                          if(value == null || value.isEmpty){
+                            return 'Brand harus diisi';
+                          }
+                          return null;
+                        },
+                        dropdownStyleData: DropdownStyleData(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                        ),
+                        ),
+                        menuItemStyleData: MenuItemStyleData(
+                          padding: EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                        );
+                    }
+                    ),
+                  ),
+                TextFormField(
+                  controller: _kategoriController,
+                  decoration: InputDecoration(
+                    labelText: 'Kategori',
+                    labelStyle: const TextStyle(color: Colors.black),
+                    hintText: 'Masukkan Nama atau Kode Barang',
+                    hintStyle: const TextStyle(color: Colors.black),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Colors.black),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.black),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        _namaController.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, 
+                      color: Colors.black,
+                    ),
+                    ),
+                    ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Kategori harus diisi";
+                }
+                return null;
+                }
+                ),
+                TextFormField(
+                  controller: _hargaController,
+                  decoration: InputDecoration(
+                    labelText: 'Harga',
+                    labelStyle: const TextStyle(color: Colors.black),
+                    hintText: 'Harga per buah',
+                    hintStyle: const TextStyle(color: Colors.black),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Colors.black),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.black),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        _namaController.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, 
+                      color: Colors.black,
+                    ),
+                    ),
+                    ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Harga harus diisi";
+                }
+                return null;
+                }
+                ),
+                TextFormField(
+                  controller: _lokasiController,
+                  decoration: InputDecoration(
+                    labelText: 'Lokasi',
+                    labelStyle: TextStyle(color: Colors.black),
+                    hintText: 'Ada di gudang mana (gudang 1 / gudang 2)?',
+                    hintStyle: TextStyle(color: Colors.black),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Colors.black),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.black),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        _namaController.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, 
+                      color: Colors.black,
+                    ),
+                    ),
+                    ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Lokasi harus diisi";
+                }
+                return null;
+                }
+                ),
+                TextFormField(
+                  controller: _stokController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Jumlah Stok',
+                    labelStyle: const TextStyle(color: Colors.black),
+                    hintText: 'Jumlah Stok saat ini',
+                    hintStyle: const TextStyle(color: Colors.black),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Colors.black),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.black),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        _namaController.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, 
+                      color: Colors.black,
+                    ),
+                    ),
+                    ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Kategori harus diisi";
+                }
+                return null;
+                }
+                ),
+                TextFormField(
+                  controller: _kategoriController,
+                  decoration: InputDecoration(
+                    labelText: 'Kategori',
+                    labelStyle: const TextStyle(color: Colors.black),
+                    hintText: 'Masukkan Nama atau Kode Barang',
+                    hintStyle: const TextStyle(color: Colors.black),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Colors.black),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.black),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        _namaController.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, 
+                      color: Colors.black,
+                    ),
+                    ),
+                    ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Kategori harus diisi";
+                }
+                return null;
+                }
+                ),
+                TextField(
+                  controller: _deskripsiController,
+                  maxLines: 5,
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(),
+                    hintText: "Deskrispsi",
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(
+                      )
+                    )
+                  ),
+                ),
+                const SizedBox(height: 16,),
+                ElevatedButton(
+                  onPressed: (){
+                    _tambahBarang();
+                  }, 
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(50),
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 50, vertical: 16),
+                  ),
+                  child: Text('Tambah', style: TextStyle(color: Colors.white),
+                  ),
+                  ),
               ],
             )
           ),
