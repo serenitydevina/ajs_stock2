@@ -59,7 +59,8 @@ Future<void> loadUserData() async {
           Padding(
             padding: EdgeInsets.all(50.0),
             child: Container(
-              width: double.infinity,
+              //width: double.infinity,
+              width: MediaQuery.of(context).size.width * 0.90,
               //height: 180,
               //margin: EdgeInsets.all(8),
               padding: EdgeInsets.all(20),
@@ -97,14 +98,18 @@ Future<void> loadUserData() async {
                               child : gambarUrl.isNotEmpty 
                               ? Image.memory(
                                 base64Decode(gambarUrl), 
-                                width: 100, 
-                                height: 100,
+                                //width: 100, 
+                                width: MediaQuery.of(context).size.width * 0.22,
+                                //height: 100,
+                                height: MediaQuery.of(context).size.width * 0.22 ,
                                 fit: BoxFit.cover,
                                 ) //Gambar tersimpan di firestore
                                 : Image.asset(
                                 'assets/logo CV AJS.jpg', 
-                                width: 100, 
-                                height: 100,
+                                //width: 100, 
+                                width: MediaQuery.of(context).size.width * 0.22,
+                                //height: 100,
+                                height: MediaQuery.of(context).size.width * 0.22,
                                 fit: BoxFit.cover,)
                               ),
                           ),
@@ -137,6 +142,7 @@ Future<void> loadUserData() async {
             children: [
               SizedBox(
                 height: 55,
+                //height: MediaQuery.of(context).size.width * 0.42,
                 child: ElevatedButton.icon(
                   onPressed: (){
                      Navigator.of(context).push(MaterialPageRoute(builder :(context) => DetailpelangganScreen(role: widget.role,),
@@ -166,6 +172,7 @@ Future<void> loadUserData() async {
               //SizedBox(width: 4),
               SizedBox(
                 height: 55,
+                //height: MediaQuery.of(context).size.height * 0.42,
                 child: ElevatedButton.icon(onPressed: (){
                 Navigator.of(context).push(MaterialPageRoute(builder :(context) => DetailSupplierScreen(role: widget.role,),
                     ),
@@ -259,7 +266,7 @@ Future<void> loadUserData() async {
                  physics: NeverScrollableScrollPhysics(),
                 itemCount: brands.length, 
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2, childAspectRatio: 1.1), 
+                crossAxisCount: 2, childAspectRatio: 1.1), 
                 itemBuilder: (context, index) {
                   final brand = brands[index]; 
                   String heroTag = 
@@ -277,8 +284,9 @@ Future<void> loadUserData() async {
                       );
                     },
                     child: SizedBox(
-                      //height: 176,
+                      height: 176,
                       width: 175,
+                      //width: MediaQuery.of(context).size.width * 0.45,
                       child: Card(
                         shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),

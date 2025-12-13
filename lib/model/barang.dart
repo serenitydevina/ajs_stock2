@@ -4,6 +4,7 @@ class Barang {
   final String id;
   final String nama;
   final String brandId;
+  final String kategori;
   final String harga;
   final int stok;
   final String gambarUrl;
@@ -15,6 +16,7 @@ class Barang {
     required this.id,
     required this.nama,
     required this.brandId,
+    required this.kategori,
     required this.harga,
     required this.stok,
     required this.gambarUrl,
@@ -29,6 +31,7 @@ factory Barang.fromDocument(DocumentSnapshot doc){
     id: doc.id, 
     nama: data['nama'] ?? '', 
     brandId: data['brandId'] ?? '', 
+    kategori: data['kategori'] ?? '',
     harga: data['harga'] ?? '', 
     stok: data['stok'] ?? 0, 
     gambarUrl: data['gambarUrl'] ?? '', 

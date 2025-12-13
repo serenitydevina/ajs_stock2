@@ -10,8 +10,8 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 
 class TambahBarangScreen extends StatefulWidget {
-  final Brand brand;
-  const TambahBarangScreen({super.key,required this.brand});
+  //final Brand brand;
+  const TambahBarangScreen({super.key,});
 
   @override
   State<TambahBarangScreen> createState() => _TambahbarangScreenState();
@@ -92,7 +92,8 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
         'lokasi': lokasi,
         'stok': stok,
         'deskripsi': deskripsi,
-        'brandId': widget.brand.id,
+       // 'brandId': widget.brand.id,
+       'brandId' : _selectedBrand,
         'gambarUrl': _base64Image,
         'createdAt': now,
         'userId': uid,
@@ -177,8 +178,9 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                     return null;
                   },
                 ),
+                SizedBox(height: 16),
                 Padding(
-                  padding: EdgeInsets.all(5),
+                  padding: EdgeInsets.all(2),
                   child: StreamBuilder<QuerySnapshot>(
                     stream: 
                       FirebaseFirestore.instance.collection('Brand').snapshots(), 
@@ -189,6 +191,8 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                       final docs = snapshot.data!.docs;
 
                       return DropdownButtonFormField2<String>(
+                        //value: widget.brand.id,
+                        //disabledHint: Text(widget.brand.nama),
                         isExpanded: true,
                         isDense: false,
                         decoration: InputDecoration(
@@ -210,11 +214,13 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                              child: Text(doc['nama']),
                           );
                         }).toList(), 
-                        onChanged:(value){
+                        onChanged:
+                        (value){
                           setState(() {
                             _selectedBrand = value!;
                           });
                         },
+                        //null, // disable, tidak bisa pilih
                         validator: (value) {
                           if(value == null || value.isEmpty){
                             return 'Brand harus diisi';
@@ -233,6 +239,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                     }
                     ),
                   ),
+                SizedBox(height: 16),
                 TextFormField(
                   controller: _kategoriController,
                   decoration: InputDecoration(
@@ -263,6 +270,8 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                 return null;
                 }
                 ),
+
+                SizedBox(height: 16),
                 TextFormField(
                   controller: _hargaController,
                   decoration: InputDecoration(
@@ -293,6 +302,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                 return null;
                 }
                 ),
+                SizedBox(height: 16),
                 TextFormField(
                   controller: _lokasiController,
                   decoration: InputDecoration(
@@ -323,6 +333,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                 return null;
                 }
                 ),
+                SizedBox(height: 16),
                 TextFormField(
                   controller: _stokController,
                   keyboardType: TextInputType.number,
@@ -354,36 +365,9 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                 return null;
                 }
                 ),
-                TextFormField(
-                  controller: _kategoriController,
-                  decoration: InputDecoration(
-                    labelText: 'Kategori',
-                    labelStyle: const TextStyle(color: Colors.black),
-                    hintText: 'Masukkan Nama atau Kode Barang',
-                    hintStyle: const TextStyle(color: Colors.black),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Colors.black),
-                    ),
-                    focusedBorder: const OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.black),
-                    ),
-                    suffixIcon: IconButton(
-                      onPressed: () {
-                        _namaController.clear();
-                      },
-                      icon: Icon(Icons.cancel_outlined, 
-                      color: Colors.black,
-                    ),
-                    ),
-                    ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Kategori harus diisi";
-                }
-                return null;
-                }
-                ),
+                SizedBox(height: 16),
+                
+                SizedBox(height: 16),
                 TextField(
                   controller: _deskripsiController,
                   maxLines: 5,

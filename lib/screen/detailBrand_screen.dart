@@ -54,7 +54,7 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
     floatingActionButton: widget.role == "pimpinan"?buildSpeedDial() :widget.role == "admin"
     ? FloatingActionButton(
       onPressed:(){
-        Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahBarangScreen(brand: widget.brand,)));
+        Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahBarangScreen()));
     }, 
     child: Icon(Icons.add),
     foregroundColor: Colors.white,
@@ -91,7 +91,7 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
           label: 'Tambah Barang',
           labelStyle: TextStyle(fontSize: 18.0,color: Colors.white),
           onTap: () {
-            Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahBarangScreen(brand: widget.brand,)));
+            Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahBarangScreen()));
           },
         ),
         SpeedDialChild(

@@ -3,7 +3,7 @@ import 'package:ajs_stock2/screen/home_screen.dart';
 import 'package:ajs_stock2/screen/login_screen.dart';
 import 'package:ajs_stock2/screen/profile_screen.dart';
 import 'package:ajs_stock2/screen/register_screen.dart';
-import 'package:ajs_stock2/screen/search_screen.dart';
+import 'package:ajs_stock2/screen/product_screen.dart';
 import 'package:ajs_stock2/screen/tambahBrand_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -84,7 +84,7 @@ class _MainScreenState extends State<MainScreen> {
     super.initState();
     _screens = [
       HomeScreen(role: widget.role),
-      const SearchScreen(),
+      ProdukScreen(role: widget.role,),
       ProfileScreen(role: widget.role,),
     ];
   }
@@ -110,8 +110,8 @@ class _MainScreenState extends State<MainScreen> {
             context: context,
             ),
           _buildBottomNavigationBarItem(
-            icon: Icons.search, 
-            label: 'Search', 
+            icon: Icons.warehouse, 
+            label: 'Produk', 
             isSelected: _currentIndex == 1,
             context: context,
             ),
