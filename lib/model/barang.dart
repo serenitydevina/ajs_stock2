@@ -10,8 +10,7 @@ class Barang {
   final String lokasi;
   final String deskripsi;
   final DateTime createdAt;
-
-
+  
   Barang({
     required this.id,
     required this.nama,

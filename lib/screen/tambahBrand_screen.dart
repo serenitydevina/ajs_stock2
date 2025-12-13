@@ -43,10 +43,11 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
     });
   }
 
-   Future<bool> _cekDuplikat(String nama) async {
+   Future<bool> _cekDuplikat( String key) async {
     final snapshot = await FirebaseFirestore.instance
         .collection('Brand')
-        .where('nama', isEqualTo: nama )
+        //.where('nama', isEqualTo: nama )
+        .where('key', isEqualTo: key)
         .get();
     return snapshot.docs.isNotEmpty;
   }
@@ -65,8 +66,9 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
 
   if (_formKey.currentState!.validate()) {
     final nama = _namaController.text.trim();
+    final key = nama.toLowerCase();
 
-     if (await _cekDuplikat(nama)) {
+     if (await _cekDuplikat(key)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Brand ini sudah ada')),
       );
@@ -75,6 +77,7 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
 
     await FirebaseFirestore.instance.collection('Brand').add({
       'nama': nama,
+      "key" : nama.toLowerCase(),
       'gambarUrl': _base64Image,
       'createdAt': now,
       'userId': uid,

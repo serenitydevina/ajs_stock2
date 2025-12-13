@@ -5,6 +5,7 @@ import 'package:ajs_stock2/model/brand.dart';
 import 'package:ajs_stock2/screen/detailBrand_screen.dart';
 import 'package:ajs_stock2/screen/detailPelanggan_screen.dart';
 import 'package:ajs_stock2/screen/detailSupplier_screen.dart';
+import 'package:ajs_stock2/screen/detailTransaksi_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -48,10 +49,6 @@ Future<void> loadUserData() async {
      
     }
   }
-
-
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -197,7 +194,40 @@ Future<void> loadUserData() async {
               ),
             ],
           ),
-          SizedBox(height: 10,),
+          Padding(
+            padding: const EdgeInsets.only(top: 16.0),
+            child: SizedBox(
+              height: 55,
+                  child: ElevatedButton.icon(onPressed: (){
+                  Navigator.of(context).push(MaterialPageRoute(builder :(context) => DetailTransaksiScreen(),
+                      ),
+                      );
+                      // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DetailpelangganScreen()));
+                    
+                  }, 
+                  icon: Icon(Icons.archive), 
+                  label: Text('Transaksi'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+                    foregroundColor:  Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      ),
+                      elevation: 3,
+                      iconSize: 20,
+                      iconColor: Colors.white,
+                      //padding: EdgeInsets.symmetric(horizontal: 8),
+                      textStyle: TextStyle(
+                        fontFamily: 'Righteous',
+                        fontSize: 14,
+                      ),
+                  ),
+                  ),
+            
+            ),
+          ),
+
+          SizedBox(height: 5,),
           StreamBuilder(
             stream: FirebaseFirestore.instance
             .collection('Brand')
