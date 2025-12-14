@@ -78,6 +78,16 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
       final deskripsi = _deskripsiController.text.trim();
       final brand = _selectedBrand;
 
+      if (_image == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Foto wajib diisi'),
+        backgroundColor: Colors.red,
+      ),
+    );
+    return; // STOP proses simpan
+  }
+
       if(await _cekDuplikat(nama)){
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Barang ini sudah ada')),
@@ -147,6 +157,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                     backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
                   ),
                 ),
+                
                 SizedBox(height: 16),
                 TextFormField(
                   controller: _namaController,

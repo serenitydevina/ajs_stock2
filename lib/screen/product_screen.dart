@@ -113,7 +113,7 @@ class _SearchScreenState extends State<ProdukScreen> {
                         stok: int.parse(data['stok']),
                         createdAt: createdAt,
                         brandId: data['brandId'],
-                        gambarUrl: data['gambarUrl'],
+                        gambarUrl: data['gambarUrl']??'',
                         lokasi: data['lokasi'],
                         deskripsi: data['deskripsi'],
                       );
@@ -141,12 +141,12 @@ class _SearchScreenState extends State<ProdukScreen> {
                             MaterialPageRoute(
                               builder:
                                   (context) =>
-                                      DetailBarangScreen(barang: barang),
+                                      DetailBarangScreen(barang: barang, role: widget.role),
                             ),
                           );
                         },
                         child: SizedBox(
-                          height: 80, 
+                          //height: 80, 
                           child: Row(
                             children: [
                               ClipRRect(
@@ -158,13 +158,13 @@ class _SearchScreenState extends State<ProdukScreen> {
                                         ? Image.memory(
                                           base64Decode(barang.gambarUrl),
                                           width: 80,
-                                          height: double.infinity,
+                                          height: 90,
                                           fit: BoxFit.cover,
                                         )
                                         : Image.asset(
                                           'assets/logo CV AJS.jpg',
                                           width: 80,
-                                          height: double.infinity,
+                                          height: 80,
                                           fit: BoxFit.cover,
                                         ),
                               ),
@@ -174,6 +174,7 @@ class _SearchScreenState extends State<ProdukScreen> {
                                     horizontal: 12,
                                   ),
                                   child: Column(
+                                    mainAxisSize: MainAxisSize.min,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -225,6 +226,7 @@ class _SearchScreenState extends State<ProdukScreen> {
                               Padding(
                                 padding: EdgeInsets.only(right: 8),
                                 child: Column(
+                                  mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text("Stok", style: TextStyle(color: Colors.white, fontSize: 20),
