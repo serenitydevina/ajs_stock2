@@ -35,9 +35,13 @@ class _DetailbarangScreenState extends State<DetailBarangScreen> {
           icon: Icon(Icons.arrow_back, color: Colors.black,),
           ),
        actions: [
-         IconButton(onPressed: (){
-          Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditBarangScreen(barang: widget.barang)));
-         }, icon: Icon(Icons.edit, color: Colors.black,),),
+         Visibility(
+          visible :widget.role == "pimpinan" || widget.role == "admin",
+           child: IconButton(onPressed: (){
+            Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditBarangScreen(barang: widget.barang)));
+           }, icon: Icon(Icons.edit, color: Colors.black,) 
+           ),
+         )
        ],
       ),
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
@@ -145,7 +149,7 @@ class _DetailbarangScreenState extends State<DetailBarangScreen> {
                             Text('Stok', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 24),
                             ),
                             const SizedBox(height: 5),
-                            Text('${stok}'.toString(), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 36),
+                            Text(stok.toString(), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 36),
                             ),
                           ],
                         ),
@@ -154,14 +158,14 @@ class _DetailbarangScreenState extends State<DetailBarangScreen> {
                 ),
               ),
                Visibility(
-            visible: widget.role == "pimpinan",
+            visible: widget.role == "pimpinan"|| widget.role == "admin",
             child: ElevatedButton(
               onPressed: () async{
           await FirebaseFirestore.instance.collection('Barang').doc(widget.barang.id).delete();
           
           //Navigator.pop(context);
           
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Pelanggan berhasil dihapus')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Barang berhasil dihapus')));
               },
               child: Text(
           'Hapus Barang',

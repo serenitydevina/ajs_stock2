@@ -48,20 +48,43 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
             icon: Icon(Icons.arrow_back, color: Colors.black,)
             ),
       ),
-      body: SingleChildScrollView(
-
+      body: StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+        .collection('Barang')
+        .where('brandId', isEqualTo: widget.brand.id)
+        .snapshots(),
+      builder: (context, snapshot){
+        if(!snapshot.hasData){
+          return Center(child: CircularProgressIndicator());
+        }
+        final data = snapshot.data!.docs;
+        return ListView.builder(
+          itemCount: data.length,
+          itemBuilder: (context, index){
+            final barang = data[index].data() as Map<String, dynamic>;
+            return ListTile(
+              title: Text(barang['nama']),
+              subtitle: Text(barang['harga']),
+              trailing: IconButton(
+                icon: Icon(Icons.edit),
+                onPressed: () {}
+              )
+              );
+          }
+          );
+      },
       ),
-    floatingActionButton: widget.role == "pimpinan"?buildSpeedDial() :widget.role == "admin"
-    ? FloatingActionButton(
-      onPressed:(){
-        Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahBarangScreen()));
-    }, 
-    child: Icon(Icons.add),
-    foregroundColor: Colors.white,
-    backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
-    shape: CircleBorder(),
-     ) : null,
-  );
+      );
+    // floatingActionButton: widget.role == "pimpinan"?buildSpeedDial() :widget.role == "admin"
+    // ? FloatingActionButton(
+    //   onPressed:(){
+    //     Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahBarangScreen()));
+    // }, 
+    // child: Icon(Icons.add),
+    // foregroundColor: Colors.white,
+    // backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
+    // shape: CircleBorder(),
+    //  ) : null,
   }
   SpeedDial buildSpeedDial() {
     return SpeedDial(

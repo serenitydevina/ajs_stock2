@@ -52,10 +52,10 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
     });
   }
   
-  Future<bool> _cekDuplikat(String nama) async {
+  Future<bool> _cekDuplikat(String key) async {
     final snapshot = await FirebaseFirestore.instance
         .collection('Barang')
-        .where('nama', isEqualTo: nama)
+        .where('key', isEqualTo: key)
         .get();
     return snapshot.docs.isNotEmpty;
   }
@@ -71,10 +71,11 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
     }
     if(_formKey.currentState!.validate()){
       final nama = _namaController.text.trim();
+      final key = nama.toLowerCase();
       final kategori = _kategoriController.text.trim();
       final harga = _hargaController.text.trim();
       final lokasi = _lokasiController.text.trim();
-      final stok = _stokController.text.trim();
+      final stok = int.tryParse(_stokController.text.trim()) ?? 0;
       final deskripsi = _deskripsiController.text.trim();
       final brand = _selectedBrand;
 
@@ -88,7 +89,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
     return; // STOP proses simpan
   }
 
-      if(await _cekDuplikat(nama)){
+      if(await _cekDuplikat(key)){
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Barang ini sudah ada')),
         );
@@ -97,13 +98,14 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
 
       await FirebaseFirestore.instance.collection('Barang').add({
         'nama': nama,
+        'key':nama.toLowerCase(),
         'kategori': kategori,
         'harga': harga,
         'lokasi': lokasi,
         'stok': stok,
         'deskripsi': deskripsi,
        // 'brandId': widget.brand.id,
-       'brandId' : _selectedBrand,
+        'brandId' : _selectedBrand,
         'gambarUrl': _base64Image,
         'createdAt': now,
         'userId': uid,
