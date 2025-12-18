@@ -1,4 +1,8 @@
+import 'dart:convert';
+
+import 'package:ajs_stock2/model/barang.dart';
 import 'package:ajs_stock2/model/brand.dart';
+import 'package:ajs_stock2/screen/detailBarang_screen.dart';
 import 'package:ajs_stock2/screen/editBrand_screen.dart';
 import 'package:ajs_stock2/screen/tambahBarang_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -57,19 +61,155 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
         if(!snapshot.hasData){
           return Center(child: CircularProgressIndicator());
         }
-        final data = snapshot.data!.docs;
-        return ListView.builder(
-          itemCount: data.length,
-          itemBuilder: (context, index){
-            final barang = data[index].data() as Map<String, dynamic>;
-            return ListTile(
-              title: Text(barang['nama']),
-              subtitle: Text(barang['harga']),
-              trailing: IconButton(
-                icon: Icon(Icons.edit),
-                onPressed: () {}
-              )
+
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return Center(
+              child: Text(
+                'Data Kosong',
+                style: TextStyle(fontSize: 20),
+                textAlign: TextAlign.center,
+              ),
+            );
+          }
+          final barangList = snapshot.data!.docs.map((doc){
+            final data = doc.data() as Map<String, dynamic>;
+            DateTime createdAt;
+          if (data['createdAt'] is Timestamp) {
+            createdAt = (data['createdAt'] as Timestamp).toDate();
+              } else {
+            createdAt = data['createdAt'];
+            }
+            return Barang(
+              id: doc.id, 
+              nama: data["nama"], 
+              brandId: data["brandId"], 
+              kategori: data["kategori"], 
+              harga: data["harga"], 
+              stok: data["stok"] as int, 
+              gambarUrl: data["gambarUrl"], 
+              lokasi: data["lokasi"], 
+              deskripsi: data["deskripsi"], 
+              createdAt: createdAt
               );
+          }).toList();
+        return ListView.builder(
+          itemCount: barangList.length,
+          itemBuilder: (context, index){
+            final barang = barangList[index];
+            return Card(
+                      color: Color.fromRGBO(193, 18, 31, 1.0),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      // margin: EdgeInsets.all(4),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (context) =>
+                                      DetailBarangScreen(barang: barang, role: widget.role),
+                            ),
+                          );
+                        },
+                        child: SizedBox(
+                          //height: 80, 
+                          child: Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.horizontal(
+                                  left: Radius.circular(10),
+                                ),
+                                child:
+                                    barang.gambarUrl.isNotEmpty
+                                        ? Image.memory(
+                                          base64Decode(barang.gambarUrl),
+                                          width: 80,
+                                          height: 90,
+                                          fit: BoxFit.cover,
+                                        )
+                                        : Image.asset(
+                                          'assets/logo CV AJS.jpg',
+                                          width: 80,
+                                          height: 80,
+                                          fit: BoxFit.cover,
+                                        ),
+                              ),
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        barang.nama,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      StreamBuilder<DocumentSnapshot>(
+                                        stream:
+                                            FirebaseFirestore.instance
+                                                .collection('Brand')
+                                                .doc(barang.brandId)
+                                                .snapshots(),
+                                        builder: (context, snapshot) {
+                                          if (!snapshot.hasData) {
+                                            return Text(
+                                              "Loading...",
+                                              style: TextStyle(
+                                                color: Colors.white70,
+                                              ),
+                                            );
+                                          }
+                                          final data =
+                                              snapshot.data!.data()
+                                                  as Map<String, dynamic>;
+
+                                          return Text(
+                                            "${data['nama']} / ${barang.kategori}",
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                            ),
+                                           // maxLines: 1,
+                                            //overflow: TextOverflow.ellipsis,
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.only(right: 8),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text("Stok", style: TextStyle(color: Colors.white, fontSize: 20),
+                                    ),
+                                    Text(barang.stok.toString(), style: TextStyle(color: Colors.white, fontSize: 20),
+                                    ),
+                                  ],
+                                ),
+                                ),
+                            ],
+                            
+                          ),
+                        ),
+                      ),
+                    );
           }
           );
       },

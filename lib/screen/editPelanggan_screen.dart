@@ -50,7 +50,13 @@ Future<bool> _cekDuplikat(String nama, String asal, String alamat, String telp) 
         .where('alamat', isEqualTo: alamat)
         .where('telp', isEqualTo: telp)
         .get();
-    return snapshot.docs.isNotEmpty;
+    // return snapshot.docs.isNotEmpty;
+    for(var doc in snapshot.docs){
+      if(doc.id != widget.pelanggan.id){
+        return true;
+      }
+    }
+    return false;
   }
 
 Future<void> _updateData() async{

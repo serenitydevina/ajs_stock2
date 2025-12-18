@@ -125,6 +125,10 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
     'gambarUrl': finalImage,
   });
 
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Brand berhasil diupdate')),
+    );
+    
   Navigator.pop(context, );
   
 }

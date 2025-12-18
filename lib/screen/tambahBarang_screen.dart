@@ -51,6 +51,10 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
       _base64Image = base64Encode(compressedImage);
     });
   }
+
+  String extractKey(String input) {
+    return input.toLowerCase().replaceAll(RegExp(r'[^a-zA-Z0-9]'), '');
+  }
   
   Future<bool> _cekDuplikat(String key) async {
     final snapshot = await FirebaseFirestore.instance
@@ -71,7 +75,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
     }
     if(_formKey.currentState!.validate()){
       final nama = _namaController.text.trim();
-      final key = nama.toLowerCase();
+      final key = extractKey(nama);
       final kategori = _kategoriController.text.trim();
       final harga = _hargaController.text.trim();
       final lokasi = _lokasiController.text.trim();
@@ -98,7 +102,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
 
       await FirebaseFirestore.instance.collection('Barang').add({
         'nama': nama,
-        'key':nama.toLowerCase(),
+        'key':extractKey(nama),
         'kategori': kategori,
         'harga': harga,
         'lokasi': lokasi,
