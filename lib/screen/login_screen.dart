@@ -179,34 +179,92 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-  void _login() async{
-    if (!_formKey.currentState!.validate()) {
+  // void _login() async{
+  //   if (!_formKey.currentState!.validate()) {
+  //     return;
+
+      
+  //   }
+  //   final email = _emailController.text.trim();
+  //   final password = _passwordController.text;
+  //   setState(() => _isLoading = true);
+  //   if(!mounted) return;
+  //   try{
+  //     final userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(email: _emailController.text, password: _passwordController.text);
+  //     final doc = await FirebaseFirestore.instance.collection('Users').doc(userCredential.user!.uid).get();
+  //     final role = doc['role'];
+  //     if(role == 'pimpinan'){
+  //      Navigator.pushReplacementNamed(context, '/pimpinan');
+  //     }else if(role == 'admin'){
+  //       Navigator.pushReplacementNamed(context, '/admin');
+  //     }else{
+  //       Navigator.pushReplacementNamed(context, '/staffGudang');
+  //     }
+  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Login Berhasil')));
+  //   }on FirebaseAuthException catch (error) {
+  //     _showSnackBar(_getAuthErrorMessage(error.code));
+  //   } catch (error) {
+  //     _showSnackBar('An error occurred: $error');
+  //   } finally {
+  //     setState(() => _isLoading = false);
+  //   }
+  // }
+
+  void _login() async {
+  if (!_formKey.currentState!.validate()) return;
+
+  setState(() => _isLoading = true);
+
+  try {
+    final userCredential =
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+
+    final uid = userCredential.user!.uid;
+
+    final doc = await FirebaseFirestore.instance
+        .collection('Users')
+        .doc(uid)
+        .get();
+
+    if (!doc.exists) {
+      await FirebaseAuth.instance.signOut();
+      _showSnackBar('Data user tidak ditemukan');
       return;
     }
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
-    setState(() => _isLoading = true);
-    try{
-      final userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(email: _emailController.text, password: _passwordController.text);
-      final doc = await FirebaseFirestore.instance.collection('Users').doc(userCredential.user!.uid).get();
-      final role = doc['role'];
-      if(role == 'pimpinan'){
-       Navigator.pushReplacementNamed(context, '/pimpinan');
-      }else if(role == 'admin'){
-        Navigator.pushReplacementNamed(context, '/admin');
-      }else{
-        Navigator.pushReplacementNamed(context, '/staffGudang');
-      }
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Login Berhasil')));
-    }on FirebaseAuthException catch (error) {
-      _showSnackBar(_getAuthErrorMessage(error.code));
-    } catch (error) {
-      _showSnackBar('An error occurred: $error');
-    } finally {
+
+    final role = doc.data()?['role'];
+
+    if (!mounted) return;
+
+    if (role == 'pimpinan') {
+      Navigator.pushReplacementNamed(context, '/pimpinan');
+    } else if (role == 'admin') {
+      Navigator.pushReplacementNamed(context, '/admin');
+    } else if (role == 'staffGudang') {
+      Navigator.pushReplacementNamed(context, '/staffGudang');
+    } else {
+      _showSnackBar('Role tidak valid');
+    }
+
+  } on FirebaseAuthException catch (e) {
+    _showSnackBar(_getAuthErrorMessage(e.code));
+  } on FirebaseException catch (e) {
+    _showSnackBar('Firestore error: ${e.code}');
+  } catch (e) {
+    _showSnackBar('Error: $e');
+  } finally {
+    if (mounted) {
       setState(() => _isLoading = false);
     }
   }
+}
+
+  
     void _showSnackBar(String message) {
+      if(!mounted) return;
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));

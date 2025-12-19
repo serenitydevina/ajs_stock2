@@ -44,6 +44,9 @@ dependencies:
   crypto: ^3.0.7
   flutter_speed_dial: ^7.0.0
   dropdown_button2: ^2.3.9
+  dropdown_search: ^6.0.2
+  rxdart: ^0.28.0
+  searchfield: ^1.4.0
 
 dev_dependencies:
   flutter_test:

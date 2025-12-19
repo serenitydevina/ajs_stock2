@@ -34,7 +34,8 @@ class _SearchScreenState extends State<ProdukScreen> {
     if (_searchController.text.isNotEmpty) {
       for (var barang in _allResult) {
         var name = barang.nama.toString().toLowerCase();
-        if (name.contains(_searchController.text.toLowerCase())) {
+        var kategori = barang.kategori.toString().toLowerCase();
+        if (name.contains(_searchController.text.toLowerCase())|| kategori.contains(_searchController.text.toLowerCase())) {
           showResults.add(barang);
         }
       }
