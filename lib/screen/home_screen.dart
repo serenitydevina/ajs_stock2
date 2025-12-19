@@ -206,7 +206,7 @@ Future<void> loadUserData() async {
             child: SizedBox(
               height: 55,
                   child: ElevatedButton.icon(onPressed: (){
-                  Navigator.of(context).push(MaterialPageRoute(builder :(context) => DetailTransaksiScreen(),
+                  Navigator.of(context).push(MaterialPageRoute(builder :(context) => DetailTransaksiScreen(role: widget.role,),
                       ),
                       );
                       // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DetailpelangganScreen()));

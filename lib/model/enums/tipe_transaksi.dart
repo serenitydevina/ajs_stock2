@@ -1,0 +1,4 @@
+enum TipeTransaksi {
+  pelanggan,
+  supplier,
+}

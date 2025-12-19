@@ -35,6 +35,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       .doc(user!.uid)
       .get();
 
+      if (!mounted) return;
       final data = doc.data();
       if(data != null){
         setState(() {
@@ -47,6 +48,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
 Future<void> signOut(BuildContext context) async{
+   if (!mounted) return;
   await FirebaseAuth.instance.signOut();
   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => LoginScreen()), (route) => false);
 }
