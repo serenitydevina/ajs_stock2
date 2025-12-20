@@ -1,3 +1,7 @@
+import 'package:ajs_stock2/model/enums/jenis_transaksi.dart';
+import 'package:ajs_stock2/model/itemTransaksi.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class TambahtransaksikeluarScreen extends StatefulWidget {
@@ -8,8 +12,371 @@ class TambahtransaksikeluarScreen extends StatefulWidget {
 }
 
 class _TambahtransaksikeluarScreenState extends State<TambahtransaksikeluarScreen> {
+  final TextEditingController _searchPelangganController =TextEditingController();
+  final TextEditingController _searchBarangController =TextEditingController();
+  final TextEditingController _dateController = TextEditingController();
+
+  List<Map<String, dynamic>> PelangganList = [];
+  List<Map<String, dynamic>> barangList = [];
+  List<ItemTransaksi> items = [];
+
+  bool showPelangganList = false;
+  bool showBarangList = false;
+
+  String? selectedPelanggan;
+  String? selectedBarangId;
+  String? selectedBarangNama;
+  int jumlahBarang = 0;
+
+  String generateKode() {
+    final now = DateTime.now();
+    return "TR-${now.year}${now.month}${now.day}";
+  }
+
+  Future<void> pilihTanggal() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+
+    if (picked != null) {
+      _dateController.text = picked.toString().split(" ")[0];
+    }
+  }
+
+  void tambahItem() {
+    if (selectedBarangId == null || jumlahBarang <= 0) return;
+
+    setState(() {
+      items.add(
+        ItemTransaksi(
+          barangId: selectedBarangId!,
+          barangNama: selectedBarangNama!,
+          jumlah: jumlahBarang,
+        ),
+      );
+
+      selectedBarangId = null;
+      selectedBarangNama = null;
+      _searchBarangController.clear();
+      jumlahBarang = 0;
+    });
+  }
+
+  Future<void> tambahTransaksiKeluar() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    if (selectedPelanggan == null ||
+        items.isEmpty ||
+        _dateController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Semua field harus diisi')),
+      );
+      return;
+    }
+
+    final firestore = FirebaseFirestore.instance;
+    try{
+    await firestore.runTransaction((transaction) async {
+      final transaksiRef = firestore.collection('Transaksi').doc();
+      final Map<String, int> stokawal = {};
+
+      for(final item in items){
+        final barangRef = firestore.collection('Barang').doc(item.barangId);
+        final barangSnap = await transaction.get(barangRef);
+
+        if(!barangSnap.exists){
+          throw Exception('Barang ${item.barangId} tidak ditemukan');
+        }
+
+        stokawal[item.barangId] = barangSnap['stok'] as int;
+      }
+
+      for (var item in items) {
+      // final barangRef = firestore.collection('Barang').doc(item.barangId);
+      // final barangSnap = await transaction.get(barangRef);
+
+      // final stok = stokawal['stok'] as int;
+
+      final stokRaw = stokawal[item.barangId];
+
+final int stok = stokRaw is int
+    ? stokRaw
+    : int.tryParse(stokRaw.toString()) ?? 0;
+
+      if (stok < item.jumlah) {
+        throw Exception('Stok ${item.barangNama} tidak mencukupi');
+      }
+    }
+
+       transaction.set(transaksiRef, {
+        'kode': generateKode(),
+        'nama': selectedPelanggan,
+        'jenisTransaksi': JenisTransaksi.keluar.name,
+        'tanggal': _dateController.text,
+        'createdAt': DateTime.now(),
+        'userId': uid,
+      });
+      for(final item in items){
+        final barangRef = firestore.collection('Barang').doc(item.barangId);
+        //final barangSnap = await transaction.get(barangRef);
+         transaction.update(
+          barangRef,{'stok': stokawal[item.barangId]! - item.jumlah});
+        
+      transaction.set(
+          transaksiRef.collection('Items').doc(),
+          item.toMap(),
+        );
+      }
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Transaksi Barang Keluar berhasil ditambahkan')),
+    );
+    Navigator.pop(context);
+    }catch(e){
+      ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(e.toString())),
+    );
+    }
+
+
+
+
+    // final batch = firestore.batch();
+    // final transaksiRef = firestore.collection('Transaksi').doc();
+
+    // batch.set(transaksiRef, {
+    //   'kode': generateKode(),
+    //   'nama': selectedPelanggan,
+    //   'jenisTransaksi': JenisTransaksi.keluar.name,
+    //   'tanggal': _dateController.text,
+    //   'createdAt': DateTime.now(),
+    //   'userId': uid,
+    // });
+
+    // for (var item in items) {
+    //   batch.set(
+    //     transaksiRef.collection('Items').doc(),
+    //     item.toMap(),
+    //   );
+
+    //   batch.update(
+    //     firestore.collection('Barang').doc(item.barangId),
+    //     {'stok': FieldValue.increment(-item.jumlah)},
+    //   );
+    // }
+
+    // await batch.commit();
+
+    // ScaffoldMessenger.of(context).showSnackBar(
+    //   const SnackBar(content: Text('Transaksi berhasil ditambahkan')),
+    // );
+    // Navigator.pop(context);
+  }
+
+
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Barang Keluar'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// ================= BARANG =================
+            StreamBuilder<QuerySnapshot>(
+              stream:
+                  FirebaseFirestore.instance.collection('Barang').snapshots(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const CircularProgressIndicator();
+                }
+
+                final data = snapshot.data!.docs
+                    .map((e) => {
+                          'id': e.id,
+                          'nama': e['nama'],
+                        })
+                    .toList();
+
+                return Column(
+                  children: [
+                    TextField(
+                      controller: _searchBarangController,
+                      decoration: const InputDecoration(
+                        labelText: 'Cari Barang',
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          showBarangList = true;
+                          barangList = data
+                              .where((e) => e['nama']
+                                  .toLowerCase()
+                                  .contains(value.toLowerCase()))
+                              .toList();
+                        });
+                      },
+                    ),
+                    if (showBarangList)
+                      SizedBox(
+                        height: 150,
+                        child: ListView.builder(
+                          itemCount: barangList.length,
+                          itemBuilder: (context, index) {
+                            final barang = barangList[index];
+                            return ListTile(
+                              title: Text(barang['nama']),
+                              onTap: () {
+                                setState(() {
+                                  selectedBarangId = barang['id'];
+                                  selectedBarangNama = barang['nama'];
+                                  _searchBarangController.text =
+                                      barang['nama'];
+                                  showBarangList = false;
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+
+            const SizedBox(height: 8),
+
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Jumlah',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) {
+                      jumlahBarang = int.tryParse(value) ?? 0;
+                    },
+                    
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: tambahItem,
+                  child: const Text('+ Tambah'),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            ...items.map(
+              (item) => ListTile(
+                title: Text(item.barangNama),
+                subtitle: Text('Jumlah: ${item.jumlah}'),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete),
+                  onPressed: () {
+                    setState(() => items.remove(item));
+                  },
+                ),
+              ),
+            ),
+
+            const Divider(),
+
+            /// ================= SUPPLIER =================
+            StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('Pelanggan')
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const CircularProgressIndicator();
+                }
+
+                final data = snapshot.data!.docs
+                    .map((e) => {
+                          'id': e.id,
+                          'nama': e['nama'],
+                        })
+                    .toList();
+
+                return Column(
+                  children: [
+                    TextField(
+                      controller: _searchPelangganController,
+                      decoration: const InputDecoration(
+                        labelText: 'Cari Pelanggan',
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          showPelangganList = true;
+                          PelangganList = data
+                              .where((e) => e['nama']
+                                  .toLowerCase()
+                                  .contains(value.toLowerCase()))
+                              .toList();
+                        });
+                      },
+                    ),
+                    if (showPelangganList)
+                      SizedBox(
+                        height: 150,
+                        child: ListView.builder(
+                          itemCount: PelangganList.length,
+                          itemBuilder: (context, index) {
+                            final supplier = PelangganList[index];
+                            return ListTile(
+                              title: Text(supplier['nama']),
+                              onTap: () {
+                                setState(() {
+                                  selectedPelanggan = supplier['nama'];
+                                  _searchPelangganController.text =
+                                      supplier['nama'];
+                                  showPelangganList = false;
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+
+            const SizedBox(height: 16),
+
+            TextField(
+              controller: _dateController,
+              readOnly: true,
+              decoration: const InputDecoration(
+                labelText: 'Tanggal',
+                border: OutlineInputBorder(),
+              ),
+              onTap: pilihTanggal,
+            ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: tambahTransaksiKeluar,
+              child: const Text('Simpan Transaksi'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

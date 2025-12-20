@@ -22,4 +22,10 @@ factory ItemTransaksi.fromDocument(DocumentSnapshot doc){
     jumlah: doc['jumlah'] ?? 0,
   );
 }
+
+Map<String, dynamic> toMap() => {
+  'barangId': barangId,
+  'barangNama': barangNama,
+  'jumlah': jumlah,
+};
 }

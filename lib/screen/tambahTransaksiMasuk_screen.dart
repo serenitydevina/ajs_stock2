@@ -8,54 +8,58 @@ class TambahTransaksiMasukScreen extends StatefulWidget {
   const TambahTransaksiMasukScreen({super.key});
 
   @override
-  State<TambahTransaksiMasukScreen> createState() => __TambahTransaksiMasukScreenStateState();
+  State<TambahTransaksiMasukScreen> createState() =>
+      _TambahTransaksiMasukScreenState();
 }
 
-class __TambahTransaksiMasukScreenStateState extends State<TambahTransaksiMasukScreen> {
-  final TextEditingController _searchSupplierController = TextEditingController();
-  final TextEditingController _searchBarangController = TextEditingController();
+class _TambahTransaksiMasukScreenState
+    extends State<TambahTransaksiMasukScreen> {
+  final TextEditingController _searchSupplierController =TextEditingController();
+  final TextEditingController _searchBarangController =TextEditingController();
   final TextEditingController _dateController = TextEditingController();
-  final TextEditingController _jumlahController = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
+
   List<Map<String, dynamic>> supplierList = [];
   List<Map<String, dynamic>> barangList = [];
   List<ItemTransaksi> items = [];
+
   bool showSupplierList = false;
   bool showBarangList = false;
+
   String? selectedSupplier;
   String? selectedBarangId;
   String? selectedBarangNama;
-  int jumlahBarang =0;
-  String generateKode(){
+  int jumlahBarang = 0;
+
+  String generateKode() {
     final now = DateTime.now();
     return "TR-${now.year}${now.month}${now.day}";
   }
 
- Future<void> _pilihTanggal() async {
-    DateTime? _picked = await showDatePicker(
+  Future<void> pilihTanggal() async {
+    final picked = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
-    if (_picked != null) {
-      setState(() {
-        _dateController.text = _picked.toString().split(" ")[0];
-      });
+
+    if (picked != null) {
+      _dateController.text = picked.toString().split(" ")[0];
     }
   }
 
-  void tambahItem(){
-    if(selectedBarangId == null  || jumlahBarang <=0) return;
+  void tambahItem() {
+    if (selectedBarangId == null || jumlahBarang <= 0) return;
 
     setState(() {
-      items.add(ItemTransaksi(
-        //id: '', 
-        barangId: selectedBarangId!, 
-        barangNama: selectedBarangNama!,
-        jumlah: jumlahBarang, 
-      ),
+      items.add(
+        ItemTransaksi(
+          barangId: selectedBarangId!,
+          barangNama: selectedBarangNama!,
+          jumlah: jumlahBarang,
+        ),
       );
+
       selectedBarangId = null;
       selectedBarangNama = null;
       _searchBarangController.clear();
@@ -63,52 +67,251 @@ class __TambahTransaksiMasukScreenStateState extends State<TambahTransaksiMasukS
     });
   }
 
-  Future<void> tambahTransaksiMasuk() async{
+  Future<void> tambahTransaksiMasuk() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('User not found')),
-      );
-      return;
-    }
-    if(selectedSupplier == null|| items.isEmpty|| _dateController.text.isEmpty) {
+    if (uid == null) return;
+
+    if (selectedSupplier == null ||
+        items.isEmpty ||
+        _dateController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Semua field harus diisi')),
       );
       return;
-      }
-      final jumlah = int.tryParse(_jumlahController.text.trim());
-    if (jumlah == null || jumlah <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Jumlah harus angka positif')),
-      );
-      return;
     }
 
-    FirebaseFirestore.instance.batch().set(FirebaseFirestore.instance.collection('Transaksi').doc(), {
+    final firestore = FirebaseFirestore.instance;
+    final batch = firestore.batch();
+    final transaksiRef = firestore.collection('Transaksi').doc();
+
+    batch.set(transaksiRef, {
       'kode': generateKode(),
       'nama': selectedSupplier,
-      'jenisTransaksi' : JenisTransaksi.masuk,
-      //'items': items.map((item) => item.toMap()).toList(),
-      'jumlah': jumlah,
+      'jenisTransaksi': JenisTransaksi.masuk.name,
       'tanggal': _dateController.text,
+      'createdAt': DateTime.now(),
       'userId': uid,
     });
+
+    for (var item in items) {
+      batch.set(
+        transaksiRef.collection('Items').doc(),
+        item.toMap(),
+      );
+
+      batch.update(
+        firestore.collection('Barang').doc(item.barangId),
+        {'stok': FieldValue.increment(item.jumlah)},
+      );
     }
-   
-  
 
+    await batch.commit();
 
-
-
-
-
-
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Transaksi Barang Keluar berhasil ditambahkan')),
+    );
+    Navigator.pop(context);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      
+      appBar: AppBar(
+        title: const Text('Barang Masuk'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// ================= BARANG =================
+            StreamBuilder<QuerySnapshot>(
+              stream:
+                  FirebaseFirestore.instance.collection('Barang').snapshots(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const CircularProgressIndicator();
+                }
+
+                final data = snapshot.data!.docs
+                    .map((e) => {
+                          'id': e.id,
+                          'nama': e['nama'],
+                        })
+                    .toList();
+
+                return Column(
+                  children: [
+                    TextField(
+                      controller: _searchBarangController,
+                      decoration: const InputDecoration(
+                        labelText: 'Cari Barang',
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          showBarangList = true;
+                          barangList = data
+                              .where((e) => e['nama']
+                                  .toLowerCase()
+                                  .contains(value.toLowerCase()))
+                              .toList();
+                        });
+                      },
+                    ),
+                    if (showBarangList)
+                      SizedBox(
+                        height: 150,
+                        child: ListView.builder(
+                          itemCount: barangList.length,
+                          itemBuilder: (context, index) {
+                            final barang = barangList[index];
+                            return ListTile(
+                              title: Text(barang['nama']), 
+                             
+                              onTap: () {
+                                setState(() {
+                                  selectedBarangId = barang['id'];
+                                  selectedBarangNama = barang['nama'];
+                                  _searchBarangController.text =
+                                      barang['nama'];
+                                  showBarangList = false;
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+
+            const SizedBox(height: 8),
+
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Jumlah',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) {
+                      jumlahBarang = int.tryParse(value) ?? 0;
+                    },
+                    
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: tambahItem,
+                  child: const Text('+ Tambah'),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            ...items.map(
+              (item) => ListTile(
+                title: Text(item.barangNama),
+                subtitle: Text('Jumlah: ${item.jumlah}'),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete),
+                  onPressed: () {
+                    setState(() => items.remove(item));
+                  },
+                ),
+              ),
+            ),
+
+            const Divider(),
+
+            /// ================= SUPPLIER =================
+            StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('Supplier')
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const CircularProgressIndicator();
+                }
+
+                final data = snapshot.data!.docs
+                    .map((e) => {
+                          'id': e.id,
+                          'nama': e['nama'],
+                        })
+                    .toList();
+
+                return Column(
+                  children: [
+                    TextField(
+                      controller: _searchSupplierController,
+                      decoration: const InputDecoration(
+                        labelText: 'Cari Supplier',
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          showSupplierList = true;
+                          supplierList = data
+                              .where((e) => e['nama']
+                                  .toLowerCase()
+                                  .contains(value.toLowerCase()))
+                              .toList();
+                        });
+                      },
+                    ),
+                    if (showSupplierList)
+                      SizedBox(
+                        height: 150,
+                        child: ListView.builder(
+                          itemCount: supplierList.length,
+                          itemBuilder: (context, index) {
+                            final supplier = supplierList[index];
+                            return ListTile(
+                              title: Text(supplier['nama']),
+                              onTap: () {
+                                setState(() {
+                                  selectedSupplier = supplier['nama'];
+                                  _searchSupplierController.text =
+                                      supplier['nama'];
+                                  showSupplierList = false;
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+
+            const SizedBox(height: 16),
+
+            TextField(
+              controller: _dateController,
+              readOnly: true,
+              decoration: const InputDecoration(
+                labelText: 'Tanggal',
+                border: OutlineInputBorder(),
+              ),
+              onTap: pilihTanggal,
+            ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: tambahTransaksiMasuk,
+              child: const Text('Simpan Transaksi'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

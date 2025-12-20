@@ -89,15 +89,27 @@ class _DetailtransaksiScreenState extends State<DetailTransaksiScreen> {
     }
 
     return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: docs.length,
       itemBuilder: (context, index) {
         final data = docs[index].data() as Map<String, dynamic>;
-        return ListTile(
-          title: Text(data['namaBarang']),
-          subtitle: Text(
-            data['jenis'] == 'masuk'
-                ? 'Barang Masuk'
-                : 'Barang Keluar',
+        return Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: ListTile(
+            //contentPadding: EdgeInsets.all(8),
+            title: Text(data['nama']),
+            subtitle: Text(
+              data['jenisTransaksi'] == 'masuk'
+                  ? 'Barang Masuk'
+                  : 'Barang Keluar',
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            tileColor: data['jenisTransaksi'] == 'masuk'? Color.fromRGBO(102, 155, 188, 1.0) : Color.fromRGBO(193, 18, 31, 1.0),
+             titleTextStyle: TextStyle(color: Colors.white),
+             subtitleTextStyle: TextStyle(color: Colors.white),
           ),
         );
       },
@@ -136,7 +148,7 @@ class _DetailtransaksiScreenState extends State<DetailTransaksiScreen> {
 
   if (selectedJenis != null) {
     query = query.where(
-      'jenis',
+      'jenisTransaksi',
       isEqualTo: selectedJenis!.name,
     );
   }
