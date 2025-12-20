@@ -29,23 +29,33 @@ class _SearchScreenState extends State<ProdukScreen> {
     searchResultList();
   }
 
+  String normalize(String text) {
+  return text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+}
+
   searchResultList() {
+    final query = normalize(_searchController.text);
     List<Barang> showResults = [];
-    if (_searchController.text.isNotEmpty) {
-      for (var barang in _allResult) {
-        var name = barang.nama.toString().toLowerCase();
-        var kategori = barang.kategori.toString().toLowerCase();
-        if (name.contains(_searchController.text.toLowerCase())|| kategori.contains(_searchController.text.toLowerCase())) {
-          showResults.add(barang);
-        }
+    if (query.isNotEmpty) {
+    for (var barang in _allResult) {
+      final nama = normalize(barang.nama);
+      final kategori = normalize(barang.kategori);
+      final brand = normalize(barang.brandNama);
+
+      if (nama.contains(query) ||
+          kategori.contains(query) ||
+          brand.contains(query)) {
+        showResults.add(barang);
       }
-    } else {
-      showResults = List.from(_allResult);
     }
-    setState(() {
-      _resultList = showResults;
-    });
+  } else {
+    showResults = List.from(_allResult);
   }
+
+  setState(() {
+    _resultList = showResults;
+  });
+}
 
   @override
   void dispose() {
@@ -115,6 +125,7 @@ class _SearchScreenState extends State<ProdukScreen> {
                         stok: data['stok'] as int,
                         createdAt: createdAt,
                         brandId: data['brandId'],
+                        brandNama: data['brandNama'],
                         gambarUrl: data['gambarUrl']??'',
                         lokasi: data['lokasi'],
                         deskripsi: data['deskripsi'],
@@ -221,6 +232,14 @@ class _SearchScreenState extends State<ProdukScreen> {
                                           );
                                         },
                                       ),
+                                      // Text(
+                                      //   "${barang.brandNama} / ${barang.kategori}",
+                                      //   style: TextStyle(
+                                      //     color: Colors.white,
+                                      //   ),
+                                      //   maxLines: 1,
+                                      //   overflow: TextOverflow.ellipsis,
+                                      // ),
                                     ],
                                   ),
                                 ),

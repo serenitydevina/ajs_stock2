@@ -3,23 +3,23 @@ import 'package:ajs_stock2/model/enums/tipe_transaksi.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 class Transaksi {
   final String id;
-  final String barangId;
-  final TipeTransaksi tipeTransaksi;
+  //final String barangId;
+ // final TipeTransaksi tipeTransaksi;
   final JenisTransaksi jenisTransaksi;
   final String nama;
   final DateTime tanggal;
-  final int jumlah;
+  //final int jumlah;
   final DateTime createdAt;
 
 
 Transaksi({
   required this.id,
-  required this.barangId,
+  //required this.barangId,
   required this.nama,
   required this.tanggal,
-  required this.jumlah,
+  //required this.jumlah,
   required this.createdAt,
-  required this.tipeTransaksi,
+  //required this.tipeTransaksi,
   required this.jenisTransaksi
 });
 
@@ -28,15 +28,15 @@ factory Transaksi.fromDocument(DocumentSnapshot doc){
   return Transaksi(
     id: doc.id, 
     nama: data['nama'] ?? '', 
-    barangId: data['barangId'] ?? '', 
-    tipeTransaksi: TipeTransaksi.values.firstWhere(
-        (e) => e.name == data['tipeTransaksi'],
-      ),
+    //barangId: data['barangId'] ?? '', 
+    // tipeTransaksi: TipeTransaksi.values.firstWhere(
+    //     (e) => e.name == data['tipeTransaksi'],
+    //   ),
       jenisTransaksi: JenisTransaksi.values.firstWhere(
         (e) => e.name == data['jenisTransaksi'],
       ),
     tanggal: DateTime.parse(data['tanggal']),
-    jumlah: data['jumlah'],
+    //jumlah: data['jumlah'],
     createdAt: DateTime.parse(data['createdAt']),
   );
 }

@@ -1,0 +1,25 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class ItemTransaksi{
+  final String id;
+  final String barangId;
+  final String barangNama;
+  final int jumlah;
+
+ItemTransaksi({
+  required this.id,
+  required this.barangId,
+  required this.barangNama,
+  required this.jumlah,
+
+});
+factory ItemTransaksi.fromDocument(DocumentSnapshot doc){
+  final data = doc.data() as Map<String, dynamic>;
+  return ItemTransaksi(
+    id: doc.id,
+    barangId: data['barangId']??'',
+    barangNama: data['barangNama']??'',
+    jumlah: doc['jumlah'] ?? 0,
+  );
+}
+}

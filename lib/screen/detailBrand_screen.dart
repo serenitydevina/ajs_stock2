@@ -83,6 +83,7 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
               id: doc.id, 
               nama: data["nama"], 
               brandId: data["brandId"], 
+              brandNama: data["brandNama"],
               kategori: data["kategori"], 
               harga: data["harga"], 
               stok: data["stok"] as int, 

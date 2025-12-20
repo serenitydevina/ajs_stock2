@@ -29,6 +29,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
   final ImagePicker _picker = ImagePicker();
   final _formKey = GlobalKey<FormState>();
   String? _selectedBrand;
+  String? _selectedBrandnama;
 
   Future<void> _pickImage(ImageSource source) async {
     final pickedFile = await _picker.pickImage(source: source);
@@ -82,6 +83,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
       final stok = int.tryParse(_stokController.text.trim()) ?? 0;
       final deskripsi = _deskripsiController.text.trim();
       final brand = _selectedBrand;
+      final brandNama = _selectedBrandnama;
 
       if (_image == null) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -110,6 +112,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
         'deskripsi': deskripsi,
        // 'brandId': widget.brand.id,
         'brandId' : _selectedBrand,
+        'brandNama': _selectedBrandnama,
         'gambarUrl': _base64Image,
         'createdAt': now,
         'userId': uid,
@@ -229,6 +232,9 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                           return DropdownMenuItem(
                             value: doc.id,
                              child: Text(doc['nama']),
+                             onTap: () => setState(() {
+                               _selectedBrandnama = doc['nama'];
+                             }),
                           );
                         }).toList(), 
                         onChanged:

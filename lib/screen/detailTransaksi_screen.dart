@@ -1,8 +1,11 @@
 import 'package:ajs_stock2/model/enums/jenis_transaksi.dart';
-import 'package:ajs_stock2/screen/tambahTransaksi_screen.dart';
+import 'package:ajs_stock2/screen/tambahTransaksiKeluar_screen.dart';
+import 'package:ajs_stock2/screen/tambahTransaksiMasuk_screen.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 
 class DetailTransaksiScreen extends StatefulWidget {
   final String role;
@@ -100,30 +103,35 @@ class _DetailtransaksiScreenState extends State<DetailTransaksiScreen> {
       },
     );
   },
-)
+),
           ],
       ),
       ),
-       floatingActionButton:
-            widget.role == "pimpinan" || widget.role == "admin" ?
-              FloatingActionButton(
-                onPressed: (){
-                  Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahtransaksiScreen()));
-              }, 
-             child: Icon(Icons.add),
-             foregroundColor: Colors.white, 
-             backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
-             shape: CircleBorder(),
-              )
-              : null,
+      //  floatingActionButton:
+      //       widget.role == "pimpinan" || widget.role == "admin" ?
+      //         FloatingActionButton(
+      //           onPressed: (){
+      //             Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahtransaksiScreen()));
+      //         }, 
+      //        child: Icon(Icons.add),
+      //        foregroundColor: Colors.white, 
+      //        backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
+      //        shape: CircleBorder(),
+      //         )
+      //         : null,
+
+      floatingActionButton: widget.role == "pimpinan"?buildSpeedDial() 
+      : null
     );
+    
+    
     
     
   }
   
   Query buildQuery() {
   Query query = FirebaseFirestore.instance
-      .collection('transaksi')
+      .collection('Transaksi')
       .orderBy('createdAt', descending: true);
 
   if (selectedJenis != null) {
@@ -134,5 +142,49 @@ class _DetailtransaksiScreenState extends State<DetailTransaksiScreen> {
   }
   return query;
 }
-
+SpeedDial buildSpeedDial() {
+    return SpeedDial(
+      icon: Icons.settings,
+      activeIcon: Icons.close,
+      backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+      foregroundColor: Colors.white,
+      //activeBackgroundColor: Colors.red,
+      //activeForegroundColor: Colors.white,
+      //buttonSize: 56,
+      visible: true,
+      //closeManually: false,
+      curve: Curves.bounceInOut,
+      overlayColor: Colors.white,
+      overlayOpacity: 0.8,
+      //onOpen: () => print('OPENING DIAL'),
+      //onClose: () => print('DIAL CLOSED'),
+      //tooltip: 'Speed Dial',
+      //heroTag: 'speed-dial-hero-tag',
+      //elevation: 8.0,
+      //shape: CircleBorder(),
+      children: [
+        SpeedDialChild(
+          child: Icon(Icons.inbox, color: Colors.white,),
+          backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+          labelBackgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
+          label: 'Barang Masuk',
+          labelStyle: TextStyle(fontSize: 18.0,color: Colors.white),
+          onTap: () {
+            Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahTransaksiMasukScreen()));
+          },
+        ),
+        SpeedDialChild(
+          child: Icon(Icons.outbox, color: Colors.white,),
+          backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+          labelBackgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
+          label: 'Barang Keluar',
+          labelStyle: TextStyle(fontSize: 18.0, color: Colors.white),
+          onTap: (){
+            Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahtransaksikeluarScreen()));
+          },
+        )
+      ]
+    );
+  }
 }
+
