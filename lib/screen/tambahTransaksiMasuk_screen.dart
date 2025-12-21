@@ -30,10 +30,30 @@ class _TambahTransaksiMasukScreenState
   String? selectedBarangNama;
   int jumlahBarang = 0;
 
-  String generateKode() {
+  // String generateKode() {
+  //   final now = DateTime.now();
+  //   return "TR-${now.year}${now.month}${now.day}";
+  // }
+
+  Future<String> generateKode(JenisTransaksi jenis) async {
+  final ref = FirebaseFirestore.instance
+      .collection('Counters')
+      .doc('transaksi');
+
+  return FirebaseFirestore.instance.runTransaction((tr) async {
+    final snap = await tr.get(ref);
+    final lastMasuk = (snap.data()?['lastMasuk'] ?? 0) as int;
+    final next = lastMasuk + 1;
+
+    tr.set(ref, {'lastMasuk': next}, SetOptions(merge: true));
+
     final now = DateTime.now();
-    return "TR-${now.year}${now.month}${now.day}";
-  }
+    final tanggal =
+        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+
+    return '${jenis.kode}-$tanggal-${next.toString()}';
+  });
+}
 
   Future<void> pilihTanggal() async {
     final picked = await showDatePicker(
@@ -67,7 +87,8 @@ class _TambahTransaksiMasukScreenState
     });
   }
 
-  Future<void> tambahTransaksiMasuk() async {
+  Future<void> tambahTransaksiMasuk({required JenisTransaksi jenis}) async {
+   
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
 
@@ -83,15 +104,17 @@ class _TambahTransaksiMasukScreenState
     final firestore = FirebaseFirestore.instance;
     final batch = firestore.batch();
     final transaksiRef = firestore.collection('Transaksi').doc();
+    final kodeTransaksi = await generateKode(jenis);
 
     batch.set(transaksiRef, {
-      'kode': generateKode(),
+      'kode': kodeTransaksi,
       'nama': selectedSupplier,
       'jenisTransaksi': JenisTransaksi.masuk.name,
       'tanggal': _dateController.text,
       'createdAt': DateTime.now(),
       'userId': uid,
     });
+  
 
     for (var item in items) {
       batch.set(
@@ -306,7 +329,7 @@ class _TambahTransaksiMasukScreenState
             const SizedBox(height: 20),
 
             ElevatedButton(
-              onPressed: tambahTransaksiMasuk,
+              onPressed: () => tambahTransaksiMasuk(jenis: JenisTransaksi.masuk),
               child: const Text('Simpan Transaksi'),
             ),
           ],

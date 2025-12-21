@@ -28,10 +28,30 @@ class _TambahtransaksikeluarScreenState extends State<TambahtransaksikeluarScree
   String? selectedBarangNama;
   int jumlahBarang = 0;
 
-  String generateKode() {
+  // String generateKode() {
+  //   final now = DateTime.now();
+  //   return "TR-${now.year}${now.month}${now.day}";
+  // }
+
+   Future<String> generateKode(JenisTransaksi jenis) async {
+  final ref = FirebaseFirestore.instance
+      .collection('Counters')
+      .doc('transaksi');
+
+  return FirebaseFirestore.instance.runTransaction((tr) async {
+    final snap = await tr.get(ref);
+    final lastKeluar = (snap.data()?['lastKeluar'] ?? 0) as int;
+    final next = lastKeluar + 1;
+
+    tr.set(ref, {'lastKeluar': next}, SetOptions(merge: true));
+
     final now = DateTime.now();
-    return "TR-${now.year}${now.month}${now.day}";
-  }
+    final tanggal =
+        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+
+    return '${jenis.kode}-$tanggal-${next.toString()}';
+  });
+}
 
   Future<void> pilihTanggal() async {
     final picked = await showDatePicker(
@@ -65,7 +85,7 @@ class _TambahtransaksikeluarScreenState extends State<TambahtransaksikeluarScree
     });
   }
 
-  Future<void> tambahTransaksiKeluar() async {
+  Future<void> tambahTransaksiKeluar({required JenisTransaksi jenis}) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
 
@@ -79,6 +99,7 @@ class _TambahtransaksikeluarScreenState extends State<TambahtransaksikeluarScree
     }
 
     final firestore = FirebaseFirestore.instance;
+    final kodeTransaksi = await generateKode(jenis);
     try{
     await firestore.runTransaction((transaction) async {
       final transaksiRef = firestore.collection('Transaksi').doc();
@@ -113,7 +134,7 @@ final int stok = stokRaw is int
     }
 
        transaction.set(transaksiRef, {
-        'kode': generateKode(),
+        'kode': kodeTransaksi,
         'nama': selectedPelanggan,
         'jenisTransaksi': JenisTransaksi.keluar.name,
         'tanggal': _dateController.text,
@@ -371,7 +392,7 @@ final int stok = stokRaw is int
             const SizedBox(height: 20),
 
             ElevatedButton(
-              onPressed: tambahTransaksiKeluar,
+              onPressed: () => tambahTransaksiKeluar(jenis: JenisTransaksi.keluar),
               child: const Text('Simpan Transaksi'),
             ),
           ],

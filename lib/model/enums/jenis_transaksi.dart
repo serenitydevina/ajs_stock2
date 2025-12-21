@@ -12,4 +12,12 @@ extension JenisTransaksiLabel on JenisTransaksi {
         return 'Barang Keluar';
     }
   }
+  String get kode{
+    switch (this) {
+      case JenisTransaksi.masuk:
+        return 'IN';
+      case JenisTransaksi.keluar:
+        return 'OUT';
+    }
+  }
 }

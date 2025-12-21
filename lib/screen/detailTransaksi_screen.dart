@@ -1,4 +1,6 @@
 import 'package:ajs_stock2/model/enums/jenis_transaksi.dart';
+import 'package:ajs_stock2/model/transaksi.dart';
+import 'package:ajs_stock2/screen/detail_info_transaksi_screen.dart';
 import 'package:ajs_stock2/screen/tambahTransaksiKeluar_screen.dart';
 import 'package:ajs_stock2/screen/tambahTransaksiMasuk_screen.dart';
 
@@ -94,11 +96,12 @@ class _DetailtransaksiScreenState extends State<DetailTransaksiScreen> {
       itemCount: docs.length,
       itemBuilder: (context, index) {
         final data = docs[index].data() as Map<String, dynamic>;
+        //final transaksi = Transaksi.fromDocument(docs[index]);
         return Padding(
           padding: const EdgeInsets.all(8.0),
           child: ListTile(
             //contentPadding: EdgeInsets.all(8),
-            title: Text(data['nama']),
+            title: Text(data['nama'] ?? ''),
             subtitle: Text(
               data['jenisTransaksi'] == 'masuk'
                   ? 'Barang Masuk'
@@ -110,6 +113,10 @@ class _DetailtransaksiScreenState extends State<DetailTransaksiScreen> {
             tileColor: data['jenisTransaksi'] == 'masuk'? Color.fromRGBO(102, 155, 188, 1.0) : Color.fromRGBO(193, 18, 31, 1.0),
              titleTextStyle: TextStyle(color: Colors.white),
              subtitleTextStyle: TextStyle(color: Colors.white),
+             onTap: () {
+               
+               Navigator.of(context).push(MaterialPageRoute(builder: (context) => DetailInfoTransaksiScreen(transaksi: Transaksi.fromDocument(docs[index])))); 
+             },
           ),
         );
       },

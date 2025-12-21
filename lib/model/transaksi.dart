@@ -1,6 +1,12 @@
 import 'package:ajs_stock2/model/enums/jenis_transaksi.dart';
 import 'package:ajs_stock2/model/enums/tipe_transaksi.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
+DateTime parseDate(dynamic value) {
+  if (value is Timestamp) return value.toDate();
+  if (value is String) return DateTime.parse(value);
+  throw Exception('Unknown date format');
+}
 class Transaksi {
   final String id;
   //final String barangId;
@@ -23,6 +29,8 @@ Transaksi({
   required this.jenisTransaksi
 });
 
+
+
 factory Transaksi.fromDocument(DocumentSnapshot doc){
   final data = doc.data() as Map<String, dynamic>;
   return Transaksi(
@@ -35,9 +43,9 @@ factory Transaksi.fromDocument(DocumentSnapshot doc){
       jenisTransaksi: JenisTransaksi.values.firstWhere(
         (e) => e.name == data['jenisTransaksi'],
       ),
-    tanggal: DateTime.parse(data['tanggal']),
+    tanggal: parseDate(data['tanggal']),
     //jumlah: data['jumlah'],
-    createdAt: DateTime.parse(data['createdAt']),
+    createdAt: parseDate(data['createdAt']),
   );
 }
 }
