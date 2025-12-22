@@ -16,6 +16,7 @@ class Transaksi {
   final DateTime tanggal;
   //final int jumlah;
   final DateTime createdAt;
+  //final String userId;
 
 
 Transaksi({
@@ -26,7 +27,8 @@ Transaksi({
   //required this.jumlah,
   required this.createdAt,
   //required this.tipeTransaksi,
-  required this.jenisTransaksi
+  required this.jenisTransaksi,
+  //required this.userId,
 });
 
 
@@ -46,6 +48,7 @@ factory Transaksi.fromDocument(DocumentSnapshot doc){
     tanggal: parseDate(data['tanggal']),
     //jumlah: data['jumlah'],
     createdAt: parseDate(data['createdAt']),
+    //userId: data['userId']?? "",
   );
 }
 }

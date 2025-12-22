@@ -102,11 +102,11 @@ class _TambahTransaksiMasukScreenState
     }
 
     final firestore = FirebaseFirestore.instance;
-    final batch = firestore.batch();
+    //final batch = firestore.batch();
     final transaksiRef = firestore.collection('Transaksi').doc();
     final kodeTransaksi = await generateKode(jenis);
-
-    batch.set(transaksiRef, {
+    await firestore.runTransaction((tr) async{
+    tr.set(transaksiRef, {
       'kode': kodeTransaksi,
       'nama': selectedSupplier,
       'jenisTransaksi': JenisTransaksi.masuk.name,
@@ -117,18 +117,20 @@ class _TambahTransaksiMasukScreenState
   
 
     for (var item in items) {
-      batch.set(
+      tr.set(
         transaksiRef.collection('Items').doc(),
         item.toMap(),
       );
 
-      batch.update(
+      tr.update(
         firestore.collection('Barang').doc(item.barangId),
-        {'stok': FieldValue.increment(item.jumlah)},
+        {'stok': FieldValue.increment(item.jumlah)
+        },
       );
     }
 
-    await batch.commit();
+    // await batch.commit();
+    });
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Transaksi Barang Keluar berhasil ditambahkan')),
