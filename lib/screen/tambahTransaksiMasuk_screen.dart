@@ -17,6 +17,7 @@ class _TambahTransaksiMasukScreenState
   final TextEditingController _searchSupplierController =TextEditingController();
   final TextEditingController _searchBarangController =TextEditingController();
   final TextEditingController _dateController = TextEditingController();
+  final TextEditingController _jumlahController = TextEditingController();
 
   List<Map<String, dynamic>> supplierList = [];
   List<Map<String, dynamic>> barangList = [];
@@ -71,15 +72,25 @@ class _TambahTransaksiMasukScreenState
   void tambahItem() {
     if (selectedBarangId == null || jumlahBarang <= 0) return;
 
-    setState(() {
+    final index = items.indexWhere((item) => item.barangId == selectedBarangId);
+     setState(() {
+ if (index !=-1 ){
+            items[index] = ItemTransaksi(
+              barangId: items[index].barangId,
+              barangNama: items[index].barangNama,
+              jumlah: items[index].jumlah
+            );
+        }
       items.add(
         ItemTransaksi(
+          //id: ,
           barangId: selectedBarangId!,
           barangNama: selectedBarangNama!,
           jumlah: jumlahBarang,
         ),
+       
       );
-
+      _jumlahController.clear();
       selectedBarangId = null;
       selectedBarangNama = null;
       _searchBarangController.clear();
@@ -133,7 +144,7 @@ class _TambahTransaksiMasukScreenState
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Transaksi Barang Keluar berhasil ditambahkan')),
+      const SnackBar(content: Text('Transaksi Barang Masuk berhasil ditambahkan')),
     );
     Navigator.pop(context);
   }
@@ -218,6 +229,7 @@ class _TambahTransaksiMasukScreenState
               children: [
                 Expanded(
                   child: TextField(
+                    controller: _jumlahController,
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(
                       labelText: 'Jumlah',
