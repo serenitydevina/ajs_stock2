@@ -8,13 +8,17 @@ class TambahtransaksikeluarScreen extends StatefulWidget {
   const TambahtransaksikeluarScreen({super.key});
 
   @override
-  State<TambahtransaksikeluarScreen> createState() => _TambahtransaksikeluarScreenState();
+  State<TambahtransaksikeluarScreen> createState() =>
+      _TambahtransaksikeluarScreenState();
 }
 
-class _TambahtransaksikeluarScreenState extends State<TambahtransaksikeluarScreen> {
-  final TextEditingController _searchPelangganController =TextEditingController();
-  final TextEditingController _searchBarangController =TextEditingController();
+class _TambahtransaksikeluarScreenState
+    extends State<TambahtransaksikeluarScreen> {
+  final TextEditingController _searchPelangganController =
+      TextEditingController();
+  final TextEditingController _searchBarangController = TextEditingController();
   final TextEditingController _dateController = TextEditingController();
+  final TextEditingController _jumlahController = TextEditingController();
 
   List<Map<String, dynamic>> PelangganList = [];
   List<Map<String, dynamic>> barangList = [];
@@ -33,25 +37,25 @@ class _TambahtransaksikeluarScreenState extends State<TambahtransaksikeluarScree
   //   return "TR-${now.year}${now.month}${now.day}";
   // }
 
-   Future<String> generateKode(JenisTransaksi jenis) async {
-  final ref = FirebaseFirestore.instance
-      .collection('Counters')
-      .doc('transaksi');
+  Future<String> generateKode(JenisTransaksi jenis) async {
+    final ref = FirebaseFirestore.instance
+        .collection('Counters')
+        .doc('transaksi');
 
-  return FirebaseFirestore.instance.runTransaction((tr) async {
-    final snap = await tr.get(ref);
-    final lastKeluar = (snap.data()?['lastKeluar'] ?? 0) as int;
-    final next = lastKeluar + 1;
+    return FirebaseFirestore.instance.runTransaction((tr) async {
+      final snap = await tr.get(ref);
+      final lastKeluar = (snap.data()?['lastKeluar'] ?? 0) as int;
+      final next = lastKeluar + 1;
 
-    tr.set(ref, {'lastKeluar': next}, SetOptions(merge: true));
+      tr.set(ref, {'lastKeluar': next}, SetOptions(merge: true));
 
-    final now = DateTime.now();
-    final tanggal =
-        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+      final now = DateTime.now();
+      final tanggal =
+          '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
 
-    return '${jenis.kode}-$tanggal-${next.toString()}';
-  });
-}
+      return '${jenis.kode}-$tanggal-${next.toString()}';
+    });
+  }
 
   Future<void> pilihTanggal() async {
     final picked = await showDatePicker(
@@ -69,15 +73,25 @@ class _TambahtransaksikeluarScreenState extends State<TambahtransaksikeluarScree
   void tambahItem() {
     if (selectedBarangId == null || jumlahBarang <= 0) return;
 
+    final index = items.indexWhere((item) => item.barangId == selectedBarangId);
     setState(() {
-      items.add(
-        ItemTransaksi(
-          barangId: selectedBarangId!,
-          barangNama: selectedBarangNama!,
-          jumlah: jumlahBarang,
-        ),
-      );
-
+      if (index != -1) {
+        items[index] = ItemTransaksi(
+          barangId: items[index].barangId,
+          barangNama: items[index].barangNama,
+          jumlah: items[index].jumlah + jumlahBarang,
+        );
+      } else {
+        items.add(
+          ItemTransaksi(
+            //id: ,
+            barangId: selectedBarangId!,
+            barangNama: selectedBarangNama!,
+            jumlah: jumlahBarang,
+          ),
+        );
+      }
+      _jumlahController.clear();
       selectedBarangId = null;
       selectedBarangNama = null;
       _searchBarangController.clear();
@@ -92,80 +106,76 @@ class _TambahtransaksikeluarScreenState extends State<TambahtransaksikeluarScree
     if (selectedPelanggan == null ||
         items.isEmpty ||
         _dateController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Semua field harus diisi')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Semua field harus diisi')));
       return;
     }
 
     final firestore = FirebaseFirestore.instance;
     final kodeTransaksi = await generateKode(jenis);
-    try{
-    await firestore.runTransaction((transaction) async {
-      final transaksiRef = firestore.collection('Transaksi').doc();
-      final Map<String, int> stokawal = {};
+    try {
+      await firestore.runTransaction((transaction) async {
+        final transaksiRef = firestore.collection('Transaksi').doc();
+        final Map<String, int> stokawal = {};
 
-      for(final item in items){
-        final barangRef = firestore.collection('Barang').doc(item.barangId);
-        final barangSnap = await transaction.get(barangRef);
+        for (final item in items) {
+          final barangRef = firestore.collection('Barang').doc(item.barangId);
+          final barangSnap = await transaction.get(barangRef);
 
-        if(!barangSnap.exists){
-          throw Exception('Barang ${item.barangId} tidak ditemukan');
+          if (!barangSnap.exists) {
+            throw Exception('Barang ${item.barangId} tidak ditemukan');
+          }
+
+          stokawal[item.barangId] = barangSnap['stok'] as int;
         }
 
-        stokawal[item.barangId] = barangSnap['stok'] as int;
-      }
+        for (var item in items) {
+          // final barangRef = firestore.collection('Barang').doc(item.barangId);
+          // final barangSnap = await transaction.get(barangRef);
 
-      for (var item in items) {
-      // final barangRef = firestore.collection('Barang').doc(item.barangId);
-      // final barangSnap = await transaction.get(barangRef);
+          // final stok = stokawal['stok'] as int;
 
-      // final stok = stokawal['stok'] as int;
+          final stokRaw = stokawal[item.barangId];
 
-      final stokRaw = stokawal[item.barangId];
+          final int stok =
+              stokRaw is int ? stokRaw : int.tryParse(stokRaw.toString()) ?? 0;
 
-final int stok = stokRaw is int
-    ? stokRaw
-    : int.tryParse(stokRaw.toString()) ?? 0;
+          if (stok < item.jumlah) {
+            throw Exception('Stok ${item.barangNama} tidak mencukupi');
+          }
+        }
 
-      if (stok < item.jumlah) {
-        throw Exception('Stok ${item.barangNama} tidak mencukupi');
-      }
-    }
+        transaction.set(transaksiRef, {
+          'kode': kodeTransaksi,
+          'nama': selectedPelanggan,
+          'jenisTransaksi': JenisTransaksi.keluar.name,
+          'tanggal': _dateController.text,
+          'createdAt': DateTime.now(),
+          'userId': uid,
+        });
+        for (final item in items) {
+          final barangRef = firestore.collection('Barang').doc(item.barangId);
+          //final barangSnap = await transaction.get(barangRef);
+          transaction.update(barangRef, {
+            'stok': stokawal[item.barangId]! - item.jumlah,
+          });
 
-       transaction.set(transaksiRef, {
-        'kode': kodeTransaksi,
-        'nama': selectedPelanggan,
-        'jenisTransaksi': JenisTransaksi.keluar.name,
-        'tanggal': _dateController.text,
-        'createdAt': DateTime.now(),
-        'userId': uid,
+          transaction.set(transaksiRef.collection('Items').doc(), item.toMap());
+        }
       });
-      for(final item in items){
-        final barangRef = firestore.collection('Barang').doc(item.barangId);
-        //final barangSnap = await transaction.get(barangRef);
-         transaction.update(
-          barangRef,{'stok': stokawal[item.barangId]! - item.jumlah});
-        
-      transaction.set(
-          transaksiRef.collection('Items').doc(),
-          item.toMap(),
-        );
-      }
-    });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Transaksi Barang Keluar berhasil ditambahkan')),
-    );
-    Navigator.pop(context);
-    }catch(e){
       ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(e.toString())),
-    );
+        const SnackBar(
+          content: Text('Transaksi Barang Keluar berhasil ditambahkan'),
+        ),
+      );
+      Navigator.pop(context);
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
-
-
-
 
     // final batch = firestore.batch();
     // final transaksiRef = firestore.collection('Transaksi').doc();
@@ -199,13 +209,10 @@ final int stok = stokRaw is int
     // Navigator.pop(context);
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Barang Keluar'),
-      ),
+      appBar: AppBar(title: const Text('Barang Keluar')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -220,12 +227,10 @@ final int stok = stokRaw is int
                   return const CircularProgressIndicator();
                 }
 
-                final data = snapshot.data!.docs
-                    .map((e) => {
-                          'id': e.id,
-                          'nama': e['nama'],
-                        })
-                    .toList();
+                final data =
+                    snapshot.data!.docs
+                        .map((e) => {'id': e.id, 'nama': e['nama']})
+                        .toList();
 
                 return Column(
                   children: [
@@ -238,11 +243,14 @@ final int stok = stokRaw is int
                       onChanged: (value) {
                         setState(() {
                           showBarangList = true;
-                          barangList = data
-                              .where((e) => e['nama']
-                                  .toLowerCase()
-                                  .contains(value.toLowerCase()))
-                              .toList();
+                          barangList =
+                              data
+                                  .where(
+                                    (e) => e['nama'].toLowerCase().contains(
+                                      value.toLowerCase(),
+                                    ),
+                                  )
+                                  .toList();
                         });
                       },
                     ),
@@ -259,8 +267,7 @@ final int stok = stokRaw is int
                                 setState(() {
                                   selectedBarangId = barang['id'];
                                   selectedBarangNama = barang['nama'];
-                                  _searchBarangController.text =
-                                      barang['nama'];
+                                  _searchBarangController.text = barang['nama'];
                                   showBarangList = false;
                                 });
                               },
@@ -279,6 +286,7 @@ final int stok = stokRaw is int
               children: [
                 Expanded(
                   child: TextField(
+                    controller: _jumlahController,
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(
                       labelText: 'Jumlah',
@@ -287,7 +295,6 @@ final int stok = stokRaw is int
                     onChanged: (value) {
                       jumlahBarang = int.tryParse(value) ?? 0;
                     },
-                    
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -317,20 +324,19 @@ final int stok = stokRaw is int
 
             /// ================= SUPPLIER =================
             StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('Pelanggan')
-                  .snapshots(),
+              stream:
+                  FirebaseFirestore.instance
+                      .collection('Pelanggan')
+                      .snapshots(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) {
                   return const CircularProgressIndicator();
                 }
 
-                final data = snapshot.data!.docs
-                    .map((e) => {
-                          'id': e.id,
-                          'nama': e['nama'],
-                        })
-                    .toList();
+                final data =
+                    snapshot.data!.docs
+                        .map((e) => {'id': e.id, 'nama': e['nama']})
+                        .toList();
 
                 return Column(
                   children: [
@@ -343,11 +349,14 @@ final int stok = stokRaw is int
                       onChanged: (value) {
                         setState(() {
                           showPelangganList = true;
-                          PelangganList = data
-                              .where((e) => e['nama']
-                                  .toLowerCase()
-                                  .contains(value.toLowerCase()))
-                              .toList();
+                          PelangganList =
+                              data
+                                  .where(
+                                    (e) => e['nama'].toLowerCase().contains(
+                                      value.toLowerCase(),
+                                    ),
+                                  )
+                                  .toList();
                         });
                       },
                     ),
@@ -392,7 +401,8 @@ final int stok = stokRaw is int
             const SizedBox(height: 20),
 
             ElevatedButton(
-              onPressed: () => tambahTransaksiKeluar(jenis: JenisTransaksi.keluar),
+              onPressed:
+                  () => tambahTransaksiKeluar(jenis: JenisTransaksi.keluar),
               child: const Text('Simpan Transaksi'),
             ),
           ],

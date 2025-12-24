@@ -92,9 +92,9 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
             items[index] = ItemTransaksi(
               barangId: items[index].barangId,
               barangNama: items[index].barangNama,
-              jumlah: items[index].jumlah
+              jumlah: items[index].jumlah+jumlahBarang
             );
-        }
+        }else{
       items.add(
         ItemTransaksi(
           //id: ,
@@ -103,6 +103,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
           jumlah: jumlahBarang,
         ),
       );
+        }
       _jumlahController.clear();
       selectedBarangId = null;
       selectedBarangNama = null;

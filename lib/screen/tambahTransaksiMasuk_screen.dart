@@ -78,9 +78,9 @@ class _TambahTransaksiMasukScreenState
             items[index] = ItemTransaksi(
               barangId: items[index].barangId,
               barangNama: items[index].barangNama,
-              jumlah: items[index].jumlah
+              jumlah: items[index].jumlah+jumlahBarang
             );
-        }
+        }else{
       items.add(
         ItemTransaksi(
           //id: ,
@@ -88,8 +88,8 @@ class _TambahTransaksiMasukScreenState
           barangNama: selectedBarangNama!,
           jumlah: jumlahBarang,
         ),
-       
       );
+        }
       _jumlahController.clear();
       selectedBarangId = null;
       selectedBarangNama = null;

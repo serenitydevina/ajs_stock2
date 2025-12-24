@@ -39,9 +39,11 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
         final barangRef = firestore.collection('Barang').doc(barangId);
 
         // Rollback stok
-        if (jenisTransaksi == 'masuk') {
+        if (jenisTransaksi == JenisTransaksi.masuk) {
           // Barang masuk → stok dikurangi
           tr.update(barangRef, {'stok': FieldValue.increment(-jumlah)});
+          
+          //tr.update(barangRef, )
         } else {
           // Barang keluar → stok ditambah
           tr.update(barangRef, {'stok': FieldValue.increment(jumlah)});
@@ -51,6 +53,9 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
       }
       // Hapus transaksi utama
       tr.delete(transaksiRef);
+      await FirebaseFirestore.instance.collection('Transaksi').doc(transaksiId).delete();
+      await FirebaseFirestore.instance.collection('Transaksi').doc(transaksiId).collection('Items').doc(transaksiId).delete();
+
     });
   }
 
