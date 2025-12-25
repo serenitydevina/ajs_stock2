@@ -6,13 +6,22 @@ import 'package:ajs_stock2/screen/register_screen.dart';
 import 'package:ajs_stock2/screen/product_screen.dart';
 import 'package:ajs_stock2/screen/tambahBrand_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:ajs_stock2/screen/splash_screen.dart';
 Future<void> main() async {
  WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MainApp());
+  await FirebaseMessaging.instance.requestPermission();
 }
+
+Future<void> tokenFCM() async{
+String? token = await FirebaseMessaging.instance.getToken();
+print('FCM Token: $token');
+}
+
+@override
 
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
@@ -87,6 +96,7 @@ class _MainScreenState extends State<MainScreen> {
       ProdukScreen(role: widget.role,),
       ProfileScreen(role: widget.role,),
     ];
+    tokenFCM();
   }
   
   @override

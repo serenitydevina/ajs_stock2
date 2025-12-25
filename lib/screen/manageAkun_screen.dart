@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'package:ajs_stock2/model/Users.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 class ManageAkunScreen extends StatefulWidget {
@@ -8,13 +11,16 @@ class ManageAkunScreen extends StatefulWidget {
 }
 
 class _ManageakunScreenState extends State<ManageAkunScreen>  {
+    List<String> role = ['Staff Gudang', 'admin','pimpinan'];
   //late AnimationController _controller;
-
+    Map<String, String> selectedRoles = {};
+    
   @override
   void initState() {
     super.initState();
     // _controller = AnimationController(vsync: this);
   }
+
 
   @override
   void dispose() {
@@ -36,9 +42,151 @@ class _ManageakunScreenState extends State<ManageAkunScreen>  {
           icon: Icon(Icons.arrow_back, color: Colors.black,),
         ),
       ),
-      body: SingleChildScrollView(
-        
-      ),
+      body: StreamBuilder<QuerySnapshot>(
+  stream: FirebaseFirestore.instance.collection('Users').snapshots(),
+  builder: (context, snapshot) {
+    if (!snapshot.hasData) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final userList = snapshot.data!.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      return Users(
+        id: doc.id,
+        userName: data['userName'] ?? '',
+        email: data['email'] ?? '',
+        role: data['role'] ?? 'Staff Gudang',
+        gambarUrl: data['gambarUrl'] ?? '',
+      );
+    }).toList();
+
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.builder(
+            itemCount: userList.length,
+            itemBuilder: (context, index) {
+              final user = userList[index];
+              final currentRole =
+                  selectedRoles[user.id] ?? user.role;
+
+              return Card(
+                margin: const EdgeInsets.all(8),
+                color: const Color.fromRGBO(193, 18, 31, 1.0),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: user.gambarUrl.isNotEmpty
+                            ? Image.memory(
+                                base64Decode(user.gambarUrl),
+                                width: 80,
+                                height: 80,
+                                fit: BoxFit.cover,
+                              )
+                            : Image.asset(
+                                'assets/logo CV AJS.jpg',
+                                width: 80,
+                                height: 80,
+                                fit: BoxFit.cover,
+                              ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user.userName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              user.email,
+                              style: const TextStyle(
+                                  color: Colors.white),
+                            ),
+                            const SizedBox(height: 8),
+                            DropdownButton<String>(
+                             //style: TextStyle(color: Colors.white),
+                              //dropdownColor: Colors.white,
+                              isExpanded: true,
+                              iconEnabledColor: Colors.white,
+                              value: role.contains(currentRole)
+                                  ? currentRole
+                                  : role.first,
+                              items: role.map((value) {
+                                return DropdownMenuItem(
+                                  value: value,
+                                  child: Text(value),
+                            
+                                );
+                              }).toList(),
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedRoles[user.id] = value!;
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(bottom: 150, left: 20, right: 20),
+          child: ElevatedButton.icon(
+            onPressed: () async {
+              final batch =
+                  FirebaseFirestore.instance.batch();
+          
+              selectedRoles.forEach((userId, role) {
+                batch.update(
+                  FirebaseFirestore.instance
+                      .collection('Users')
+                      .doc(userId),
+                      {'role': role},
+                );
+              });
+              await batch.commit();
+          
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Role berhasil diperbarui'),
+                ),
+              );
+              Navigator.pop(context);
+            },
+            icon: Icon(Icons.check, color: Colors.white,),
+            style: ElevatedButton.styleFrom(
+              backgroundColor:
+                  const Color.fromRGBO(193, 18, 31, 1.0),
+              padding:
+                  const EdgeInsets.symmetric(vertical: 4, horizontal: 22),
+            ),
+            label: Text('Simpan', style: TextStyle(color: Colors.white),),
+            // child: const Text(
+            //   'Simpan ',
+            //   style: TextStyle(fontSize: 16, color: Colors.white),
+            // ),
+          ),
+        ),
+      ],
+    );
+  },
+),
     );
   }
 }
