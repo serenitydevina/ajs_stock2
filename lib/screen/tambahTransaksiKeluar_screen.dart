@@ -1,5 +1,6 @@
 import 'package:ajs_stock2/model/enums/jenis_transaksi.dart';
 import 'package:ajs_stock2/model/itemTransaksi.dart';
+import 'package:ajs_stock2/services/transaksi_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -115,55 +116,67 @@ class _TambahtransaksikeluarScreenState
     final firestore = FirebaseFirestore.instance;
     final kodeTransaksi = await generateKode(jenis);
     try {
-      await firestore.runTransaction((transaction) async {
-        final transaksiRef = firestore.collection('Transaksi').doc();
-        final Map<String, int> stokawal = {};
+      // await firestore.runTransaction((transaction) async {
+      //   final transaksiRef = firestore.collection('Transaksi').doc();
+      //   final Map<String, int> stokawal = {};
 
-        for (final item in items) {
-          final barangRef = firestore.collection('Barang').doc(item.barangId);
-          final barangSnap = await transaction.get(barangRef);
+      //   for (final item in items) {
+      //     final barangRef = firestore.collection('Barang').doc(item.barangId);
+      //     final barangSnap = await transaction.get(barangRef);
 
-          if (!barangSnap.exists) {
-            throw Exception('Barang ${item.barangId} tidak ditemukan');
-          }
+      //     if (!barangSnap.exists) {
+      //       throw Exception('Barang ${item.barangId} tidak ditemukan');
+      //     }
 
-          stokawal[item.barangId] = barangSnap['stok'] as int;
-        }
+      //     stokawal[item.barangId] = barangSnap['stok'] as int;
+      //   }
 
-        for (var item in items) {
-          // final barangRef = firestore.collection('Barang').doc(item.barangId);
-          // final barangSnap = await transaction.get(barangRef);
+      //   for (var item in items) {
+      //     // final barangRef = firestore.collection('Barang').doc(item.barangId);
+      //     // final barangSnap = await transaction.get(barangRef);
 
-          // final stok = stokawal['stok'] as int;
+      //     // final stok = stokawal['stok'] as int;
 
-          final stokRaw = stokawal[item.barangId];
+      //     final stokRaw = stokawal[item.barangId];
 
-          final int stok =
-              stokRaw is int ? stokRaw : int.tryParse(stokRaw.toString()) ?? 0;
+      //     final int stok =
+      //         stokRaw is int ? stokRaw : int.tryParse(stokRaw.toString()) ?? 0;
 
-          if (stok < item.jumlah) {
-            throw Exception('Stok ${item.barangNama} tidak mencukupi');
-          }
-        }
+      //     if (stok < item.jumlah) {
+      //       throw Exception('Stok ${item.barangNama} tidak mencukupi');
+      //     }
+      //   }
 
-        transaction.set(transaksiRef, {
-          'kode': kodeTransaksi,
-          'nama': selectedPelanggan,
-          'jenisTransaksi': JenisTransaksi.keluar.name,
-          'tanggal': _dateController.text,
-          'createdAt': DateTime.now(),
-          'userId': uid,
-        });
-        for (final item in items) {
-          final barangRef = firestore.collection('Barang').doc(item.barangId);
-          //final barangSnap = await transaction.get(barangRef);
-          transaction.update(barangRef, {
-            'stok': stokawal[item.barangId]! - item.jumlah,
-          });
+      //   transaction.set(transaksiRef, {
+      //     'kode': kodeTransaksi,
+      //     'nama': selectedPelanggan,
+      //     'jenisTransaksi': JenisTransaksi.keluar.name,
+      //     'tanggal': _dateController.text,
+      //     'createdAt': DateTime.now(),
+      //     'userId': uid,
+      //   });
+      //   for (final item in items) {
+      //     final barangRef = firestore.collection('Barang').doc(item.barangId);
+      //     //final barangSnap = await transaction.get(barangRef);
+      //     transaction.update(barangRef, {
+      //       'stok': stokawal[item.barangId]! - item.jumlah,
+      //     });
 
-          transaction.set(transaksiRef.collection('Items').doc(), item.toMap());
-        }
-      });
+      //     transaction.set(transaksiRef.collection('Items').doc(), item.toMap());
+      //   }
+      // });
+
+      // await TransaksiService.tambahTransaksiKeluar(
+      //   pelanggan: selectedPelanggan!,
+      //   items: items,
+      //   tanggal: _dateController.text,
+      // );
+
+      await TransaksiService.tambahTransaksiKeluar(
+        pelanggan: selectedPelanggan!,
+        items: items,
+        tanggal: _dateController.text,
+      );
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

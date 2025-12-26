@@ -1,5 +1,6 @@
 import 'package:ajs_stock2/model/enums/jenis_transaksi.dart';
 import 'package:ajs_stock2/model/itemTransaksi.dart';
+import 'package:ajs_stock2/services/transaksi_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -36,25 +37,25 @@ class _TambahTransaksiMasukScreenState
   //   return "TR-${now.year}${now.month}${now.day}";
   // }
 
-  Future<String> generateKode(JenisTransaksi jenis) async {
-  final ref = FirebaseFirestore.instance
-      .collection('Counters')
-      .doc('transaksi');
+//   Future<String> generateKode(JenisTransaksi jenis) async {
+//   final ref = FirebaseFirestore.instance
+//       .collection('Counters')
+//       .doc('transaksi');
 
-  return FirebaseFirestore.instance.runTransaction((tr) async {
-    final snap = await tr.get(ref);
-    final lastMasuk = (snap.data()?['lastMasuk'] ?? 0) as int;
-    final next = lastMasuk + 1;
+//   return FirebaseFirestore.instance.runTransaction((tr) async {
+//     final snap = await tr.get(ref);
+//     final lastMasuk = (snap.data()?['lastMasuk'] ?? 0) as int;
+//     final next = lastMasuk + 1;
 
-    tr.set(ref, {'lastMasuk': next}, SetOptions(merge: true));
+//     tr.set(ref, {'lastMasuk': next}, SetOptions(merge: true));
 
-    final now = DateTime.now();
-    final tanggal =
-        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+//     final now = DateTime.now();
+//     final tanggal =
+//         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
 
-    return '${jenis.kode}-$tanggal-${next.toString()}';
-  });
-}
+//     return '${jenis.kode}-$tanggal-${next.toString()}';
+//   });
+// }
 
   Future<void> pilihTanggal() async {
     final picked = await showDatePicker(
@@ -112,41 +113,57 @@ class _TambahTransaksiMasukScreenState
       return;
     }
 
-    final firestore = FirebaseFirestore.instance;
-    //final batch = firestore.batch();
-    final transaksiRef = firestore.collection('Transaksi').doc();
-    final kodeTransaksi = await generateKode(jenis);
-    await firestore.runTransaction((tr) async{
-    tr.set(transaksiRef, {
-      'kode': kodeTransaksi,
-      'nama': selectedSupplier,
-      'jenisTransaksi': JenisTransaksi.masuk.name,
-      'tanggal': _dateController.text,
-      'createdAt': DateTime.now(),
-      'userId': uid,
-    });
+    // final firestore = FirebaseFirestore.instance;
+    // //final batch = firestore.batch();
+    // final transaksiRef = firestore.collection('Transaksi').doc();
+    // final kodeTransaksi = await generateKode(jenis);
+    // await firestore.runTransaction((tr) async{
+    // tr.set(transaksiRef, {
+    //   'kode': kodeTransaksi,
+    //   'nama': selectedSupplier,
+    //   'jenisTransaksi': JenisTransaksi.masuk.name,
+    //   'tanggal': _dateController.text,
+    //   'createdAt': DateTime.now(),
+    //   'userId': uid,
+    // });
   
 
-    for (var item in items) {
-      tr.set(
-        transaksiRef.collection('Items').doc(),
-        item.toMap(),
+    // for (var item in items) {
+    //   tr.set(
+    //     transaksiRef.collection('Items').doc(),
+    //     item.toMap(),
+    //   );
+
+    //   tr.update(
+    //     firestore.collection('Barang').doc(item.barangId),
+    //     {'stok': FieldValue.increment(item.jumlah)
+    //     },
+    //   );
+    // }
+
+    // // await batch.commit();
+    // });
+
+    try{
+      await TransaksiService.TambahTransaksiMasuk(
+        supplier: selectedSupplier!,
+        items: items,
+        tanggal: _dateController.text,
       );
-
-      tr.update(
-        firestore.collection('Barang').doc(item.barangId),
-        {'stok': FieldValue.increment(item.jumlah)
-        },
-      );
-    }
-
-    // await batch.commit();
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Transaksi Barang Masuk berhasil ditambahkan')),
     );
     Navigator.pop(context);
+    } catch(e){
+      ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Transaksi Barang Masuk gagal ditambahkan')),
+    );
+    }
+
+  //   ScaffoldMessenger.of(context).showSnackBar(
+  //     const SnackBar(content: Text('Transaksi Barang Masuk berhasil ditambahkan')),
+  //   );
+  //   Navigator.pop(context);
   }
 
   @override

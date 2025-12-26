@@ -116,6 +116,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
         'gambarUrl': _base64Image,
         'createdAt': now,
         'userId': uid,
+        'notifikasi' : false,
       });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Data Barang berhasil ditambahkan")),

@@ -1,5 +1,6 @@
 import 'package:ajs_stock2/model/itemTransaksi.dart';
 import 'package:ajs_stock2/model/transaksi.dart';
+import 'package:ajs_stock2/services/transaksi_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
@@ -113,50 +114,57 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
   }
 
   Future<void> _updateData() async {
-    final firestore = FirebaseFirestore.instance;
-    final transaksiRef = firestore
-        .collection('Transaksi')
-        .doc(widget.transaksi.id);
-    //final transaksiDoc = await transaksiRef.collection("Items").get();
-    final itemRef =
-        await firestore
-            .collection('Transaksi')
-            .doc(widget.transaksi.id)
-            .collection('Items')
-            .get();
-    final itemLama =
-        itemRef.docs.map((doc) => ItemTransaksi.fromDocument(doc)).toList();
-    await firestore.runTransaction((tr) async {
-      //final itemLama = await tr.get(transaksiRef.collection('Items'));
+    // final firestore = FirebaseFirestore.instance;
+    // final transaksiRef = firestore
+    //     .collection('Transaksi')
+    //     .doc(widget.transaksi.id);
+    // //final transaksiDoc = await transaksiRef.collection("Items").get();
+    // final itemRef =
+    //     await firestore
+    //         .collection('Transaksi')
+    //         .doc(widget.transaksi.id)
+    //         .collection('Items')
+    //         .get();
+    // final itemLama =
+    //     itemRef.docs.map((doc) => ItemTransaksi.fromDocument(doc)).toList();
+    // await firestore.runTransaction((tr) async {
+    //   //final itemLama = await tr.get(transaksiRef.collection('Items'));
 
-      for (var item in itemLama) {
-        tr.update(firestore.collection('Barang').doc(item.barangId), {
-          'stok': FieldValue.increment(-item.jumlah),
-        });
-      }
-      for (final doc in itemRef.docs) {
-        tr.delete(doc.reference);
-      }
+    //   for (var item in itemLama) {
+    //     tr.update(firestore.collection('Barang').doc(item.barangId), {
+    //       'stok': FieldValue.increment(-item.jumlah),
+    //     });
+    //   }
+    //   for (final doc in itemRef.docs) {
+    //     tr.delete(doc.reference);
+    //   }
 
-      tr.update(transaksiRef, {
-        'nama': selectedSupplier,
-        'tanggal': _dateController.text,
-      });
-      for (var item in items) {
-        tr.set(
-          firestore
-              .collection('Transaksi')
-              .doc(widget.transaksi.id)
-              .collection('Items')
-              .doc(),
-          item.toMap(),
-        );
+    //   tr.update(transaksiRef, {
+    //     'nama': selectedSupplier,
+    //     'tanggal': _dateController.text,
+    //   });
+    //   for (var item in items) {
+    //     tr.set(
+    //       firestore
+    //           .collection('Transaksi')
+    //           .doc(widget.transaksi.id)
+    //           .collection('Items')
+    //           .doc(),
+    //       item.toMap(),
+    //     );
 
-        tr.update(firestore.collection('Barang').doc(item.barangId), {
-          'stok': FieldValue.increment(item.jumlah),
-        });
-      }
-    });
+    //     tr.update(firestore.collection('Barang').doc(item.barangId), {
+    //       'stok': FieldValue.increment(item.jumlah),
+    //     });
+    //   }
+    // });
+    await TransaksiService.editTransaksiMasuk(
+      transaksiId: widget.transaksi.id, 
+      supplier: selectedSupplier!, 
+      tanggal: _dateController.text, 
+      //itemsLama: items, 
+      itemsBaru: items, 
+      );
     if (items.isEmpty) {
       ScaffoldMessenger.of(
         context,

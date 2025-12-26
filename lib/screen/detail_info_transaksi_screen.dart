@@ -3,6 +3,7 @@ import 'package:ajs_stock2/model/itemTransaksi.dart';
 import 'package:ajs_stock2/model/transaksi.dart';
 import 'package:ajs_stock2/screen/editTransaksiKeluar_screen.dart';
 import 'package:ajs_stock2/screen/editTransaksiMasuk_screen.dart';
+import 'package:ajs_stock2/services/transaksi_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -22,41 +23,41 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
     required String transaksiId,
     required JenisTransaksi jenisTransaksi, // "masuk" atau "keluar"
   }) async {
-    final firestore = FirebaseFirestore.instance;
-    final transaksiRef = firestore.collection('Transaksi').doc(transaksiId);
+    // final firestore = FirebaseFirestore.instance;
+    // final transaksiRef = firestore.collection('Transaksi').doc(transaksiId);
 
-    final transaksiDoc = await transaksiRef.collection("Items").get();
-    // Ambil semua item transaksi
-    //final itemsSnapshot =await tr.get(transaksiDoc);
+    // final transaksiDoc = await transaksiRef.collection("Items").get();
+    // // Ambil semua item transaksi
+    // //final itemsSnapshot =await tr.get(transaksiDoc);
 
-    await firestore.runTransaction((tr) async {
-      for (final itemDoc in transaksiDoc.docs) {
-        final data = itemDoc.data();
+    // await firestore.runTransaction((tr) async {
+    //   for (final itemDoc in transaksiDoc.docs) {
+    //     final data = itemDoc.data();
 
-        final String barangId = data['barangId'];
-        final int jumlah = data['jumlah'];
+    //     final String barangId = data['barangId'];
+    //     final int jumlah = data['jumlah'];
 
-        final barangRef = firestore.collection('Barang').doc(barangId);
+    //     final barangRef = firestore.collection('Barang').doc(barangId);
 
-        // Rollback stok
-        if (jenisTransaksi == JenisTransaksi.masuk) {
-          // Barang masuk → stok dikurangi
-          tr.update(barangRef, {'stok': FieldValue.increment(-jumlah)});
-          
-          //tr.update(barangRef, )
-        } else {
-          // Barang keluar → stok ditambah
-          tr.update(barangRef, {'stok': FieldValue.increment(jumlah)});
-        }
-        // Hapus item
-        tr.delete(itemDoc.reference);
-      }
-      // Hapus transaksi utama
-      tr.delete(transaksiRef);
-      await FirebaseFirestore.instance.collection('Transaksi').doc(transaksiId).delete();
-      await FirebaseFirestore.instance.collection('Transaksi').doc(transaksiId).collection('Items').doc(transaksiId).delete();
+    //     // Rollback stok
+    //     if (jenisTransaksi == JenisTransaksi.masuk) {
+    //       // Barang masuk → stok dikurangi
+    //       tr.update(barangRef, {'stok': FieldValue.increment(-jumlah)});
 
-    });
+    //       //tr.update(barangRef, )
+    //     } else {
+    //       // Barang keluar → stok ditambah
+    //       tr.update(barangRef, {'stok': FieldValue.increment(jumlah)});
+    //     }
+    //     // Hapus item
+    //     tr.delete(itemDoc.reference);
+    //   }
+    //   // Hapus transaksi utama
+    //   tr.delete(transaksiRef);
+    //   await FirebaseFirestore.instance.collection('Transaksi').doc(transaksiId).delete();
+    //   await FirebaseFirestore.instance.collection('Transaksi').doc(transaksiId).collection('Items').doc(transaksiId).delete();
+
+    // });
   }
 
   @override
@@ -228,7 +229,15 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
                           () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder:
-                                  (context) =>JenisTransaksi.masuk == widget.transaksi.jenisTransaksi ? EdittransaksimasukScreen(transaksi: widget.transaksi) : EdittransaksikeluarScreen(transaksi: widget.transaksi),
+                                  (context) =>
+                                      JenisTransaksi.masuk ==
+                                              widget.transaksi.jenisTransaksi
+                                          ? EdittransaksimasukScreen(
+                                            transaksi: widget.transaksi,
+                                          )
+                                          : EdittransaksikeluarScreen(
+                                            transaksi: widget.transaksi,
+                                          ),
                             ),
                           ),
                       child: Text(
@@ -254,10 +263,16 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
                     child: ElevatedButton(
                       onPressed: () async {
                         try {
-                          await deleteTransaksi(
+                          // await deleteTransaksi(
+                          //   transaksiId: widget.transaksi.id,
+                          //   jenisTransaksi: widget.transaksi.jenisTransaksi,
+                          // );
+                          await TransaksiService.deleteTransaksi(
                             transaksiId: widget.transaksi.id,
                             jenisTransaksi: widget.transaksi.jenisTransaksi,
                           );
+                         // await FirebaseFirestore.instance.collection('Transaksi').doc(widget.transaksi.id).delete();
+                        await FirebaseFirestore.instance.collection('Transaksi').doc(widget.transaksi.id).collection('Items').doc(widget.transaksi.id).delete();
 
                           if (mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -265,7 +280,7 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
                                 content: Text('Transaksi berhasil dihapus'),
                               ),
                             );
-                            Navigator.pop(context);
+                           // Navigator.pop(context);
                           }
                         } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(

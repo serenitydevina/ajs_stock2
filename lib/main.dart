@@ -9,12 +9,227 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:ajs_stock2/screen/splash_screen.dart';
-Future<void> main() async {
- WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const MainApp());
-  await FirebaseMessaging.instance.requestPermission();
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:http/http.dart' as http;
+
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+
+Future<void> requestNotificationPermission() async {
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+  NotificationSettings settings = await messaging.requestPermission(
+    alert: true,
+    announcement: false,
+    badge: true,
+    carPlay: false,
+    criticalAlert: false,
+    provisional: false,
+    sound: true,
+  );
+
+  // FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+  //   //print('Got a message : ${message.notification?.title}');
+  //   flutterLocalNotificationsPlugin.show(
+  //     0,
+  //     message.notification?.title,
+  //     message.notification?.body,
+  //     NotificationDetails(
+  //       android: AndroidNotificationDetails(
+  //         'stok_channel',
+  //         'peringatan stok menipis',
+  //         importance: Importance.max,
+  //         priority: Priority.high,
+  //       ),
+  //     ),
+  //   );
+  // });
+
+  // FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+  //   print('A new onMessageOpenedApp event was published!');
+  // });
+
+    if(settings.authorizationStatus == AuthorizationStatus.authorized){
+      print('Izin Notifikasi diberikan');
+    }else if (settings.authorizationStatus == AuthorizationStatus.provisional){
+      print('Izin Notifikasi sementara diberikan');
+    }else{
+      print('Izin Notifikasi tidak diberikan');
+    }
 }
+
+void setupFCMListeners() {
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
+    if (message.data.isNotEmpty) {
+      await showNotificationFromData(message.data);
+    } else if (message.notification != null) {
+      await showBasicNotification(
+        message.notification!.title,
+        message.notification!.body,
+      );
+    }
+  });
+}
+
+
+
+Future<void> showBasicNotification(String? title, String? body) async {
+  final android = AndroidNotificationDetails(
+    'stok_channel',
+    'Peringatan Stok Menipis',
+    importance: Importance.max,
+    priority: Priority.high,
+  );
+  final platform = NotificationDetails(android: android);
+  await flutterLocalNotificationsPlugin.show(
+    0,
+    title,
+    body,
+    platform,
+  );
+}
+Future<void> showNotificationFromData(Map<String, dynamic> data) async {
+  final title = data['title'] ?? 'Pesan Baru';
+  final body = data['body'] ?? '';
+  // final sender = data['senderName'] ?? 'Pengirim tidak diketahui';
+  // final time = data['sentAt'] ?? '';
+  // final photoUrl = data['senderPhotoUrl'] ?? '';
+
+  // ByteArrayAndroidBitmap? largeIconBitmap;
+  // if (photoUrl.isNotEmpty) {
+  //   final base64 = await _networkImageToBase64(photoUrl);
+  //   if (base64 != null) {
+  //     largeIconBitmap = ByteArrayAndroidBitmap.fromBase64String(base64);
+  //   }
+  // }
+
+  // final styleInfo =
+  //     largeIconBitmap != null
+  //         ? BigPictureStyleInformation(
+  //           largeIconBitmap,
+  //           contentTitle: title,
+  //           summaryText: '$body\n\nDari: $sender - $time',
+  //           largeIcon: largeIconBitmap,
+  //           hideExpandedLargeIcon: true,
+  //         )
+  //         : BigTextStyleInformation(
+  //           '$body\n\nDari: $sender\nWaktu: $time',
+  //           contentTitle: title,
+  //         );
+
+  // final simpleStyleInfo = BigTextStyleInformation(
+  //   '$body\n\nDari: $sender\nWaktu: $time',
+  //   contentTitle: title,
+  // );
+
+  final androidDetails = AndroidNotificationDetails(
+    'stok_channel',
+    'Peringatan Stok Menipis',
+    channelDescription: 'Notifikasi dengan detail tambahan',
+    //styleInformation: simpleStyleInfo,
+    //largeIcon: largeIconBitmap,
+    importance: Importance.max,
+    priority: Priority.max,
+  );
+
+  final platform = NotificationDetails(android: androidDetails);
+  await flutterLocalNotificationsPlugin.show(1, title, body, platform);
+}
+
+// Future<String?> _networkImageToBase64(String url) async {
+//   try {
+//     final response = await http.get(Uri.parse(url));
+//     if (response.statusCode == 200) {
+//       return base64Encode(response.bodyBytes);
+//     }
+//   } catch (_) {}
+//   return null;
+// }
+
+Future<void> subscribeToTopic() async {
+  await FirebaseMessaging.instance.subscribeToTopic('stok-alert');
+}
+
+Future<void> unsubscribeFromTopic() async {
+  await FirebaseMessaging.instance.unsubscribeFromTopic('stok-alert');
+}
+
+Future<void> handleTopic(String role) async {
+  if(role == 'pimpinan') {
+    await subscribeToTopic();
+  }else {
+    await unsubscribeFromTopic();
+  }
+  //await subscribeToTopic(topic);
+}
+
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+//  final notification = message.notification;
+//   if (notification != null) {
+//     flutterLocalNotificationsPlugin.show(
+//       notification.hashCode,
+//       notification.title,
+//       notification.body,
+//       NotificationDetails(
+//         android: AndroidNotificationDetails(
+//           'stok_channel',
+//           'Peringatan Stok Menipis',
+//           importance: Importance.max,
+//           priority: Priority.high,
+//         ),
+//       ),
+//     );
+//   }
+if (message.data.isNotEmpty) {
+    await showNotificationFromData(message.data);
+  } else {
+    await showBasicNotification(
+      message.notification!.title,
+      message.notification!.body,
+    );
+  }
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  FirebaseMessaging.onBackgroundMessage(
+    _firebaseMessagingBackgroundHandler,
+  );
+
+  const AndroidInitializationSettings androidInit =
+      AndroidInitializationSettings('@mipmap/ic_launcher');
+
+  final InitializationSettings settings = InitializationSettings(
+    android: androidInit,
+    iOS: DarwinInitializationSettings(),
+  );
+
+  await flutterLocalNotificationsPlugin.initialize(settings);
+
+  // 
+  const AndroidNotificationChannel channel = AndroidNotificationChannel(
+    'stok_channel',
+    'Peringatan Stok Menipis',
+    importance: Importance.max,
+  );
+
+  await flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(channel);
+
+  // 
+  setupFCMListeners();
+
+  // 
+  await requestNotificationPermission();
+
+  runApp(const MainApp());
+}
+
 
 Future<void> tokenFCM() async{
 String? token = await FirebaseMessaging.instance.getToken();
@@ -97,6 +312,13 @@ class _MainScreenState extends State<MainScreen> {
       ProfileScreen(role: widget.role,),
     ];
     tokenFCM();
+    handleTopic(widget.role);
+     Future.delayed(const Duration(seconds: 2), () {
+    showBasicNotification(
+      'TEST NOTIF',
+      'Kalau ini muncul, setup SUDAH BENAR',
+    );
+  });
   }
   
   @override
