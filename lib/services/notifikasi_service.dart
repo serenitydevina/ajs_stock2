@@ -18,7 +18,8 @@ class NotifikasiService {
       'stok': stok,
     })
     );
-    if(response.statusCode != 200) throw Exception(response.body);
+    //if(response.statusCode != 200) throw Exception(response.body);
+    if(response.statusCode == 200) print('Notifikasi berhasil dikirim');
     }catch(e){
       print('Error notif: $e');
     }

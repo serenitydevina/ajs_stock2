@@ -171,6 +171,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
       ).showSnackBar(const SnackBar(content: Text('Item tidak boleh kosong')));
       return;
     }
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Transaksi berhasil diperbarui')),
     );

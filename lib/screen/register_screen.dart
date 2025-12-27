@@ -301,7 +301,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       'gambarUrl': _base64Image ?? '',
       'userName': _namaController.text.trim(),
       'email': email,
-      'role': 'Staff Gudang'
+      'role': 'staffGudang'
     });
     if (!mounted) return;
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => LoginScreen()));

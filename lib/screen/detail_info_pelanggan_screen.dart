@@ -92,7 +92,7 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
                   child: Text('Alamat : ', style: TextStyle(color: Colors.black, fontSize: 32),),
                 ),
               ),
-              Text(alamat, style: TextStyle(color: Colors.black, fontSize: 32),
+              Text(alamat, textAlign: TextAlign.center, style: TextStyle(color: Colors.black, fontSize: 32),
               ),
               Center(
                 child: Padding(
@@ -100,7 +100,7 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
                   child: Text('No Telepon : ', style: TextStyle(color: Colors.black, fontSize: 32),),
                 ),
               ),
-              Text(telp, style: TextStyle(color: Colors.black, fontSize: 32),),
+              Text(telp, textAlign: TextAlign.center,style: TextStyle(color: Colors.black, fontSize: 32),),
           
               SizedBox(height: 8), 
               Visibility(

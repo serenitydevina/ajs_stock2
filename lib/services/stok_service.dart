@@ -38,7 +38,7 @@ class StokService {
   final barangRef =
       FirebaseFirestore.instance.collection('Barang').doc(barangId);
 
-  bool shouldNotify = false;
+ // bool shouldNotify = false;
   int newStok = 0;
 
   await FirebaseFirestore.instance.runTransaction((tr) async {
@@ -51,7 +51,7 @@ class StokService {
     tr.update(barangRef, {'stok': newStok});
 
     if (newStok <= 10 && !notifikasi) {
-      shouldNotify = true;
+      //shouldNotify = true;
       tr.update(barangRef, {'notifikasi': true});
     }
 
@@ -61,12 +61,12 @@ class StokService {
   });
 
   // 🔔 KIRIM NOTIFIKASI DI LUAR TRANSACTION
-  if (shouldNotify) {
-    await NotifikasiService.sendNotifikasi(
-      namaBarang: namaBarang,
-      stok: newStok,
-    );
-  }
+  // if (shouldNotify) {
+  //   await NotifikasiService.sendNotifikasi(
+  //     namaBarang: namaBarang,
+  //     stok: newStok,
+  //   );
+  // }
 }
 
   static Future<void> checkAndNotify({

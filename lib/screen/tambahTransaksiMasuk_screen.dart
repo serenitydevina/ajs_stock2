@@ -150,6 +150,7 @@ class _TambahTransaksiMasukScreenState
         items: items,
         tanggal: _dateController.text,
       );
+      if(!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Transaksi Barang Masuk berhasil ditambahkan')),
     );

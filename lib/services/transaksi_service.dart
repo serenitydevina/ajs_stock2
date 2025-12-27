@@ -79,65 +79,72 @@ class TransaksiService {
   }) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
-   final firestore = FirebaseFirestore.instance;
+    final firestore = FirebaseFirestore.instance;
     final kodeTransaksi = await generateKode(JenisTransaksi.keluar);
     // try {
-      await firestore.runTransaction((transaction) async {
-        final transaksiRef = firestore.collection('Transaksi').doc();
-        final Map<String, int> stokawal = {};
+    await firestore.runTransaction((transaction) async {
+      final transaksiRef = firestore.collection('Transaksi').doc();
+      final Map<String, int> stokawal = {};
 
-        for (final item in items) {
-          final barangRef = firestore.collection('Barang').doc(item.barangId);
-          final barangSnap = await transaction.get(barangRef);
+      // for (final item in items) {
+      //   final barangRef = firestore.collection('Barang').doc(item.barangId);
+      //   final barangSnap = await transaction.get(barangRef);
 
-          if (!barangSnap.exists) {
-            throw Exception('Barang ${item.barangId} tidak ditemukan');
-          }
+      //   if (!barangSnap.exists) {
+      //     throw Exception('Barang ${item.barangId} tidak ditemukan');
+      //   }
 
-          stokawal[item.barangId] = barangSnap['stok'] as int;
-        }
+      //   stokawal[item.barangId] = barangSnap['stok'] as int;
+      // }
 
-        for (var item in items) {
-          // final barangRef = firestore.collection('Barang').doc(item.barangId);
-          // final barangSnap = await transaction.get(barangRef);
+      // for (var item in items) {
+      //   // final barangRef = firestore.collection('Barang').doc(item.barangId);
+      //   // final barangSnap = await transaction.get(barangRef);
 
-          // final stok = stokawal['stok'] as int;
+      //   // final stok = stokawal['stok'] as int;
 
-          final stokRaw = stokawal[item.barangId];
+      //   final stokRaw = stokawal[item.barangId];
 
-          final int stok =
-              stokRaw is int ? stokRaw : int.tryParse(stokRaw.toString()) ?? 0;
+      //   final int stok =
+      //       stokRaw is int ? stokRaw : int.tryParse(stokRaw.toString()) ?? 0;
 
-          if (stok < item.jumlah) {
-            throw Exception('Stok ${item.barangNama} tidak mencukupi');
-          }
-        }
+      //   if (stok < item.jumlah) {
+      //     throw Exception('Stok ${item.barangNama} tidak mencukupi');
+      //   }
+      // }
 
-        transaction.set(transaksiRef, {
-          'kode': kodeTransaksi,
-          'nama': pelanggan,
-          'jenisTransaksi': JenisTransaksi.keluar.name,
-          'tanggal': tanggal,
-          'createdAt': DateTime.now(),
-          'userId': uid,
-        });
-        for (final item in items) {
-          final barangRef = firestore.collection('Barang').doc(item.barangId);
-          //final barangSnap = await transaction.get(barangRef);
-          transaction.update(barangRef, {
-            'stok': stokawal[item.barangId]! - item.jumlah,
-          });
-
-          transaction.set(transaksiRef.collection('Items').doc(), item.toMap());
-        }
+      transaction.set(transaksiRef, {
+        'kode': kodeTransaksi,
+        'nama': pelanggan,
+        'jenisTransaksi': JenisTransaksi.keluar.name,
+        'tanggal': tanggal,
+        'createdAt': DateTime.now(),
+        'userId': uid,
       });
 
-      for(final item in items){
-        await StokService.checkAndNotify(
+      for (final item in items) {
+        transaction.set(transaksiRef.collection('Items').doc(), item.toMap());
+        await StokService.updateStok(
           barangId: item.barangId,
+          operator: -item.jumlah,
           namaBarang: item.barangNama,
         );
+        // final barangRef = firestore.collection('Barang').doc(item.barangId);
+        // //final barangSnap = await transaction.get(barangRef);
+        // transaction.update(barangRef, {
+        //   'stok': stokawal[item.barangId]! - item.jumlah,
+        // });
+
+        // transaction.set(transaksiRef.collection('Items').doc(), item.toMap());
       }
+    });
+
+    // for(final item in items){
+    //   await StokService.checkAndNotify(
+    //     barangId: item.barangId,
+    //     namaBarang: item.barangNama,
+    //   );
+    // }
     // } catch (e) {
     //   print(e);
     // }
@@ -153,27 +160,31 @@ class TransaksiService {
     final firestore = FirebaseFirestore.instance;
     final transaksiRef = firestore.collection('Transaksi').doc(transaksiId);
     //final transaksiDoc = await transaksiRef.collection("Items").get();
-    final itemRef =
+    final itemLamaSnap =
         await firestore
             .collection('Transaksi')
             .doc(transaksiId)
             .collection('Items')
             .get();
     final itemLama =
-        itemRef.docs.map((doc) => ItemTransaksi.fromDocument(doc)).toList();
+        itemLamaSnap.docs.map((doc) => ItemTransaksi.fromDocument(doc)).toList();
     await firestore.runTransaction((tr) async {
       //final itemLama = await tr.get(transaksiRef.collection('Items'));
+      tr.update(transaksiRef, {
+        'nama': supplier,
+        'tanggal': tanggal,
+        'updatedAt': DateTime.now(),
+      });
 
-      for (var item in itemLama) {
-        tr.update(firestore.collection('Barang').doc(item.barangId), {
-          'stok': FieldValue.increment(-item.jumlah),
-        });
-      }
-      for (final doc in itemRef.docs) {
+      // for (var item in itemLama) {
+      //   tr.update(firestore.collection('Barang').doc(item.barangId), {
+      //     'stok': FieldValue.increment(-item.jumlah),
+      //   });
+      // }
+      for (final doc in itemLamaSnap.docs) {
         tr.delete(doc.reference);
       }
 
-      tr.update(transaksiRef, {'nama': supplier, 'tanggal': tanggal});
       for (var item in itemsBaru) {
         tr.set(
           firestore
@@ -184,120 +195,161 @@ class TransaksiService {
           item.toMap(),
         );
 
-        tr.update(firestore.collection('Barang').doc(item.barangId), {
-          'stok': FieldValue.increment(item.jumlah),
-        });
+
+      //tr.update(transaksiRef, {'nama': supplier, 'tanggal': tanggal});
+      // for (var item in itemsBaru) {
+        // tr.set(
+        //   firestore
+        //       .collection('Transaksi')
+        //       .doc(transaksiId)
+        //       .collection('Items')
+        //       .doc(),
+        //   item.toMap(),
+        // );
+
+        // tr.update(firestore.collection('Barang').doc(item.barangId), {
+        //   'stok': FieldValue.increment(item.jumlah),
+        // });
       }
     });
-    for (var item in itemsBaru) {
-      await StokService.checkAndNotify(
+
+    for(final item in itemLama){
+      await StokService.updateStok(
         barangId: item.barangId,
+        operator: -item.jumlah,
+        namaBarang: item.barangNama,
+      );
+    }
+    for (var item in itemsBaru) {
+      await StokService.updateStok(
+        barangId: item.barangId,
+        operator: item.jumlah,
         namaBarang: item.barangNama,
       );
     }
   }
+
   static Future<void> editTransaksiKeluar({
-  required String transaksiId,
-  required String pelanggan,
-  required String tanggal,
-  required List<ItemTransaksi> itemsBaru,
-}) async {
-  final firestore = FirebaseFirestore.instance;
-  final transaksiRef = firestore.collection('Transaksi').doc(transaksiId);
-
-  // Ambil item lama
-  final itemsLamaSnap = await transaksiRef.collection('Items').get();
-  final itemsLama = itemsLamaSnap.docs
-      .map((d) => ItemTransaksi.fromDocument(d))
-      .toList();
-
-  await firestore.runTransaction((tr) async {
-    // update header transaksi
-    tr.update(transaksiRef, {
-      'nama': pelanggan,
-      'tanggal': tanggal,
-      'updatedAt': DateTime.now(),
-    });
-
-    // rollback stok lama (KELUAR → stok dikembalikan)
-    for (final item in itemsLama) {
-      tr.update(
-        firestore.collection('Barang').doc(item.barangId),
-        {'stok': FieldValue.increment(item.jumlah)}, // + lama
-      );
-    }
-
-    // hapus item lama
-    for (final doc in itemsLamaSnap.docs) {
-      tr.delete(doc.reference);
-    }
-
-    // simpan item baru + apply stok baru
-    for (final item in itemsBaru) {
-      tr.set(
-        transaksiRef.collection('Items').doc(),
-        item.toMap(),
-      );
-
-      tr.update(
-        firestore.collection('Barang').doc(item.barangId),
-        {'stok': FieldValue.increment(-item.jumlah)}, // - baru
-      );
-    }
-  });
-
-  // cek notifikasi stok menipis
-  for (final item in itemsBaru) {
-    await StokService.checkAndNotify(
-      barangId: item.barangId,
-      namaBarang: item.barangNama,
-    );
-  }
-}
-static Future<void> deleteTransaksi({
-required String transaksiId,
-required JenisTransaksi jenisTransaksi, // "masuk" atau "keluar"
-}) async {
-  final firestore = FirebaseFirestore.instance;
+    required String transaksiId,
+    required String pelanggan,
+    required String tanggal,
+    required List<ItemTransaksi> itemsBaru,
+  }) async {
+    final firestore = FirebaseFirestore.instance;
     final transaksiRef = firestore.collection('Transaksi').doc(transaksiId);
 
-    final transaksiDoc = await transaksiRef.collection("Items").get();
+    // Ambil item lama
+    final itemsLamaSnap = await transaksiRef.collection('Items').get();
+    final itemsLama =
+        itemsLamaSnap.docs.map((d) => ItemTransaksi.fromDocument(d)).toList();
+
+    await firestore.runTransaction((tr) async {
+      // update header transaksi
+      tr.update(transaksiRef, {
+        'nama': pelanggan,
+        'tanggal': tanggal,
+        'updatedAt': DateTime.now(),
+      });
+
+      // rollback stok lama (KELUAR → stok dikembalikan)
+      // for (final item in itemsLama) {
+      //   tr.update(
+      //     firestore.collection('Barang').doc(item.barangId),
+      //     {'stok': FieldValue.increment(item.jumlah)}, // + lama
+      //   );
+      // }
+
+      // hapus item lama
+      for (final doc in itemsLamaSnap.docs) {
+        tr.delete(doc.reference);
+      }
+
+      // simpan item baru + apply stok baru
+      for (final item in itemsBaru) {
+        tr.set(transaksiRef.collection('Items').doc(), item.toMap());
+
+        // tr.update(
+        //   firestore.collection('Barang').doc(item.barangId),
+        //   {'stok': FieldValue.increment(-item.jumlah)}, // - baru
+        // );
+        for (final item in itemsLama) {
+          await StokService.updateStok(
+            barangId: item.barangId,
+            operator: item.jumlah,
+            namaBarang: item.barangNama,
+          );
+        }
+
+        for (final item in itemsBaru) {
+          await StokService.updateStok(
+            barangId: item.barangId,
+            operator: -item.jumlah,
+            namaBarang: item.barangNama,
+          );
+        }
+      }
+    });
+  }
+
+  static Future<void> deleteTransaksi({
+    required String transaksiId,
+    required JenisTransaksi jenisTransaksi, // "masuk" atau "keluar"
+  }) async {
+    final firestore = FirebaseFirestore.instance;
+    final transaksiRef = firestore.collection('Transaksi').doc(transaksiId);
+
+    // final transaksiDoc = await transaksiRef.collection("Items").get();
     // Ambil semua item transaksi
     //final itemsSnapshot =await tr.get(transaksiDoc);
 
+    final itemsSnap = await transaksiRef.collection('Items').get();
+    final items =
+        itemsSnap.docs.map((d) => ItemTransaksi.fromDocument(d)).toList();
+
     await firestore.runTransaction((tr) async {
-      for (final itemDoc in transaksiDoc.docs) {
+      for (final itemDoc in itemsSnap.docs) {
         final data = itemDoc.data();
 
-        final String barangId = data['barangId'];
-        final int jumlah = data['jumlah'];
+      //   final String barangId = data['barangId'];
+      //   final int jumlah = data['jumlah'];
 
-        final barangRef = firestore.collection('Barang').doc(barangId);
+      //   final barangRef = firestore.collection('Barang').doc(barangId);
 
-        // Rollback stok
-        if (jenisTransaksi == JenisTransaksi.masuk) {
-          // Barang masuk → stok dikurangi
-          tr.update(barangRef, {'stok': FieldValue.increment(-jumlah)});
-          
-          //tr.update(barangRef, )
-        } else {
-          // Barang keluar → stok ditambah
-          tr.update(barangRef, {'stok': FieldValue.increment(jumlah)});
-        }
-        // Hapus item
-        tr.delete(itemDoc.reference);
+      //   // Rollback stok
+      //   if (jenisTransaksi == JenisTransaksi.masuk) {
+      //     // Barang masuk → stok dikurangi
+      //     tr.update(barangRef, {'stok': FieldValue.increment(-jumlah)});
+
+      //     //tr.update(barangRef, )
+      //   } else {
+      //     // Barang keluar → stok ditambah
+      //     tr.update(barangRef, {'stok': FieldValue.increment(jumlah)});
+      //   }
+      //   // Hapus item
+      //   tr.delete(itemDoc.reference);
+      // }
+      // // Hapus transaksi utama
+      // tr.delete(transaksiRef);
+      // //await FirebaseFirestore.instance.collection('Transaksi').doc(transaksiId).delete();
+      // //await FirebaseFirestore.instance.collection('Transaksi').doc(transaksiId).collection('Items').doc(transaksiId).delete();
+
+      // for (final itemDoc in transaksiDoc.docs) {
+      //   await StokService.checkAndNotify(
+      //     barangId: itemDoc.data()['barangId'],
+      //     namaBarang: itemDoc.data()['barangNama'],
+      //   );
+
+      tr.delete(itemDoc.reference);
       }
-      // Hapus transaksi utama
       tr.delete(transaksiRef);
-      //await FirebaseFirestore.instance.collection('Transaksi').doc(transaksiId).delete();
-      //await FirebaseFirestore.instance.collection('Transaksi').doc(transaksiId).collection('Items').doc(transaksiId).delete();
-
-      for (final itemDoc in transaksiDoc.docs) {
-    await StokService.checkAndNotify(
-      barangId: itemDoc.data()['barangId'],
-      namaBarang: itemDoc.data()['barangNama'],
-    );
-  }
     });
-}
+
+    for(final item in items) {
+      await StokService.updateStok(
+         barangId: item.barangId,
+         operator: jenisTransaksi == JenisTransaksi.masuk ? -item.jumlah : item.jumlah,
+        namaBarang: item.barangNama,
+      );
+    }
+  }
 }

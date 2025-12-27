@@ -58,9 +58,21 @@ Future<void> requestNotificationPermission() async {
 
 void setupFCMListeners() {
   FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-    if (message.data.isNotEmpty) {
-      await showNotificationFromData(message.data);
-    } else if (message.notification != null) {
+    // if (message.data.isNotEmpty) {
+    //   await showNotificationFromData(message.data);
+    // } 
+    // else if (message.notification != null) {
+    //   await showBasicNotification(
+    //     message.notification!.title,
+    //     message.notification!.body,
+    //   );
+    // }
+    print('=== FCM MESSAGE MASUK ===');
+    print('Notification: ${message.notification}');
+    print('Data: ${message.data}');
+    print('========================');
+
+    if (message.notification != null) {
       await showBasicNotification(
         message.notification!.title,
         message.notification!.body,
@@ -68,8 +80,6 @@ void setupFCMListeners() {
     }
   });
 }
-
-
 
 Future<void> showBasicNotification(String? title, String? body) async {
   final android = AndroidNotificationDetails(
@@ -161,44 +171,115 @@ Future<void> handleTopic(String role) async {
   //await subscribeToTopic(topic);
 }
 
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
-//  final notification = message.notification;
-//   if (notification != null) {
-//     flutterLocalNotificationsPlugin.show(
-//       notification.hashCode,
-//       notification.title,
-//       notification.body,
-//       NotificationDetails(
-//         android: AndroidNotificationDetails(
-//           'stok_channel',
-//           'Peringatan Stok Menipis',
-//           importance: Importance.max,
-//           priority: Priority.high,
-//         ),
-//       ),
+// Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+//   await Firebase.initializeApp();
+// //  final notification = message.notification;
+// //   if (notification != null) {
+// //     flutterLocalNotificationsPlugin.show(
+// //       notification.hashCode,
+// //       notification.title,
+// //       notification.body,
+// //       NotificationDetails(
+// //         android: AndroidNotificationDetails(
+// //           'stok_channel',
+// //           'Peringatan Stok Menipis',
+// //           importance: Importance.max,
+// //           priority: Priority.high,
+// //         ),
+// //       ),
+// //     );
+// //   }
+// if (message.data.isNotEmpty) {
+//     //await showNotificationFromData(message.data);
+//     final title = message.data['title'] ?? 'Pesan Baru';
+//     final body = message.data['body'] ?? '';
+//     //await showBasicNotification(title, body);
+//   //   const AndroidNotificationChannel channel = AndroidNotificationChannel(
+//   //   'stok_channel',
+//   //   'Peringatan Stok Menipis',
+//   //   importance: Importance.max,
+//   // );
+//   const androidDetails = AndroidNotificationDetails(
+//       'stok_channel',
+//       'Peringatan Stok Menipis',
+//       importance: Importance.max,
+//       priority: Priority.high,
 //     );
-//   }
-if (message.data.isNotEmpty) {
-    await showNotificationFromData(message.data);
-  } else {
-    await showBasicNotification(
-      message.notification!.title,
-      message.notification!.body,
-    );
-  }
-}
+// const platformDetails = NotificationDetails(
+//   android: androidDetails
+  
+// );
+// await flutterLocalNotificationsPlugin.show(
+//   message.hashCode, 
+//   title, 
+//   body, 
+//   platformDetails);
+//   } 
+//   // else {
+//   //   await showBasicNotification(
+//   //     message.notification!.title,
+//   //     message.notification!.body,
+//   //   );
+//   // }
+// }
 
-Future<void> main() async {
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  FirebaseMessaging.onBackgroundMessage(
-    _firebaseMessagingBackgroundHandler,
+  final FlutterLocalNotificationsPlugin fln =
+      FlutterLocalNotificationsPlugin();
+
+  const AndroidInitializationSettings androidInit =
+      AndroidInitializationSettings('@mipmap/ic_launcher');
+
+  const InitializationSettings initSettings =
+      InitializationSettings(android: androidInit);
+
+  await fln.initialize(initSettings);
+
+  const AndroidNotificationDetails androidDetails =
+      AndroidNotificationDetails(
+    'stok_channel',
+    'Peringatan Stok Menipis',
+    importance: Importance.max,
+    priority: Priority.high,
   );
 
+  const NotificationDetails platformDetails =
+      NotificationDetails(android: androidDetails);
+
+  // final title = message.data['title'] ?? 'Notifikasi';
+  // final body = message.data['body'] ?? '';
+  final title = message.notification?.title ?? 'Notifikasi';
+final body = message.notification?.body ?? '';
+
+
+  await fln.show(
+    message.hashCode,
+    title,
+    body,
+    platformDetails,
+  );
+}
+
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  print('MAIN() START');
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+    print('FIREBASE INIT DONE');
+
+  await FirebaseMessaging.instance.subscribeToTopic('stok-alert');
+  print('SUBSCRIBE ke topic stok-alert');
+
+FirebaseMessaging.onBackgroundMessage(
+    _firebaseMessagingBackgroundHandler,
+  );
   const AndroidInitializationSettings androidInit =
       AndroidInitializationSettings('@mipmap/ic_launcher');
 
@@ -209,22 +290,21 @@ Future<void> main() async {
 
   await flutterLocalNotificationsPlugin.initialize(settings);
 
-  // 
   const AndroidNotificationChannel channel = AndroidNotificationChannel(
-    'stok_channel',
-    'Peringatan Stok Menipis',
-    importance: Importance.max,
-  );
+  'stok_channel',
+  'Peringatan Stok Menipis',
+  description: 'Notifikasi stok menipis',
+  importance: Importance.max,
+);
+  
 
   await flutterLocalNotificationsPlugin
       .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>()
       ?.createNotificationChannel(channel);
 
-  // 
   setupFCMListeners();
 
-  // 
   await requestNotificationPermission();
 
   runApp(const MainApp());
@@ -312,13 +392,14 @@ class _MainScreenState extends State<MainScreen> {
       ProfileScreen(role: widget.role,),
     ];
     tokenFCM();
-    handleTopic(widget.role);
-     Future.delayed(const Duration(seconds: 2), () {
-    showBasicNotification(
-      'TEST NOTIF',
-      'Kalau ini muncul, setup SUDAH BENAR',
-    );
-  });
+    //handleTopic(widget.role);
+  //    Future.delayed(const Duration(seconds: 2), () {
+  //   showBasicNotification(
+  //     'TEST NOTIF',
+  //     'Kalau ini muncul, setup SUDAH BENAR',
+  //   );
+  // });
+  
   }
   
   @override
