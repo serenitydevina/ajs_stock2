@@ -120,9 +120,11 @@ Future<void> _loadData() async{
           child: Column(
             children: [
               Container(
+                
                 margin: EdgeInsets.only(top: 50),
                 alignment: Alignment.center,
                 child: Stack(
+                  clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
                     ClipRRect(
@@ -145,8 +147,8 @@ Future<void> _loadData() async{
                       ),
                     ),
                     Positioned(
-                      bottom: 0,
-                      right: 0,
+                      bottom: -8,
+                      right: -8,
                       child: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
