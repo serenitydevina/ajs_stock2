@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:ajs_stock2/model/Users.dart';
+import 'package:ajs_stock2/screen/full_image_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
@@ -27,6 +28,24 @@ class _ManageakunScreenState extends State<ManageAkunScreen>  {
     //_controller.dispose();
     super.dispose();
   }
+
+  Widget _buildImage(String base64) {
+  try {
+    return Image.memory(
+      base64Decode(base64),
+      width: 80,
+      height: 80,
+      fit: BoxFit.cover,
+    );
+  } catch (e) {
+    return Image.asset(
+      'assets/logo CV AJS.jpg',
+      width: 80,
+      height: 80,
+      fit: BoxFit.cover,
+    );
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -80,22 +99,37 @@ class _ManageakunScreenState extends State<ManageAkunScreen>  {
                   padding: const EdgeInsets.all(10),
                   child: Row(
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: user.gambarUrl.isNotEmpty
-                            ? Image.memory(
-                                base64Decode(user.gambarUrl),
-                                width: 80,
-                                height: 80,
-                                fit: BoxFit.cover,
-                              )
-                            : Image.asset(
-                                'assets/logo CV AJS.jpg',
-                                width: 80,
-                                height: 80,
-                                fit: BoxFit.cover,
-                              ),
+                      GestureDetector(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: user.gambarUrl.isNotEmpty
+                              ? 
+                              // Image.memory(
+                              //     base64Decode(user.gambarUrl),
+                              //     width: 80,
+                              //     height: 80,
+                              //     fit: BoxFit.cover,
+                              //   )
+                              _buildImage(user.gambarUrl)
+                              : Image.asset(
+                                  'assets/logo CV AJS.jpg',
+                                  width: 80,
+                                  height: 80,
+                                  fit: BoxFit.cover,
+                                ),
+                                
+                        ),
+                        onTap: (){
+                          if(user.gambarUrl.isEmpty) return;
+                  Navigator.push(context, MaterialPageRoute(builder: (context){
+                    return FullImageScreen(imageBase64: user.gambarUrl
+                    );
+                  },
+                  ),
+                  );
+                },
                       ),
+                      
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

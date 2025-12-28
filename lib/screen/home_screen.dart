@@ -39,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
               .doc(user!.uid)
               .get();
 
+      if (!mounted) return;
       final data = doc.data();
       if (data != null) {
         setState(() {
@@ -159,7 +160,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 SizedBox(height: 10),
                                 Text(
-                                  userRole == 'staffGudang' ? 'Staff Gudang' : userRole,
+                                  userRole == 'staffGudang'
+                                      ? 'Staff Gudang'
+                                      : userRole,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontFamily: 'Righteous',
@@ -216,8 +219,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 //SizedBox(width: 4),
                 SizedBox(
-                  height: 55,
-                  //height: MediaQuery.of(context).size.height * 0.42,
+                  //height: 55,
+                  height: MediaQuery.of(context).size.height * 0.07,
                   child: ElevatedButton.icon(
                     onPressed: () {
                       Navigator.of(context).push(
@@ -253,7 +256,8 @@ class _HomeScreenState extends State<HomeScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 16.0),
               child: SizedBox(
-                height: 55,
+                //height: 55,
+                height: MediaQuery.of(context).size.height * 0.07,
                 child: ElevatedButton.icon(
                   onPressed: () {
                     Navigator.of(context).push(
@@ -304,18 +308,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
-                      //textBaseline: TextBaseline.alphabetic,
 
+                      //textBaseline: TextBaseline.alphabetic,
                       children: [
                         ///Transform.translate(offset: Offset(0,6),),
-                        Center(child: Icon(Icons.warning_rounded, color: Colors.black, size: 40)),
-                        const SizedBox(width: 8 ),
+                        Center(
+                          child: Icon(
+                            Icons.warning_rounded,
+                            color: Colors.black,
+                            size: 40,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-
                               Padding(
                                 padding: const EdgeInsets.all(8.0),
                                 child: Text(
@@ -390,9 +399,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   itemCount: brands.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 1.1,
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent( 
+                    maxCrossAxisExtent: 198,      
+                    //maxCrossAxisExtent: 220,
+                    //crossAxisCount: 2,
+                     //mainAxisExtent: 12,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 12,
+                    // childAspectRatio: 1.1,
+                    childAspectRatio: 1,
                   ),
                   itemBuilder: (context, index) {
                     final brand = brands[index];
@@ -410,72 +425,68 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         );
                       },
-                      child: SizedBox(
-                        height: 176,
-                        width: 175,
-                        //width: MediaQuery.of(context).size.width * 0.45,
-                        child: Card(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          color: Colors.white,
-                          elevation: 2,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 2,
-                              vertical: 8,
+                      child: Card(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        color: Colors.white,
+                        elevation: 2,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ClipRRect(
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(10),
+                              ),
+                              child: Hero(
+                                tag: heroTag,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(12),
+                                    ),
+                                  child:
+                                      brand.gambarUrl.isNotEmpty
+                                          ? AspectRatio(
+                                            aspectRatio: 3/2,
+                                            child: Image.memory(
+                                              base64Decode(brand.gambarUrl),
+                                              //width: double.infinity,
+                                              //width: 154,
+                                              //height: 110,
+                                               fit: BoxFit.fitWidth,
+                                              //fit: BoxFit.cover,
+                                              //fit: BoxFit.contain,
+                                            ),
+                                          ) //Gambar tersimpan di firestore
+                                          : Image.asset(
+                                            'assets/logo CV AJS.jpg',
+                                            //width: 154,
+                                            //height: 110,
+                                            fit: BoxFit.fitWidth,
+                                          ),
+                                ),
+                              ),
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                ClipRRect(
-                                  borderRadius: const BorderRadius.vertical(
-                                    top: Radius.circular(10),
-                                  ),
-                                  child: Hero(
-                                    tag: heroTag,
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(12),
-                                      child:
-                                          brand.gambarUrl.isNotEmpty
-                                              ? Image.memory(
-                                                base64Decode(brand.gambarUrl),
-                                                //width: double.infinity,
-                                                width: 154,
-                                                height: 110,
-                                                fit: BoxFit.fitWidth,
-                                              ) //Gambar tersimpan di firestore
-                                              : Image.asset(
-                                                'assets/logo CV AJS.jpg',
-                                                //width: 154,
-                                                height: 110,
-                                                fit: BoxFit.fitWidth,
-                                              ),
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                left: 16,
+                                top: 10,
+                                bottom: 10,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    brand.nama,
+                                    style: TextStyle(
+                                      fontFamily: 'Righteous',
+                                      fontSize: 14,
                                     ),
                                   ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 16,
-                                    top: 10,
-                                    bottom: 10,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        brand.nama,
-                                        style: TextStyle(
-                                          fontFamily: 'Righteous',
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     );

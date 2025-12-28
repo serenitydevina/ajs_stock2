@@ -142,6 +142,7 @@ class _SearchScreenState extends State<ProdukScreen> {
                   itemBuilder: (context, index) {
                     final barang = _resultList[index];
                     return Card(
+                      clipBehavior: Clip.antiAlias,
                       color: Color.fromRGBO(193, 18, 31, 1.0),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -270,22 +271,21 @@ class _SearchScreenState extends State<ProdukScreen> {
           ],
         ),
       ),
-      floatingActionButton:
-          widget.role == "pimpinan" || widget.role == "admin"
-              ? FloatingActionButton(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => TambahBarangScreen(),
-                    ),
-                  );
-                },
-                child: Icon(Icons.add),
-                foregroundColor: Colors.white,
-                backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
-                shape: CircleBorder(),
-              )
-              : null,
+      // floatingActionButton:
+      //    FloatingActionButton(
+      //           onPressed: () {
+      //             Navigator.of(context).push(
+      //               MaterialPageRoute(
+      //                 builder: (context) => TambahBarangScreen(),
+      //               ),
+      //             );
+      //           },
+      //           child: Icon(Icons.add),
+      //           foregroundColor: Colors.white,
+      //           backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
+      //           shape: CircleBorder(),
+      //         )
+              //: null,
     );
   }
 }

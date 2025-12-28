@@ -70,6 +70,7 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
   final asal = data['asal'] ?? '-';
   final alamat = data['alamat'] ?? '-';
   final telp = data['telp'] ?? '-';
+  final pembuat = data['uid'] ?? '-';
 
   return SingleChildScrollView(
             child: Column(
@@ -101,10 +102,38 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
                 ),
               ),
               Text(telp, textAlign: TextAlign.center,style: TextStyle(color: Colors.black, fontSize: 32),),
+               Center(
+                 child: Padding(
+                    padding: EdgeInsets.only(top: 2, left: 8),
+                    child: StreamBuilder<DocumentSnapshot>(
+                      stream:
+                          FirebaseFirestore.instance
+                              .collection("Users")
+                              .doc(pembuat)
+                              .snapshots(),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData || snapshot.data == null) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+                        final data =
+                            snapshot.data!.data() as Map<String, dynamic>;
+                        final namaUser = data['userName'];
+                        return Text(
+                          "Pembuat : ${namaUser}",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+               ),
           
               SizedBox(height: 8), 
               Visibility(
-            visible: widget.role == "pimpinan",
+            visible: widget.role == "pimpinan" || widget.role == "admin",
             child: ElevatedButton(
               onPressed: () async{
           await Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditPelangganScreen(pelanggan: widget.pelanggan)));
@@ -125,7 +154,7 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
           ),
           SizedBox(height: 8),
           Visibility(
-            visible: widget.role == "pimpinan",
+            visible: widget.role == "pimpinan" || widget.role == "admin",
             child: ElevatedButton(
               onPressed: () async{
           await FirebaseFirestore.instance.collection('Pelanggan').doc(widget.pelanggan.id).delete();

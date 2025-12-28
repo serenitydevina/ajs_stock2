@@ -225,7 +225,10 @@ class _TambahtransaksikeluarScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Barang Keluar')),
+      appBar: AppBar(
+        backgroundColor:Color.fromRGBO(253, 240, 213, 1.0),
+        title: const Text('Barang Keluar')
+        ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -314,6 +317,10 @@ class _TambahtransaksikeluarScreenState
                 ElevatedButton(
                   onPressed: tambahItem,
                   child: const Text('+ Tambah'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
+                    foregroundColor: Colors.white,
+                  ),
                 ),
               ],
             ),
@@ -333,9 +340,9 @@ class _TambahtransaksikeluarScreenState
               ),
             ),
 
-            const Divider(),
+           // const Divider(),
 
-            /// ================= SUPPLIER =================
+            /// Supplier
             StreamBuilder<QuerySnapshot>(
               stream:
                   FirebaseFirestore.instance
@@ -413,10 +420,16 @@ class _TambahtransaksikeluarScreenState
 
             const SizedBox(height: 20),
 
-            ElevatedButton(
-              onPressed:
-                  () => tambahTransaksiKeluar(jenis: JenisTransaksi.keluar),
-              child: const Text('Simpan Transaksi'),
+            Center(
+              child: ElevatedButton(
+                onPressed:
+                    () => tambahTransaksiKeluar(jenis: JenisTransaksi.keluar),
+                child: const Text('Simpan Transaksi'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
+                  foregroundColor: Colors.white,
+                ),
+              ),
             ),
           ],
         ),

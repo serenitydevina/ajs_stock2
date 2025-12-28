@@ -34,15 +34,15 @@ class _DetailbarangScreenState extends State<DetailBarangScreen> {
           } ,
           icon: Icon(Icons.arrow_back, color: Colors.black,),
           ),
-       actions: [
-         Visibility(
-          visible :widget.role == "pimpinan" || widget.role == "admin",
-           child: IconButton(onPressed: (){
-            Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditBarangScreen(barang: widget.barang)));
-           }, icon: Icon(Icons.edit, color: Colors.black,) 
-           ),
-         )
-       ],
+      //  actions: [
+      //    Visibility(
+      //     visible :widget.role == "pimpinan" || widget.role == "admin",
+      //      child: IconButton(onPressed: (){
+      //       Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditBarangScreen(barang: widget.barang)));
+      //      }, icon: Icon(Icons.edit, color: Colors.black,) 
+      //      ),
+      //    )
+      //  ],
       ),
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance
@@ -71,6 +71,7 @@ class _DetailbarangScreenState extends State<DetailBarangScreen> {
   final stok = data['stok'] ?? '0';
   final deskripsi = data['deskripsi'] ?? '-';
   final gambarUrl = data['gambarUrl'] ?? '-';
+  final pembuat = data['userId'] ?? "-";
           return SingleChildScrollView(
             child: Column(
               children: [
@@ -157,6 +158,53 @@ class _DetailbarangScreenState extends State<DetailBarangScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 10,),
+               Padding(
+                  padding: EdgeInsets.only(top: 2, left: 8),
+                  child: StreamBuilder<DocumentSnapshot>(
+                    stream:
+                        FirebaseFirestore.instance
+                            .collection("Users")
+                            .doc(pembuat)
+                            .snapshots(),
+                    builder: (context, snapshot) {
+                      if (!snapshot.hasData || snapshot.data == null) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final data =
+                          snapshot.data!.data() as Map<String, dynamic>;
+                      final namaUser = data['userName'];
+                      return Text(
+                        "Pembuat : ${namaUser}",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+               Visibility(
+            visible: widget.role == "pimpinan",
+            child: ElevatedButton(
+              onPressed: () async{
+          await Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditBarangScreen(barang: widget.barang)));
+          
+              },
+              child: Text(
+          'Edit Informasi',
+          style: TextStyle(color: Colors.white),
+              ),
+              style: ElevatedButton.styleFrom(
+          backgroundColor: Color.fromRGBO(0, 48, 73, 1.0),
+          shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(50),
+           ),
+            padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
+          ),
+              ),
+          ),
+          SizedBox(height: 10,),
                Visibility(
             visible: widget.role == "pimpinan"|| widget.role == "admin",
             child: ElevatedButton(

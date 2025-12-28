@@ -28,6 +28,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final ImagePicker _picker = ImagePicker();
   bool _isUploading = false;
 
+  @override
+  void initState(){
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showInfoDialog());
+
+  }
+
+  void _showInfoDialog(){
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => GestureDetector(
+        onTap: () => Navigator.pop(context),
+        child: AlertDialog(
+          title: Text('Informasi', textAlign: TextAlign.center,),
+          titleTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'Righteous', fontSize: 30, ),
+          content: Text("Gambar profil perusahaan di halaman ini \n"
+          "adalah tempat pengisian foto profil akun anda.\n"
+          "Namun, anda tidak wajib isi foto profil di halaman ini, anda masih bisa pilih foto profil di halaman edit profil akun.",
+          textAlign: TextAlign.justify, style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+        ),
+      ),
+    );
+  }
+
   Future<void> _pickImage(ImageSource source) async {
     final pickedFile = await _picker.pickImage(source: source);
     if(pickedFile !=null){

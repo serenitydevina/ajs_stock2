@@ -182,7 +182,9 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Barang Masuk')),
+      appBar: AppBar(
+          backgroundColor: Color.fromRGBO(253, 240, 213, 1.0), title: const Text('Barang Masuk'),
+          ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -272,6 +274,10 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
                 ElevatedButton(
                   onPressed: tambahItem,
                   child: const Text('+ Tambah'),
+                   style: ElevatedButton.styleFrom(
+                backgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
+                foregroundColor: Colors.white,
+              ),
                 ),
               ],
             ),
@@ -369,9 +375,15 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
 
             const SizedBox(height: 20),
 
-            ElevatedButton(
-              onPressed: () => _updateData(),
-              child: const Text('Simpan Transaksi'),
+            Center(
+              child: ElevatedButton(
+                onPressed: () => _updateData(),
+                child: const Text('Simpan Transaksi'),
+                 style: ElevatedButton.styleFrom(
+                  backgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
+                  foregroundColor: Colors.white,
+                ),
+              ),
             ),
           ],
         ),

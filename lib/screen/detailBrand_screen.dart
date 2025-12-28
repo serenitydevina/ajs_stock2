@@ -4,6 +4,7 @@ import 'package:ajs_stock2/model/barang.dart';
 import 'package:ajs_stock2/model/brand.dart';
 import 'package:ajs_stock2/screen/detailBarang_screen.dart';
 import 'package:ajs_stock2/screen/editBrand_screen.dart';
+import 'package:ajs_stock2/screen/full_image_screen.dart';
 import 'package:ajs_stock2/screen/tambahBarang_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -118,24 +119,34 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
                           //height: 80, 
                           child: Row(
                             children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.horizontal(
-                                  left: Radius.circular(10),
+                              GestureDetector(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.horizontal(
+                                    left: Radius.circular(10),
+                                  ),
+                                  child:
+                                      barang.gambarUrl.isNotEmpty
+                                          ? Image.memory(
+                                            base64Decode(barang.gambarUrl),
+                                            width: 80,
+                                            height: 90,
+                                            fit: BoxFit.cover,
+                                          )
+                                          : Image.asset(
+                                            'assets/logo CV AJS.jpg',
+                                            width: 80,
+                                            height: 80,
+                                            fit: BoxFit.cover,
+                                          ),
                                 ),
-                                child:
-                                    barang.gambarUrl.isNotEmpty
-                                        ? Image.memory(
-                                          base64Decode(barang.gambarUrl),
-                                          width: 80,
-                                          height: 90,
-                                          fit: BoxFit.cover,
-                                        )
-                                        : Image.asset(
-                                          'assets/logo CV AJS.jpg',
-                                          width: 80,
-                                          height: 80,
-                                          fit: BoxFit.cover,
-                                        ),
+                                onTap: (){
+                  Navigator.push(context, MaterialPageRoute(builder: (context){
+                    return FullImageScreen(imageBase64: barang.gambarUrl
+                    );
+                  },
+                  ),
+                  );
+                },
                               ),
                               Expanded(
                                 child: Padding(

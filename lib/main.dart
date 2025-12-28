@@ -4,6 +4,7 @@ import 'package:ajs_stock2/screen/login_screen.dart';
 import 'package:ajs_stock2/screen/profile_screen.dart';
 import 'package:ajs_stock2/screen/register_screen.dart';
 import 'package:ajs_stock2/screen/product_screen.dart';
+import 'package:ajs_stock2/screen/tambahBarang_screen.dart';
 import 'package:ajs_stock2/screen/tambahBrand_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -440,17 +441,7 @@ class _MainScreenState extends State<MainScreen> {
         unselectedItemColor: Colors.white,
       ),
       floatingActionButton: 
-      widget.role == 'pimpinan' && _currentIndex == 0
-      ? FloatingActionButton(
-        onPressed: (){
-          Navigator.of(context). push(MaterialPageRoute(builder: (context) => TambahbrandScreen()));
-        }, 
-        backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
-        child: Icon(Icons.add),
-        foregroundColor: Colors.white,
-        shape: CircleBorder(),
-        ) 
-        : null
+      _buildFAB(context),
     );
     
   }
@@ -480,4 +471,46 @@ class _MainScreenState extends State<MainScreen> {
      label: label,
     );
   }
+  Widget? _buildFAB(BuildContext context) {
+  // HOME → Tambah Brand
+  if (_currentIndex == 0 &&
+      (widget.role == 'pimpinan' || widget.role == 'admin')) {
+    return FloatingActionButton(
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => TambahbrandScreen(),
+          ),
+        );
+      },
+      backgroundColor: 
+      // Color.fromRGBO(193, 18, 31, 1.0),
+       Color.fromRGBO(120, 0, 0, 1.0),
+      foregroundColor: Colors.white,
+      child: Icon(Icons.add),
+      shape: CircleBorder(),
+    );
+  }
+
+  // PRODUK → Tambah Barang
+  if (_currentIndex == 1) {
+    return FloatingActionButton(
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => TambahBarangScreen(),
+          ),
+        );
+      },
+      backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
+      foregroundColor: Colors.white,
+      child: Icon(Icons.add),
+      shape: CircleBorder(),
+    );
+  }
+  return null;
+}
+
 }
