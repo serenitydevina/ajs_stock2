@@ -70,10 +70,10 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
     });
   }
 
-  Future<bool> _cekDuplikat(String nama) async {
+  Future<bool> _cekDuplikat(String key) async {
     final snapshot = await FirebaseFirestore.instance
         .collection('Brand')
-        .where('nama', isEqualTo: nama)
+        .where('key', isEqualTo: key)
         .get();
     // return snapshot.docs.isNotEmpty;
      //return snapshot.docs.any((doc) => doc.id != widget.brand.id);
@@ -93,6 +93,7 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
 
   final nama = _namaController.text.trim();
    String finalImage = _base64Image ?? gambar ?? '';
+   final key = nama.toLowerCase();
 
   // cek duplikat
   if (nama == widget.brand.nama) {
@@ -111,7 +112,7 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
   }
 
   // Jika nama berubah, baru cek duplikat
-  if (await _cekDuplikat(nama)) {
+  if (await _cekDuplikat(key)) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Brand ini sudah ada')),
     );

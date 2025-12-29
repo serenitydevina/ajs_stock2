@@ -204,7 +204,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                   padding: EdgeInsets.all(2),
                   child: StreamBuilder<QuerySnapshot>(
                     stream: 
-                      FirebaseFirestore.instance.collection('Brand').snapshots(), 
+                      FirebaseFirestore.instance.collection('Brand').where('isActive', isEqualTo: true).snapshots(), 
                     builder: (context, snapshot){
                       if(!snapshot.hasData){
                         return  CircularProgressIndicator();

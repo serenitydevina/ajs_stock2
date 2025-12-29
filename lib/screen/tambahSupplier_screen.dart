@@ -16,14 +16,17 @@ final TextEditingController _alamatController = TextEditingController();
 final TextEditingController _telpController = TextEditingController();
 //String? _selectedBrand;
 List<String> _selectedBrands = [];
+List<String> _selectedBrandnama = [];
  final _formKey = GlobalKey<FormState>();
 
- Future<bool> _cekDuplikat(String nama, String alamat, String telp) async {
+ String extractKey(String input) {
+    return input.toLowerCase().replaceAll(RegExp(r'[^a-zA-Z0-9]'), '');
+  }
+
+ Future<bool> _cekDuplikat(String key) async {
     final snapshot = await FirebaseFirestore.instance
         .collection('Supplier')
-        .where('nama', isEqualTo: nama)
-        .where('alamat', isEqualTo: alamat)
-        .where('telp', isEqualTo: telp)
+        .where('key', isEqualTo: key)
         .get();
     return snapshot.docs.isNotEmpty;
   }
@@ -40,6 +43,7 @@ List<String> _selectedBrands = [];
 
   if (_formKey.currentState!.validate()) {
     final nama = _namaController.text.trim();
+    final key = extractKey(nama);
     //final brand = _selectedBrands;
     final alamat =
     //  _alamatcontroller.text.trim();
@@ -48,15 +52,25 @@ List<String> _selectedBrands = [];
     // _telpcontroller.text.trim();
     _telpController.text.isEmpty ? '-' : _telpController.text.trim();
 
-    if (await _cekDuplikat(nama, alamat, telp)) {
+    if(_selectedBrands.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Minimal pilih 1 brand')),
+      );
+      return;
+    }
+    
+    if (await _cekDuplikat(key)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Supplier ini sudah ada')),
       );
       return;
     }
+    
     await FirebaseFirestore.instance.collection('Supplier').add({
       'nama': nama,
+      'key': key,
       'brandId': _selectedBrands,
+      'brandNama': _selectedBrandnama,
       'alamat': alamat ,
       'telp': telp,
       'createdAt': now,
@@ -69,7 +83,6 @@ List<String> _selectedBrands = [];
     Navigator.pop(context);  
   }
 }
-
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +139,7 @@ List<String> _selectedBrands = [];
               Padding(
                 padding: const EdgeInsets.all(5.0),
                 child: StreamBuilder<QuerySnapshot>(
-                          stream: FirebaseFirestore.instance.collection('Brand').snapshots(),
+                          stream: FirebaseFirestore.instance.collection('Brand').where('isActive', isEqualTo: true).snapshots(),
                           builder: (context, snapshot) {
                     if (!snapshot.hasData) {
                       return CircularProgressIndicator();

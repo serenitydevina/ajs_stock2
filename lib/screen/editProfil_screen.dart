@@ -191,8 +191,15 @@ Future<void> _loadData() async{
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+
+                            ),
                             onPressed: _updateProfil,
-                            child: Text('Simpan'),
+                            child: Text('Simpan', style: TextStyle(color: Colors.white),),
                           ),
                         ],
                       ),

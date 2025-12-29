@@ -33,7 +33,8 @@ class _DetailpelangganScreenState extends State<DetailpelangganScreen> {
       //showResults = _resultList.where((element) => element['nama'].toString().toLowerCase().contains(_searchController.text.toLowerCase())).toList();
       for(var pelanggan in _allResult){
         var name = pelanggan.nama.toString().toLowerCase();
-        if(name.contains(_searchController.text.toLowerCase())){
+        var kota = pelanggan.asal.toString().toLowerCase();
+        if(name.contains(_searchController.text.toLowerCase()) || kota.contains(_searchController.text.toLowerCase())){
           showResults.add(pelanggan);
         }
       }

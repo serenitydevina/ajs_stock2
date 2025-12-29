@@ -81,6 +81,7 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
       'gambarUrl': _base64Image,
       'createdAt': now,
       'userId': uid,
+      'isActive' : true,
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Brand berhasil ditambahkan')),

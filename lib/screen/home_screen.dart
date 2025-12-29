@@ -185,8 +185,8 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 SizedBox(
-                  height: 55,
-                  //height: MediaQuery.of(context).size.width * 0.42,
+                  //height: 55,
+                  height: MediaQuery.of(context).size.height * 0.07,
                   child: ElevatedButton.icon(
                     onPressed: () {
                       Navigator.of(context).push(
@@ -221,6 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 SizedBox(
                   //height: 55,
                   height: MediaQuery.of(context).size.height * 0.07,
+                
                   child: ElevatedButton.icon(
                     onPressed: () {
                       Navigator.of(context).push(
@@ -233,7 +234,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DetailpelangganScreen()));
                     },
                     icon: Icon(Icons.person),
-                    label: Text('Supplier'),
+                    label: Text('Supplier', overflow: TextOverflow.ellipsis,),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
                       foregroundColor: Colors.white,
@@ -406,8 +407,8 @@ class _HomeScreenState extends State<HomeScreen> {
                      //mainAxisExtent: 12,
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 12,
-                    // childAspectRatio: 1.1,
-                    childAspectRatio: 1,
+                    childAspectRatio:  MediaQuery.of(context).size.width/ (MediaQuery.of(context).size.height /2),
+                    //childAspectRatio: 0.75,
                   ),
                   itemBuilder: (context, index) {
                     final brand = brands[index];
@@ -432,6 +433,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: Colors.white,
                         elevation: 2,
                         child: Column(
+                         // mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             ClipRRect(
@@ -468,11 +470,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.only(
-                                left: 16,
-                                top: 10,
-                                bottom: 10,
-                              ),
+                              // padding: const EdgeInsets.only(
+                              //   left: 16,
+                              //   top: 10,
+                              //   bottom: 10,
+                              // ),
+                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [

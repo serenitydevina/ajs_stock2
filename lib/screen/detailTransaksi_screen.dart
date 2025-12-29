@@ -102,16 +102,13 @@ class _DetailtransaksiScreenState extends State<DetailTransaksiScreen> {
           child: ListTile(
             //contentPadding: EdgeInsets.all(8),
             title: Text(data['nama'] ?? ''),
-            subtitle: Text(
-              data['jenisTransaksi'] == 'masuk'
-                  ? 'Barang Masuk'
-                  : 'Barang Keluar',
+            subtitle: Text("${data['tanggal']} ",
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
             tileColor: data['jenisTransaksi'] == 'masuk'? Color.fromRGBO(102, 155, 188, 1.0) : Color.fromRGBO(193, 18, 31, 1.0),
-             titleTextStyle: TextStyle(color: Colors.white),
+             titleTextStyle: TextStyle(color: Colors.white, fontFamily: 'Righteous', fontWeight: FontWeight.bold),
              subtitleTextStyle: TextStyle(color: Colors.white),
              onTap: () {
                

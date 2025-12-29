@@ -134,18 +134,22 @@ class _ManageakunScreenState extends State<ManageAkunScreen>  {
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               user.userName,
+                              maxLines: 1,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
+                                overflow: TextOverflow.ellipsis
                               ),
                             ),
                             Text(
                               user.email,
+                              maxLines: 1,
                               style: const TextStyle(
-                                  color: Colors.white),
+                                  color: Colors.white, overflow: TextOverflow.ellipsis),
                             ),
                             const SizedBox(height: 8),
                             DropdownButton<String>(
@@ -179,8 +183,14 @@ class _ManageakunScreenState extends State<ManageAkunScreen>  {
             },
           ),
         ),
-        Padding(
-          padding: EdgeInsets.only(bottom: 150, left: 20, right: 20),
+        
+      ],
+    );
+  },
+),
+      bottomNavigationBar: Padding(
+          //padding: EdgeInsets.only(bottom: 150, left: 20, right: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: ElevatedButton.icon(
             onPressed: () async {
               final batch =
@@ -195,6 +205,7 @@ class _ManageakunScreenState extends State<ManageAkunScreen>  {
                 );
               });
               await batch.commit();
+              if(!mounted) return;
           
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -217,10 +228,7 @@ class _ManageakunScreenState extends State<ManageAkunScreen>  {
             // ),
           ),
         ),
-      ],
-    );
-  },
-),
+
     );
   }
 }

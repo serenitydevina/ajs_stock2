@@ -247,7 +247,7 @@ const SizedBox(height: 16),
                   padding: EdgeInsets.all(2),
                   child: StreamBuilder<QuerySnapshot>(
                     stream: 
-                      FirebaseFirestore.instance.collection('Brand').snapshots(), 
+                      FirebaseFirestore.instance.collection('Brand').orderBy('nama', descending: false).snapshots(), 
                     builder: (context, snapshot){
                       if(!snapshot.hasData){
                         return  CircularProgressIndicator();
@@ -273,9 +273,15 @@ const SizedBox(height: 16),
                           contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                         ),
                         items: docs.map((doc){
+                          final bool isActive = doc['isActive']?? true;
                           return DropdownMenuItem(
                             value: doc.id,
-                             child: Text(doc['nama']),
+                            enabled: isActive || doc.id == _selectedBrand,
+                             child: Text( isActive ? doc['nama'] :
+                              '${doc['nama']} (Tidak Aktif)',
+                              style: TextStyle(
+                                color: isActive ? Colors.black : Colors.grey
+                              )),
                           );
                         }).toList(), 
                         onChanged:

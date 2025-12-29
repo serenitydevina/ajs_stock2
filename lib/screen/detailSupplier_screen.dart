@@ -32,13 +32,15 @@ class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
       for (var supplier in _allResult) {
         var name = supplier.nama.toLowerCase();
         var search = _searchController.text.toLowerCase();
-        if (name.contains(search)) {
+         var brand = supplier.brandNama.any((x) => x.toLowerCase().contains(search));
+        if (name.contains(search) || brand) {
           showResults.add(supplier);
         }
       }
     } else {
       showResults = List.from(_resultList);
     }
+    if (!mounted) return;
     setState(() {
       _resultList = showResults;
     });
@@ -62,7 +64,7 @@ class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
           },
           icon: Icon(Icons.arrow_back, color: Colors.black,),
           ),
-        title: Text('Pelanggan', style: TextStyle(color: Colors.black),),
+        title: Text('Supplier', style: TextStyle(color: Colors.black),),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       ),
       body: SingleChildScrollView(
@@ -113,6 +115,7 @@ class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
                           id: doc.id,
                           nama: data['nama'],
                           brandId: List<String>.from(data['brandId'] ?? []),
+                          brandNama: List<String>.from(data['brandNama'] ?? []),
                           alamat: data['alamat'],
                           telp: data['telp'],
                           createdAt: createdAt,

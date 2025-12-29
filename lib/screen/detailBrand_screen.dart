@@ -26,7 +26,31 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
   void initState() {
     super.initState();
     brandData = widget.brand;
+     WidgetsBinding.instance.addPostFrameCallback((_) => _showInfoDialog());
+    
   }
+
+  void _showInfoDialog(){
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => GestureDetector(
+        onTap: () => Navigator.pop(context),
+        child: AlertDialog(
+          title: Text('Informasi', textAlign: TextAlign.center,),
+          titleTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'Righteous', fontSize: 30, ),
+          content: Text("Tombol di ujung kiri halaman ini \n"
+          "untuk menonaktifkan brand yang dipilih (brand tidak dapat digunakan).\n"
+          "Jika warna merah, artinya brand masih aktif.\n"
+          "Jika warna abu-abu, artinya brand tidak aktif.",
+          textAlign: TextAlign.justify, style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,6 +76,29 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
             }, 
             icon: Icon(Icons.arrow_back, color: Colors.black,)
             ),
+        actions: [
+
+          StreamBuilder<DocumentSnapshot>(
+            stream: FirebaseFirestore.instance.collection('Brand').doc(widget.brand.id).snapshots(),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return SizedBox();
+              }
+              final data = snapshot.data!.data() as Map<String, dynamic>;
+              final bool isActive = data['isActive'] ?? true;
+              return Visibility(
+                visible :widget.role == "pimpinan" || widget.role == "admin",
+                 child: Switch(
+                  value: isActive, 
+                  onChanged: (value) async {
+                    await FirebaseFirestore.instance.collection('Brand').doc(widget.brand.id).update({'isActive': value});
+                  },
+                  activeColor: Color.fromRGBO(193, 18, 31, 1.0),
+                  inactiveTrackColor: Colors.grey,
+                  ),
+            );
+            }
+          )],
       ),
       body: StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
@@ -119,34 +166,44 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
                           //height: 80, 
                           child: Row(
                             children: [
-                              GestureDetector(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.horizontal(
-                                    left: Radius.circular(10),
-                                  ),
-                                  child:
-                                      barang.gambarUrl.isNotEmpty
-                                          ? Image.memory(
-                                            base64Decode(barang.gambarUrl),
-                                            width: 80,
-                                            height: 90,
-                                            fit: BoxFit.cover,
-                                          )
-                                          : Image.asset(
-                                            'assets/logo CV AJS.jpg',
-                                            width: 80,
-                                            height: 80,
-                                            fit: BoxFit.cover,
-                                          ),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minWidth: 80,
+                                  maxHeight: 90,
+                                  maxWidth: 110,
                                 ),
-                                onTap: (){
-                  Navigator.push(context, MaterialPageRoute(builder: (context){
-                    return FullImageScreen(imageBase64: barang.gambarUrl
-                    );
-                  },
-                  ),
-                  );
-                },
+                                child: GestureDetector(
+                                  child: AspectRatio(
+                                    aspectRatio: 1/1,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.horizontal(
+                                        left: Radius.circular(10),
+                                      ),
+                                      child:
+                                          barang.gambarUrl.isNotEmpty
+                                              ? Image.memory(
+                                                base64Decode(barang.gambarUrl),
+                                                // width: 80,
+                                                // height: 90,
+                                                fit: BoxFit.cover,
+                                              )
+                                              : Image.asset(
+                                                'assets/logo CV AJS.jpg',
+                                                // width: 80,
+                                                // height: 80,
+                                                fit: BoxFit.cover,
+                                              ),
+                                    ),
+                                  ),
+                                  onTap: (){
+                                                  Navigator.push(context, MaterialPageRoute(builder: (context){
+                                                    return FullImageScreen(imageBase64: barang.gambarUrl
+                                                    );
+                                                  },
+                                                  ),
+                                                  );
+                                                },
+                                ),
                               ),
                               Expanded(
                                 child: Padding(
@@ -226,17 +283,18 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
           );
       },
       ),
+       floatingActionButton: widget.role == "pimpinan" ||widget.role == "admin"
+    ? FloatingActionButton(
+      onPressed:(){
+        Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditBrandScreen(brand: brandData,)));
+    }, 
+    child: Icon(Icons.edit),
+    foregroundColor: Colors.white,
+    backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
+    shape: CircleBorder(),
+     ) : null,
       );
-    // floatingActionButton: widget.role == "pimpinan"?buildSpeedDial() :widget.role == "admin"
-    // ? FloatingActionButton(
-    //   onPressed:(){
-    //     Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahBarangScreen()));
-    // }, 
-    // child: Icon(Icons.add),
-    // foregroundColor: Colors.white,
-    // backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
-    // shape: CircleBorder(),
-    //  ) : null,
+   
   }
   SpeedDial buildSpeedDial() {
     return SpeedDial(

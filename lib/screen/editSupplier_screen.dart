@@ -19,7 +19,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
   //String? _selectedBrand;
   List<String> _selectedBrands = [];
 
-  @override 
+  @override
   void initState() {
     super.initState();
     _loadData();
@@ -29,15 +29,16 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
     // _selectedBrand = widget.supplier.brandId;
   }
 
-  Future<void> _loadData() async{
-    final doc = await FirebaseFirestore.instance
-    .collection('Supplier')
-    .doc(widget.supplier.id)
-    .get();
+  Future<void> _loadData() async {
+    final doc =
+        await FirebaseFirestore.instance
+            .collection('Supplier')
+            .doc(widget.supplier.id)
+            .get();
 
     final data = doc.data();
-    if(!mounted) return;
-    if(data != null){
+    if (!mounted) return;
+    if (data != null) {
       _namaController.text = data['nama'] ?? '';
       _alamatController.text = data['alamat'] ?? '';
       _telpController.text = data['telp'] ?? '';
@@ -52,27 +53,47 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
   //       .where('alamat', isEqualTo: alamat)
   //       .where('telp', isEqualTo: telp)
   //       .get();
-        
+
   //   return snapshot.docs.isNotEmpty;
   // }
-
-  Future<bool> _cekDuplikat(String nama, String alamat, String telp) async {
-  final snapshot = await FirebaseFirestore.instance
-      .collection('Supplier')
-      .where('nama', isEqualTo: nama)
-      .where('alamat', isEqualTo: alamat)
-      .where('telp', isEqualTo: telp)
-      .get();
-
-  //jika ada data tetapi bukan dirinya sendiri → duplikat
-  for (var doc in snapshot.docs) {
-    if (doc.id != widget.supplier.id) {
-      return true; // ada supplier lain yang identik
-    }
+  String extractKey(String input) {
+    return input.toLowerCase().replaceAll(RegExp(r'[^a-zA-Z0-9]'), '');
   }
-  return false; // tidak ada duplikat
-   //return snapshot.docs.any((doc) => doc.id != widget.supplier.id);
-}
+
+  //   Future<bool> _cekDuplikat(String nama, String alamat, String telp) async {
+  //   final snapshot = await FirebaseFirestore.instance
+  //       .collection('Supplier')
+  //       .where('nama', isEqualTo: nama)
+  //       .where('alamat', isEqualTo: alamat)
+  //       .where('telp', isEqualTo: telp)
+  //       .get();
+
+  //   //jika ada data tetapi bukan dirinya sendiri → duplikat
+  //   for (var doc in snapshot.docs) {
+  //     if (doc.id != widget.supplier.id) {
+  //       return true; // ada supplier lain yang identik
+  //     }
+  //   }
+  //   return false; // tidak ada duplikat
+  //    //return snapshot.docs.any((doc) => doc.id != widget.supplier.id);
+  // }
+
+  Future<bool> _cekDuplikat(String key) async {
+    final snapshot =
+        await FirebaseFirestore.instance
+            .collection('Supplier')
+            .where('key', isEqualTo: key)
+            .get();
+
+    //jika ada data tetapi bukan dirinya sendiri → duplikat
+    for (var doc in snapshot.docs) {
+      if (doc.id != widget.supplier.id) {
+        return true; // ada supplier lain yang identik
+      }
+    }
+    return false; // tidak ada duplikat
+    //return snapshot.docs.any((doc) => doc.id != widget.supplier.id);
+  }
 
   Future<void> _updateData() async {
     final newNama = _namaController.text.trim();
@@ -85,11 +106,29 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
       final brand = _selectedBrands;
       final alamat = _alamatController.text.trim();
       final telp = _telpController.text.trim();
+      final key = extractKey(nama);
 
-      if (await _cekDuplikat(nama, alamat, telp)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Supplier ini sudah ada')),
-        );
+      if (nama == widget.supplier.nama) {
+        await FirebaseFirestore.instance
+            .collection('Supplier')
+            .doc(widget.supplier.id)
+            .update({
+              'nama': nama,
+              'brandId': newBrand,
+              'alamat': newAlamat,
+              'telp': newTelp,
+            });
+
+        if (!mounted) return;
+
+        Navigator.pop(context);
+        return;
+      }
+
+      if (await _cekDuplikat(key)) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Supplier ini sudah ada')));
         return;
       }
 
@@ -97,13 +136,13 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
           .collection('Supplier')
           .doc(widget.supplier.id)
           .update({
-        'nama': newNama,
-        'brandId':newBrand,
-        'alamat': newAlamat,
-        'telp': newTelp,
-      });
+            'nama': newNama,
+            'brandId': newBrand,
+            'alamat': newAlamat,
+            'telp': newTelp,
+          });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Data Supplier berhasil diperbarui"))
+        const SnackBar(content: Text("Data Supplier berhasil diperbarui")),
       );
       Navigator.pop(context);
     }
@@ -114,12 +153,17 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text('Edit Supplier', style: TextStyle(color: Colors.black),),
+        title: Text('Edit Supplier', style: TextStyle(color: Colors.black)),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        leading: IconButton(onPressed: () {Navigator.pop(context);}, icon: Icon(Icons.arrow_back, color: Colors.black,)), 
-    ),
-     body: SingleChildScrollView(
-         padding : EdgeInsets.all(16),
+        leading: IconButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          icon: Icon(Icons.arrow_back, color: Colors.black),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
         child: Form(
           key: _formKey,
           child: Column(
@@ -138,69 +182,88 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      ),
-                        suffixIcon: IconButton(
-                      onPressed: (){
-                        _namaController.clear();}, 
-                      icon: Icon(Icons.cancel_outlined, 
-                        color: Colors.black),
-                      ),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        _namaController.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, color: Colors.black),
+                    ),
                   ),
-                   validator: (value) {
+                  validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Harap Di isi!';
+                      return 'Minimal pilih 1 brand';
                     }
                     return null;
                   },
                 ),
               ),
               //SizedBox(height: 10,),
-              Padding(
-                padding: const EdgeInsets.all(5.0),
-                child: StreamBuilder<QuerySnapshot>(
-                          stream: FirebaseFirestore.instance.collection('Brand').snapshots(),
-                          builder: (context, snapshot) {
-                    if (!snapshot.hasData) {
-                      return CircularProgressIndicator();
-                    }
-                
-                    final docs = snapshot.data!.docs;
-                
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Pilih Brand',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                          ),
-                          ),
-                          SizedBox(height: 8),
+              FormField<List<String>>(
+                initialValue: _selectedBrands,
+                builder: (state) {
+                  return Padding(
+                    padding: const EdgeInsets.all(5.0),
+                    child: StreamBuilder<QuerySnapshot>(
+                      stream:
+                          FirebaseFirestore.instance
+                              .collection('Brand')
+                              .orderBy('nama', descending: false)
+                              .snapshots(),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) {
+                          return CircularProgressIndicator();
+                        }
 
-                          ...docs.map((doc){
-                            final brandId = doc.id;
-                            final brandName = doc['nama'];
+                        final docs = snapshot.data!.docs;
 
-                            return CheckboxListTile(
-                              title: Text(brandName),
-                              value: _selectedBrands.contains(brandId),
-                              onChanged: (isChecked ){
-                                setState((){
-                                  if(isChecked==true){
-                                    _selectedBrands.add(brandId);
-                                  }else{
-                                    _selectedBrands.remove(brandId);
-                                  }
-                                });
-                              },
-                            );
-                          }).toList(),
-                      ],
-                    );
-                  },
-                ),
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Pilih Brand',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                            SizedBox(height: 8),
+
+                            ...docs.map((doc) {
+                              final brandId = doc.id;
+                              final brandName = doc['nama'];
+                              final isActive = doc['isActive'] ?? true;
+
+                              return CheckboxListTile(
+                                title: Text(
+                                  isActive
+                                      ? brandName
+                                      : '${brandName} (Tidak Aktif)',
+                                  style: TextStyle(
+                                    color:
+                                        isActive ? Colors.black : Colors.grey,
+                                  ),
+                                ),
+                                value: _selectedBrands.contains(brandId),
+                                enabled: isActive,
+                                onChanged: (isChecked) {
+                                  setState(() {
+                                    if (isChecked == true) {
+                                      _selectedBrands.add(brandId);
+                                    } else {
+                                      _selectedBrands.remove(brandId);
+                                    }
+                                  });
+                                },
+                              );
+                            }).toList(),
+                          ],
+                        );
+                      },
+                    ),
+                  );
+                },
               ),
               Padding(
                 padding: const EdgeInsets.all(5.0),
@@ -216,15 +279,15 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      ),
-                        suffixIcon: IconButton(
-                      onPressed: (){
-                        _namaController.clear();}, 
-                      icon: Icon(Icons.cancel_outlined, 
-                        color: Colors.black),
-                      ),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        _namaController.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, color: Colors.black),
+                    ),
                   ),
-                   validator: (value) {
+                  validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Harap Di isi!';
                     }
@@ -232,7 +295,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                   },
                 ),
               ),
-               Padding(
+              Padding(
                 padding: const EdgeInsets.all(5.0),
                 child: TextFormField(
                   controller: _telpController,
@@ -246,15 +309,15 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      ),
-                        suffixIcon: IconButton(
-                      onPressed: (){
-                        _namaController.clear();}, 
-                      icon: Icon(Icons.cancel_outlined, 
-                        color: Colors.black),
-                      ),
+                    ),
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        _namaController.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, color: Colors.black),
+                    ),
                   ),
-                   validator: (value) {
+                  validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Harap Di isi!';
                     }
@@ -264,7 +327,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: (){
+                onPressed: () {
                   _updateData();
                 },
                 style: ElevatedButton.styleFrom(
@@ -272,15 +335,15 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(50),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 50,
+                    vertical: 16,
+                  ),
                 ),
-                child: Text('Save', style: TextStyle(color: Colors.white),),
-                )
-           ],
-      
+                child: Text('Save', style: TextStyle(color: Colors.white)),
+              ),
+            ],
           ),
-          
-
         ),
       ),
     );

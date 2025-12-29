@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ajs_stock2/model/barang.dart';
 import 'package:ajs_stock2/screen/detailBarang_screen.dart';
+import 'package:ajs_stock2/screen/full_image_screen.dart';
 import 'package:ajs_stock2/screen/tambahBarang_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -30,32 +31,32 @@ class _SearchScreenState extends State<ProdukScreen> {
   }
 
   String normalize(String text) {
-  return text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
-}
+    return text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+  }
 
   searchResultList() {
     final query = normalize(_searchController.text);
     List<Barang> showResults = [];
     if (query.isNotEmpty) {
-    for (var barang in _allResult) {
-      final nama = normalize(barang.nama);
-      final kategori = normalize(barang.kategori);
-      final brand = normalize(barang.brandNama);
+      for (var barang in _allResult) {
+        final nama = normalize(barang.nama);
+        final kategori = normalize(barang.kategori);
+        final brand = normalize(barang.brandNama);
 
-      if (nama.contains(query) ||
-          kategori.contains(query) ||
-          brand.contains(query)) {
-        showResults.add(barang);
+        if (nama.contains(query) ||
+            kategori.contains(query) ||
+            brand.contains(query)) {
+          showResults.add(barang);
+        }
       }
+    } else {
+      showResults = List.from(_allResult);
     }
-  } else {
-    showResults = List.from(_allResult);
-  }
 
-  setState(() {
-    _resultList = showResults;
-  });
-}
+    setState(() {
+      _resultList = showResults;
+    });
+  }
 
   @override
   void dispose() {
@@ -126,7 +127,7 @@ class _SearchScreenState extends State<ProdukScreen> {
                         createdAt: createdAt,
                         brandId: data['brandId'],
                         brandNama: data['brandNama'],
-                        gambarUrl: data['gambarUrl']??'',
+                        gambarUrl: data['gambarUrl'] ?? '',
                         lokasi: data['lokasi'],
                         deskripsi: data['deskripsi'],
                       );
@@ -154,33 +155,59 @@ class _SearchScreenState extends State<ProdukScreen> {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder:
-                                  (context) =>
-                                      DetailBarangScreen(barang: barang, role: widget.role),
+                                  (context) => DetailBarangScreen(
+                                    barang: barang,
+                                    role: widget.role,
+                                  ),
                             ),
                           );
                         },
                         child: SizedBox(
-                          //height: 80, 
                           child: Row(
                             children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.horizontal(
-                                  left: Radius.circular(10),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minWidth: 80,
+                                  maxWidth: 110,
+                                  minHeight: 90,
+                                  // maxHeight: 80,
                                 ),
-                                child:
-                                    barang.gambarUrl.isNotEmpty
-                                        ? Image.memory(
-                                          base64Decode(barang.gambarUrl),
-                                          width: 80,
-                                          height: 90,
-                                          fit: BoxFit.cover,
-                                        )
-                                        : Image.asset(
-                                          'assets/logo CV AJS.jpg',
-                                          width: 80,
-                                          height: 80,
-                                          fit: BoxFit.cover,
+                                child: AspectRatio(
+                                  aspectRatio: 1 / 1,
+                                  child: GestureDetector(
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.horizontal(
+                                        left: Radius.circular(10),
+                                      ),
+                                      child:
+                                          barang.gambarUrl.isNotEmpty
+                                              ? Image.memory(
+                                                base64Decode(barang.gambarUrl),
+                                                // width: 80,
+                                                // height: 90,
+                                                fit: BoxFit.cover,
+                                              )
+                                              : Image.asset(
+                                                'assets/logo CV AJS.jpg',
+                                                // width: 80,
+                                                // height: 80,
+                                                fit: BoxFit.cover,
+                                              ),
+                                    ),
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) {
+                                            return FullImageScreen(
+                                              imageBase64: barang.gambarUrl,
+                                            );
+                                          },
                                         ),
+                                      );
+                                    },
+                                  ),
+                                ),
                               ),
                               Expanded(
                                 child: Padding(
@@ -228,7 +255,7 @@ class _SearchScreenState extends State<ProdukScreen> {
                                             style: TextStyle(
                                               color: Colors.white,
                                             ),
-                                           // maxLines: 1,
+                                            // maxLines: 1,
                                             //overflow: TextOverflow.ellipsis,
                                           );
                                         },
@@ -251,15 +278,24 @@ class _SearchScreenState extends State<ProdukScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text("Stok", style: TextStyle(color: Colors.white, fontSize: 20),
+                                    Text(
+                                      "Stok",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 20,
+                                      ),
                                     ),
-                                    Text(barang.stok.toString(), style: TextStyle(color: Colors.white, fontSize: 20),
+                                    Text(
+                                      barang.stok.toString(),
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 20,
+                                      ),
                                     ),
                                   ],
                                 ),
-                                ),
+                              ),
                             ],
-                            
                           ),
                         ),
                       ),
@@ -285,7 +321,7 @@ class _SearchScreenState extends State<ProdukScreen> {
       //           backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
       //           shape: CircleBorder(),
       //         )
-              //: null,
+      //: null,
     );
   }
 }
