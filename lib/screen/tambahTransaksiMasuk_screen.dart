@@ -31,6 +31,7 @@ class _TambahTransaksiMasukScreenState
   String? selectedSupplier;
   String? selectedBarangId;
   String? selectedBarangNama;
+  String? selectedBrand;
   int jumlahBarang = 0;
 
   // String generateKode() {
@@ -193,7 +194,11 @@ class _TambahTransaksiMasukScreenState
 
                 final data =
                     snapshot.data!.docs
-                        .map((e) => {'id': e.id, 'nama': e['nama']})
+                        .map((e) => {
+                          'id': e.id, 
+                          'nama': e['nama'],
+                          'brand': e['brandId'],
+                          })
                         .toList();
 
                 return Column(
@@ -227,13 +232,16 @@ class _TambahTransaksiMasukScreenState
                             final barang = barangList[index];
                             return ListTile(
                               title: Text(barang['nama']),
-
                               onTap: () {
                                 setState(() {
                                   selectedBarangId = barang['id'];
                                   selectedBarangNama = barang['nama'];
+                                  selectedBrand = barang['brand'];
                                   _searchBarangController.text = barang['nama'];
                                   showBarangList = false;
+
+                                  selectedSupplier = null;
+                                  _searchSupplierController.clear();
                                 });
                               },
                             );
@@ -294,7 +302,7 @@ class _TambahTransaksiMasukScreenState
             /// ================= SUPPLIER =================
             StreamBuilder<QuerySnapshot>(
               stream:
-                  FirebaseFirestore.instance.collection('Supplier').snapshots(),
+                  FirebaseFirestore.instance.collection('Supplier').where('brandId', arrayContains: selectedBrand).snapshots(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) {
                   return const CircularProgressIndicator();
