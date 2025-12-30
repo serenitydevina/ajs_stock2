@@ -21,6 +21,41 @@ class _DetailbarangScreenState extends State<DetailBarangScreen> {
   void initState() {
     super.initState();
   }
+
+   Future<bool> _deleteDialog() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+            title: Text('Konfirmasi', style: TextStyle(color: Colors.white)),
+            content: Text(
+              'Apakah anda yakin ingin menghapus pelanggan ini?',
+              style: TextStyle(color: Colors.white),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text('Batal', style: TextStyle(color: Colors.white)),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text('Hapus', style: TextStyle(color: Colors.white)),
+              ),
+            ],
+          ),
+    );
+    // if (confirm == true) {
+    //   await FirebaseFirestore.instance
+    //       .collection('Pelanggan')
+    //       .doc(widget.pelanggan.id)
+    //       .delete();
+    //   Navigator.pop(context);
+    // }
+    return confirm ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -159,29 +194,47 @@ class _DetailbarangScreenState extends State<DetailBarangScreen> {
                 ),
               ),
               const SizedBox(height: 10,),
-               Padding(
-                  padding: EdgeInsets.only(top: 2, left: 8),
-                  child: StreamBuilder<DocumentSnapshot>(
-                    stream:
-                        FirebaseFirestore.instance
-                            .collection("Users")
-                            .doc(pembuat)
-                            .snapshots(),
-                    builder: (context, snapshot) {
-                      if (!snapshot.hasData || snapshot.data == null) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final data =
-                          snapshot.data!.data() as Map<String, dynamic>;
-                      final namaUser = data['userName'];
-                      return Text(
-                        "Pembuat : ${namaUser}",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 20,
-                        ),
-                      );
-                    },
+               Center(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 2, left: 8),
+                    child: StreamBuilder<DocumentSnapshot>(
+                      stream:
+                          pembuat == '-' || pembuat.isEmpty
+                              ? null
+                              : FirebaseFirestore.instance
+                                  .collection("Users")
+                                  .doc(pembuat)
+                                  .snapshots(),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData || snapshot.data == null|| !snapshot.data!.exists) {
+                          return 
+                          // const Center(
+                          //   child: CircularProgressIndicator(),
+                          // );
+                          Text(
+                            "Pembuat : -",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 20,
+                            ),
+                          );
+                        }
+                        // final data =
+                        //     snapshot.data!.data() as Map<String, dynamic>;
+                        final data =
+                            snapshot.data!.data() as Map<String, dynamic>;
+                        final namaUser = data['userName']??'-';
+                        return Text(
+                          "Pembuat : ${namaUser}",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
                Visibility(
@@ -209,8 +262,16 @@ class _DetailbarangScreenState extends State<DetailBarangScreen> {
             visible: widget.role == "pimpinan"|| widget.role == "admin",
             child: ElevatedButton(
               onPressed: () async{
-          await FirebaseFirestore.instance.collection('Barang').doc(widget.barang.id).delete();
-          
+         // await FirebaseFirestore.instance.collection('Barang').doc(widget.barang.id).delete();
+          final confirm = await _deleteDialog();
+                      if (confirm == true) {
+                        await FirebaseFirestore.instance
+                            .collection('Barang')
+                            .doc(widget.barang.id)
+                            .delete();
+                        //Navigator.pop(context);
+                      }
+                      if(!mounted) return;
           //Navigator.pop(context);
           
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Barang berhasil dihapus')));

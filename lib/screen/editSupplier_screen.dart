@@ -18,6 +18,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
   final _formKey = GlobalKey<FormState>();
   //String? _selectedBrand;
   List<String> _selectedBrands = [];
+  List<String> _selectedBrandnama = [];
 
   @override
   void initState() {
@@ -98,12 +99,14 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
   Future<void> _updateData() async {
     final newNama = _namaController.text.trim();
     final newBrand = _selectedBrands;
+    final newBrandnama = _selectedBrandnama;
     final newAlamat = _alamatController.text.trim();
     final newTelp = _telpController.text.trim();
 
     if (_formKey.currentState!.validate()) {
       final nama = _namaController.text.trim();
       final brand = _selectedBrands;
+      final brandnama = _selectedBrandnama;
       final alamat = _alamatController.text.trim();
       final telp = _telpController.text.trim();
       final key = extractKey(nama);
@@ -115,6 +118,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
             .update({
               'nama': nama,
               'brandId': newBrand,
+              'brandNama': newBrandnama,
               'alamat': newAlamat,
               'telp': newTelp,
             });
@@ -138,6 +142,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
           .update({
             'nama': newNama,
             'brandId': newBrand,
+            'brandNama': newBrandnama,
             'alamat': newAlamat,
             'telp': newTelp,
           });
@@ -251,8 +256,10 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                                   setState(() {
                                     if (isChecked == true) {
                                       _selectedBrands.add(brandId);
+                                      _selectedBrandnama.add(brandName);
                                     } else {
                                       _selectedBrands.remove(brandId);
+                                      _selectedBrandnama.remove(brandName);
                                     }
                                   });
                                 },

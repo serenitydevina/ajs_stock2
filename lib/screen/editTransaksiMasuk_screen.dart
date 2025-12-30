@@ -35,6 +35,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
   String? selectedSupplier;
   String? selectedBarangId;
   String? selectedBarangNama;
+  String? selectedBrand;
   int jumlahBarang = 0;
   bool isLoading = true;
 
@@ -201,7 +202,11 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
 
                 final data =
                     snapshot.data!.docs
-                        .map((e) => {'id': e.id, 'nama': e['nama']})
+                        .map((e) => {
+                          'id': e.id, 
+                          'nama': e['nama'],
+                          'brand': e['brandId'],
+                          })
                         .toList();
 
                 return Column(
@@ -240,6 +245,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
                                 setState(() {
                                   selectedBarangId = barang['id'];
                                   selectedBarangNama = barang['nama'];
+                                  selectedBrand = barang['brand'];
                                   _searchBarangController.text = barang['nama'];
                                   showBarangList = false;
                                 });
@@ -297,12 +303,12 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
               ),
             ),
 
-            const Divider(),
+            //const Divider(),
 
-            /// ================= SUPPLIER =================
+            /// SUPPLIER 
             StreamBuilder<QuerySnapshot>(
               stream:
-                  FirebaseFirestore.instance.collection('Supplier').snapshots(),
+                  FirebaseFirestore.instance.collection('Supplier').where('brand', arrayContains: selectedBrand).snapshots(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) {
                   return const CircularProgressIndicator();

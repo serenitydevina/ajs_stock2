@@ -171,8 +171,10 @@ List<String> _selectedBrandnama = [];
                                 setState((){
                                   if(isChecked==true){
                                     _selectedBrands.add(brandId);
+                                    _selectedBrandnama.add(brandName);
                                   }else{
                                     _selectedBrands.remove(brandId);
+                                    _selectedBrandnama.remove(brandName);
                                   }
                                 });
                               },
