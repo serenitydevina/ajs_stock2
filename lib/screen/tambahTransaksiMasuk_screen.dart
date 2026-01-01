@@ -28,11 +28,33 @@ class _TambahTransaksiMasukScreenState
   bool showSupplierList = false;
   bool showBarangList = false;
 
-  String? selectedSupplier;
+  String? selectedSupplierNama;
+  String? selectedSupplierId;
   String? selectedBarangId;
   String? selectedBarangNama;
   String? selectedBrand;
   int jumlahBarang = 0;
+
+  Map<String, String> brandMap = {};
+  bool brandLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBrand();
+  }
+
+  Future<void> _loadBrand() async {
+    final brandSnapshot =
+        await FirebaseFirestore.instance.collection('Brand').get();
+
+    if (!mounted) return;
+
+    setState(() {
+      brandMap = {for (var doc in brandSnapshot.docs) doc.id: doc['nama']};
+      brandLoaded = true;
+    });
+  }
 
   // String generateKode() {
   //   final now = DateTime.now();
@@ -105,7 +127,7 @@ class _TambahTransaksiMasukScreenState
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
 
-    if (selectedSupplier == null ||
+    if (selectedSupplierNama == null ||
         items.isEmpty ||
         _dateController.text.isEmpty) {
       ScaffoldMessenger.of(
@@ -146,7 +168,8 @@ class _TambahTransaksiMasukScreenState
 
     try {
       await TransaksiService.TambahTransaksiMasuk(
-        supplier: selectedSupplier!,
+        supplierId: selectedSupplierId!,
+        supplierNama: selectedSupplierNama!,
         items: items,
         tanggal: _dateController.text,
       );
@@ -194,11 +217,13 @@ class _TambahTransaksiMasukScreenState
 
                 final data =
                     snapshot.data!.docs
-                        .map((e) => {
-                          'id': e.id, 
-                          'nama': e['nama'],
-                          'brand': e['brandId'],
-                          })
+                        .map(
+                          (e) => {
+                            'id': e.id,
+                            'nama': e['nama'],
+                            'brand': e['brandId'],
+                          },
+                        )
                         .toList();
 
                 return Column(
@@ -240,7 +265,8 @@ class _TambahTransaksiMasukScreenState
                                   _searchBarangController.text = barang['nama'];
                                   showBarangList = false;
 
-                                  selectedSupplier = null;
+                                  selectedSupplierNama = null;
+                                  selectedSupplierId = null;
                                   _searchSupplierController.clear();
                                 });
                               },
@@ -299,10 +325,13 @@ class _TambahTransaksiMasukScreenState
 
             //const Divider(),
 
-            /// ================= SUPPLIER =================
+            /// SUPPLIER
             StreamBuilder<QuerySnapshot>(
               stream:
-                  FirebaseFirestore.instance.collection('Supplier').where('brandId', arrayContains: selectedBrand).snapshots(),
+                  FirebaseFirestore.instance
+                      .collection('Supplier')
+                      .where('brandId', arrayContains: selectedBrand)
+                      .snapshots(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) {
                   return const CircularProgressIndicator();
@@ -310,7 +339,18 @@ class _TambahTransaksiMasukScreenState
 
                 final data =
                     snapshot.data!.docs
-                        .map((e) => {'id': e.id, 'nama': e['nama']})
+                        .map(
+                          (e) => {
+                            'id': e.id,
+                            'nama': e['nama'],
+                            'brandId': List<String>.from(e['brandId']),
+                            'brandNama': List<String>.from(
+                              (e['brandId'] as List).map(
+                                (id) => brandMap[id] ?? id,
+                              ),
+                            ),
+                          },
+                        )
                         .toList();
 
                 return Column(
@@ -344,9 +384,11 @@ class _TambahTransaksiMasukScreenState
                             final supplier = supplierList[index];
                             return ListTile(
                               title: Text(supplier['nama']),
+                              subtitle: Text(supplier['brandNama'].join(', ')),
                               onTap: () {
                                 setState(() {
-                                  selectedSupplier = supplier['nama'];
+                                  selectedSupplierId = supplier['id'];
+                                  selectedSupplierNama = supplier['nama'];
                                   _searchSupplierController.text =
                                       supplier['nama'];
                                   showSupplierList = false;

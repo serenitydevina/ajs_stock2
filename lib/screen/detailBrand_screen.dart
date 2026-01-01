@@ -26,7 +26,9 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
   void initState() {
     super.initState();
     brandData = widget.brand;
+    if(widget.role == 'pimpinan ' || widget.role =='admin'){
      WidgetsBinding.instance.addPostFrameCallback((_) => _showInfoDialog());
+    }
     
   }
 

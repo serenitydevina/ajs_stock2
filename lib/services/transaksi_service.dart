@@ -28,7 +28,8 @@ class TransaksiService {
   }
 
   static Future<void> TambahTransaksiMasuk({
-    required String supplier,
+    required String supplierId,
+    required String supplierNama,
     required List<ItemTransaksi> items,
     required String tanggal,
   }) async {
@@ -51,7 +52,8 @@ class TransaksiService {
     await firestore.runTransaction((tr) async {
       tr.set(transaksiRef, {
         'kode': kodeTransaksi,
-        'nama': supplier,
+        'namaId': supplierId,
+        'nama': supplierNama,
         'jenisTransaksi': JenisTransaksi.masuk.name,
         'tanggal': tanggal,
         'createdAt': DateTime.now(),
@@ -73,7 +75,8 @@ class TransaksiService {
   }
 
   static Future<void> tambahTransaksiKeluar({
-    required String pelanggan,
+    required String pelangganId,
+    required String pelangganNama,
     required List<ItemTransaksi> items,
     required String tanggal,
   }) async {
@@ -115,7 +118,8 @@ class TransaksiService {
 
       transaction.set(transaksiRef, {
         'kode': kodeTransaksi,
-        'nama': pelanggan,
+        'namaId' :pelangganId,
+        'nama': pelangganNama,
         'jenisTransaksi': JenisTransaksi.keluar.name,
         'tanggal': tanggal,
         'createdAt': DateTime.now(),
@@ -151,8 +155,9 @@ class TransaksiService {
   }
 
   static Future<void> editTransaksiMasuk({
+    required String supplierId,
     required String transaksiId,
-    required String supplier,
+    required String supplierNama,
     required String tanggal,
     //required List<ItemTransaksi> itemsLama,
     required List<ItemTransaksi> itemsBaru,
@@ -171,7 +176,8 @@ class TransaksiService {
     await firestore.runTransaction((tr) async {
       //final itemLama = await tr.get(transaksiRef.collection('Items'));
       tr.update(transaksiRef, {
-        'nama': supplier,
+        'supplierId': supplierId,
+        'nama': supplierNama,
         'tanggal': tanggal,
         'updatedAt': DateTime.now(),
       });
@@ -230,8 +236,9 @@ class TransaksiService {
   }
 
   static Future<void> editTransaksiKeluar({
+    required String pelangganId,
     required String transaksiId,
-    required String pelanggan,
+    required String pelangganNama,
     required String tanggal,
     required List<ItemTransaksi> itemsBaru,
   }) async {
@@ -246,7 +253,8 @@ class TransaksiService {
     await firestore.runTransaction((tr) async {
       // update header transaksi
       tr.update(transaksiRef, {
-        'nama': pelanggan,
+        'pelangganId': pelangganId,
+        'nama': pelangganNama,
         'tanggal': tanggal,
         'updatedAt': DateTime.now(),
       });

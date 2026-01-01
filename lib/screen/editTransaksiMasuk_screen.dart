@@ -16,12 +16,13 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
   @override
   void initState() {
     super.initState();
+    _loadBrand();
     _loadData();
+
   }
 
   final TextEditingController _searchBarangController = TextEditingController();
-  final TextEditingController _searchSupplierController =
-      TextEditingController();
+  final TextEditingController _searchSupplierController = TextEditingController();
   final TextEditingController _dateController = TextEditingController();
   final TextEditingController _jumlahController = TextEditingController();
 
@@ -32,12 +33,16 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
   bool showSupplierList = false;
   bool showBarangList = false;
 
-  String? selectedSupplier;
+  String? selectedSupplierNama;
+  String? selectedSupplierId;
   String? selectedBarangId;
   String? selectedBarangNama;
   String? selectedBrand;
   int jumlahBarang = 0;
   bool isLoading = true;
+   Map<String, String> brandMap = {};
+  bool brandLoaded = false;
+
 
   Future<void> _loadData() async {
     final Transaksisnapshot =
@@ -59,6 +64,14 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
             .map((doc) => ItemTransaksi.fromDocument(doc))
             .toList();
 
+    final Set<String> brand = {};
+    for (var item in items) {
+      final barangSnapshot = await FirebaseFirestore.instance.collection('Barang').doc(item.barangId).get();
+
+      brand.add(barangSnapshot['brandId']);
+    }
+    //supplierList = supplierSet.map((supplierId) => {'id': supplierId}).toList();
+
     // _searchSupplierController.text = widget.transaksi.nama;
     // _dateController.text = widget.transaksi.tanggal;
 
@@ -67,10 +80,26 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
       _searchSupplierController.text = Transaksisnapshot['nama'] ?? '';
       _dateController.text = Transaksisnapshot['tanggal'] ?? '';
       //_searchBarangController.text = Transaksisnapshot['barangId'] ?? '';
-      selectedSupplier = Transaksisnapshot['nama'] ?? '';
+      selectedSupplierId = Transaksisnapshot['namaId'] ?? '';
+      selectedSupplierNama = Transaksisnapshot['nama'] ?? '';
+      selectedBrand = brand.isNotEmpty ? brand.first : '';
       isLoading = false;
     });
   }
+
+  Future<void> _loadBrand() async {
+  final brandSnapshot =
+      await FirebaseFirestore.instance.collection('Brand').get();
+
+  if (!mounted) return;
+
+  setState(() {
+    brandMap = {
+      for (var doc in brandSnapshot.docs) doc.id: doc['nama']
+    };
+    brandLoaded = true;
+  });
+}
 
   Future<void> pilihTanggal() async {
     final picked = await showDatePicker(
@@ -159,9 +188,11 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
     //     });
     //   }
     // });
+    try{
     await TransaksiService.editTransaksiMasuk(
+      supplierId: selectedSupplierId!,
       transaksiId: widget.transaksi.id, 
-      supplier: selectedSupplier!, 
+      supplierNama: selectedSupplierNama!, 
       tanggal: _dateController.text, 
       //itemsLama: items, 
       itemsBaru: items, 
@@ -178,6 +209,13 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
     );
     Navigator.pop(context);
     //await transaksiRef.update({'supplierId': selectedSupplier, 'tanggal': _dateController.text});
+  } catch (e) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Transaksi Barang Masuk gagal diperbarui')
+    )
+    );
+  }
   }
 
   @override
@@ -191,7 +229,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// ================= BARANG =================
+            /// BARANG 
             StreamBuilder<QuerySnapshot>(
               stream:
                   FirebaseFirestore.instance.collection('Barang').snapshots(),
@@ -308,7 +346,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
             /// SUPPLIER 
             StreamBuilder<QuerySnapshot>(
               stream:
-                  FirebaseFirestore.instance.collection('Supplier').where('brand', arrayContains: selectedBrand).snapshots(),
+                  FirebaseFirestore.instance.collection('Supplier').where('brandId', arrayContains: selectedBrand).snapshots(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) {
                   return const CircularProgressIndicator();
@@ -316,7 +354,16 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
 
                 final data =
                     snapshot.data!.docs
-                        .map((e) => {'id': e.id, 'nama': e['nama']})
+                        .map((e) => {
+                          'id': e.id, 
+                          'nama': e['nama'],
+                          'brandId': List<String>.from(e['brandId']),
+                            'brandNama': List<String>.from(
+                              (e['brandId'] as List).map(
+                                (id) => brandMap[id] ?? id,
+                              ),
+                            ),
+                          })
                         .toList();
 
                 return Column(
@@ -350,9 +397,11 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
                             final supplier = supplierList[index];
                             return ListTile(
                               title: Text(supplier['nama']),
+                              subtitle: Text(supplier['brandNama'].join(', ')),
                               onTap: () {
                                 setState(() {
-                                  selectedSupplier = supplier['nama'];
+                                  selectedSupplierId = supplier['id'];
+                                  selectedSupplierNama = supplier['nama'];
                                   _searchSupplierController.text =
                                       supplier['nama'];
                                   showSupplierList = false;

@@ -80,8 +80,8 @@ class _DetailpelangganScreenState extends State<DetailpelangganScreen> {
                 ),
                 child: TextField(
                   controller: _searchController,
-
                   autofocus: false,
+                  style: TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
                     hintText: "Cari Pelanggan",
                     hintStyle: TextStyle(color: Colors.white),

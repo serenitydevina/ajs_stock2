@@ -45,17 +45,20 @@ class StokService {
     final snap = await tr.get(barangRef);
 
     final stok = snap['stok'];
-    final notifikasi = snap['notifikasi'] ?? false;
+    //final notifikasi = snap['notifikasi'] ?? false;
 
     newStok = stok + operator;
+    if (newStok < 0) {
+    throw 'Stok tidak mencukupi';
+  }
     tr.update(barangRef, {'stok': newStok});
 
-    if (newStok <= 10 && !notifikasi) {
+    if (newStok <= 10  ) {
       //shouldNotify = true;
       tr.update(barangRef, {'notifikasi': true});
     }
 
-    if (newStok > 10 && notifikasi) {
+    if (newStok > 10  ) {
       tr.update(barangRef, {'notifikasi': false});
     }
   });

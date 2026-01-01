@@ -27,6 +27,7 @@ class _EdittransaksikeluarScreenState extends State<EdittransaksikeluarScreen> {
   bool showBarangList = false;
 
   String? selectedPelanggan;
+  String? selectedPelangganId;
   String? selectedBarangId;
   String? selectedBarangNama;
   int jumlahBarang = 0;
@@ -160,8 +161,9 @@ class _EdittransaksikeluarScreenState extends State<EdittransaksikeluarScreen> {
     // });
 
     await TransaksiService.editTransaksiKeluar(
+      pelangganId: selectedPelangganId!,
       transaksiId: widget.transaksi.id, 
-      pelanggan: selectedPelanggan!, 
+      pelangganNama: selectedPelanggan!, 
       tanggal: _dateController.text, 
       itemsBaru: items
       );
@@ -184,7 +186,7 @@ class _EdittransaksikeluarScreenState extends State<EdittransaksikeluarScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
  appBar: AppBar(
-        title: const Text('Barang Keluar'),
+        title: const Text(' Edit Barang Keluar'),
         backgroundColor: Color.fromRGBO(253, 240, 213, 1.0), 
       ),
       body: SingleChildScrollView(
@@ -301,7 +303,7 @@ class _EdittransaksikeluarScreenState extends State<EdittransaksikeluarScreen> {
 
             const Divider(),
 
-            /// ================= SUPPLIER =================
+            /// Pelanggan
             StreamBuilder<QuerySnapshot>(
               stream: FirebaseFirestore.instance
                   .collection('Pelanggan')
@@ -315,6 +317,7 @@ class _EdittransaksikeluarScreenState extends State<EdittransaksikeluarScreen> {
                     .map((e) => {
                           'id': e.id,
                           'nama': e['nama'],
+                          'asal':e['asal'],
                         })
                     .toList();
 
@@ -346,8 +349,10 @@ class _EdittransaksikeluarScreenState extends State<EdittransaksikeluarScreen> {
                             final pelanggan = PelangganList[index];
                             return ListTile(
                               title: Text(pelanggan['nama']),
+                              subtitle: Text(pelanggan['asal']),
                               onTap: () {
                                 setState(() {
+                                  selectedPelangganId = pelanggan['id'];
                                   selectedPelanggan = pelanggan['nama'];
                                   _searchPelangganController.text =
                                       pelanggan['nama'];

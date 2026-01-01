@@ -29,6 +29,7 @@ class _TambahtransaksikeluarScreenState
   bool showBarangList = false;
 
   String? selectedPelanggan;
+  String? selectedPelangganId;
   String? selectedBarangId;
   String? selectedBarangNama;
   int jumlahBarang = 0;
@@ -173,7 +174,8 @@ class _TambahtransaksikeluarScreenState
       // );
 
       await TransaksiService.tambahTransaksiKeluar(
-        pelanggan: selectedPelanggan!,
+        pelangganId: selectedPelanggan!,
+        pelangganNama: selectedPelanggan!,
         items: items,
         tanggal: _dateController.text,
       );
@@ -245,7 +247,11 @@ class _TambahtransaksikeluarScreenState
 
                 final data =
                     snapshot.data!.docs
-                        .map((e) => {'id': e.id, 'nama': e['nama']})
+                        .map((e) => {
+                          'id': e.id, 
+                          'nama': e['nama'],
+                          //'asal': e['asal'],
+                          })
                         .toList();
 
                 return Column(
@@ -279,6 +285,7 @@ class _TambahtransaksikeluarScreenState
                             final barang = barangList[index];
                             return ListTile(
                               title: Text(barang['nama']),
+                              //subtitle: Text(barang['asal']),
                               onTap: () {
                                 setState(() {
                                   selectedBarangId = barang['id'];
@@ -342,7 +349,7 @@ class _TambahtransaksikeluarScreenState
 
            // const Divider(),
 
-            /// Supplier
+            /// Pelanggabn
             StreamBuilder<QuerySnapshot>(
               stream:
                   FirebaseFirestore.instance
@@ -355,7 +362,11 @@ class _TambahtransaksikeluarScreenState
 
                 final data =
                     snapshot.data!.docs
-                        .map((e) => {'id': e.id, 'nama': e['nama']})
+                        .map((e) => {
+                          'id': e.id, 
+                          'nama': e['nama'],
+                          'asal': e['asal'],
+                          })
                         .toList();
 
                 return Column(
@@ -386,14 +397,16 @@ class _TambahtransaksikeluarScreenState
                         child: ListView.builder(
                           itemCount: PelangganList.length,
                           itemBuilder: (context, index) {
-                            final supplier = PelangganList[index];
+                            final pelanggan = PelangganList[index];
                             return ListTile(
-                              title: Text(supplier['nama']),
+                              title: Text(pelanggan['nama']),
+                              subtitle: Text(pelanggan['asal']),
                               onTap: () {
                                 setState(() {
-                                  selectedPelanggan = supplier['nama'];
+                                  selectedPelangganId = pelanggan['id'];
+                                  selectedPelanggan = pelanggan['nama'];
                                   _searchPelangganController.text =
-                                      supplier['nama'];
+                                      pelanggan['nama'];
                                   showPelangganList = false;
                                 });
                               },

@@ -27,7 +27,7 @@ class _DetailInfoSupplierScreenState extends State<DetailInfoSupplierScreen> {
             backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
             title: Text('Konfirmasi', style: TextStyle(color: Colors.white)),
             content: Text(
-              'Apakah anda yakin ingin menghapus pelanggan ini?',
+              'Apakah anda yakin ingin menghapus supplier ini?',
               style: TextStyle(color: Colors.white),
             ),
             actions: [

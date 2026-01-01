@@ -184,70 +184,74 @@ class _HomeScreenState extends State<HomeScreen> {
               //crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                SizedBox(
-                  //height: 55,
-                  height: MediaQuery.of(context).size.height * 0.07,
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) =>
-                                  DetailpelangganScreen(role: widget.role),
+                Flexible(
+                  child: SizedBox(
+                    //height: 55,
+                    height: MediaQuery.of(context).size.height * 0.07,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder:
+                                (context) =>
+                                    DetailpelangganScreen(role: widget.role),
+                          ),
+                        );
+                        // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DetailpelangganScreen()));
+                      },
+                      icon: Icon(Icons.person),
+                      label: Text('Pelanggan', overflow: TextOverflow.ellipsis,),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                      );
-                      // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DetailpelangganScreen()));
-                    },
-                    icon: Icon(Icons.person),
-                    label: Text('Pelanggan'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      elevation: 3,
-                      iconSize: 20,
-                      iconColor: Colors.white,
-                      //padding: EdgeInsets.symmetric(horizontal: 8),
-                      textStyle: TextStyle(
-                        fontFamily: 'Righteous',
-                        fontSize: 14,
+                        elevation: 3,
+                        iconSize: 20,
+                        iconColor: Colors.white,
+                        //padding: EdgeInsets.symmetric(horizontal: 8),
+                        textStyle: TextStyle(
+                          fontFamily: 'Righteous',
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),
                 ),
                 //SizedBox(width: 4),
-                SizedBox(
-                  //height: 55,
-                  height: MediaQuery.of(context).size.height * 0.07,
-                
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) =>
-                                  DetailSupplierScreen(role: widget.role),
+                Flexible(
+                  child: SizedBox(
+                    //height: 55,
+                    height: MediaQuery.of(context).size.height * 0.07,
+                  
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder:
+                                (context) =>
+                                    DetailSupplierScreen(role: widget.role),
+                          ),
+                        );
+                        // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DetailpelangganScreen()));
+                      },
+                      icon: Icon(Icons.person),
+                      label: Text('Supplier', overflow: TextOverflow.ellipsis,),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                      );
-                      // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DetailpelangganScreen()));
-                    },
-                    icon: Icon(Icons.person),
-                    label: Text('Supplier', overflow: TextOverflow.ellipsis,),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      elevation: 3,
-                      iconSize: 20,
-                      iconColor: Colors.white,
-                      //padding: EdgeInsets.symmetric(horizontal: 8),
-                      textStyle: TextStyle(
-                        fontFamily: 'Righteous',
-                        fontSize: 14,
+                        elevation: 3,
+                        iconSize: 20,
+                        iconColor: Colors.white,
+                        //padding: EdgeInsets.symmetric(horizontal: 8),
+                        textStyle: TextStyle(
+                          fontFamily: 'Righteous',
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),
@@ -271,7 +275,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DetailpelangganScreen()));
                   },
                   icon: Icon(Icons.archive),
-                  label: Text('Transaksi'),
+                  label: Text('Transaksi', overflow: TextOverflow.ellipsis,),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
                     foregroundColor: Colors.white,
@@ -396,18 +400,22 @@ class _HomeScreenState extends State<HomeScreen> {
                         createdAt: createdAt,
                       );
                     }).toList();
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        bool isSmall = constraints.maxWidth < 360;
                 return GridView.builder(
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   itemCount: brands.length,
                   gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent( 
-                    maxCrossAxisExtent: 198,      
-                    //maxCrossAxisExtent: 220,
+                    //maxCrossAxisExtent: 198,      
+                    maxCrossAxisExtent: isSmall ? 160 : 200,
                     //crossAxisCount: 2,
                      //mainAxisExtent: 12,
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 12,
-                    childAspectRatio:  MediaQuery.of(context).size.width/ (MediaQuery.of(context).size.height /2),
+                    //childAspectRatio:  MediaQuery.of(context).size.width/ (MediaQuery.of(context).size.height /2),
+                    childAspectRatio: isSmall ? 0.7 : 0.85,
                     //childAspectRatio: 0.75,
                   ),
                   itemBuilder: (context, index) {
@@ -481,6 +489,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 children: [
                                   Text(
                                     brand.nama,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontFamily: 'Righteous',
                                       fontSize: 14,
@@ -494,7 +504,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     );
                   },
+                      
                 );
+                });
+
               },
             ),
           ],

@@ -136,8 +136,7 @@ class _DetailtransaksiScreenState extends State<DetailTransaksiScreen> {
       //         )
       //         : null,
 
-      floatingActionButton: widget.role == "pimpinan"?buildSpeedDial() 
-      : null
+      floatingActionButton:buildSpeedDial()
     );
     
     
