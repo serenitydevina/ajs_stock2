@@ -80,6 +80,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             color: Colors.black,
                             ),
                           ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Email tidak boleh kosong';
+                            }
+                            return null;
+                          },
                       ),
                       ),
                       Padding(
@@ -108,6 +114,14 @@ class _LoginScreenState extends State<LoginScreen> {
                               borderSide: BorderSide(color: Colors.black),
                             )
                           ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Password tidak boleh kosong';
+                            } else if (value.length < 6) {
+                              return 'Password minimal 6 karakter';
+                            }
+                            return null;
+                          },
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -214,6 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
   if (!_formKey.currentState!.validate()) return;
 
   setState(() => _isLoading = true);
+  
 
   try {
     final userCredential =
@@ -248,6 +263,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } else {
       _showSnackBar('Role tidak valid');
     }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Login Berhasil')));
 
   } on FirebaseAuthException catch (e) {
     _showSnackBar(_getAuthErrorMessage(e.code));
@@ -262,7 +278,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-  
     void _showSnackBar(String message) {
       if(!mounted) return;
     ScaffoldMessenger.of(
@@ -280,8 +295,12 @@ class _LoginScreenState extends State<LoginScreen> {
     switch (code) {
       case 'user-not-found':
         return 'No user found with that email';
-      case 'wrong-password':
-        return 'Wrong password. Please try again.';
+      // case 'wrong-password':
+      //   return 'Wrong password. Please try again.';
+      case 'invalid-email':
+        return 'Format Email anda tidak valid. Pastikan berformat nama@domain.ext, contoh: ajs@gmail.com';
+      case 'invalid-credential':
+        return 'Email atau password salah';
       default:
         return 'An error occurred. Please try again.';
     }

@@ -66,6 +66,19 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
   }
 
   Future<void> _tambahBarang() async{
+    _formKey.currentState!.validate();
+    if (_image == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Foto wajib diisi'),
+        backgroundColor: Colors.red,
+      ),
+    );
+    return; // STOP proses simpan
+  }
+
+  if(!_formKey.currentState!.validate() || _image == null) return;
+
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final now = DateTime.now();
     if (uid == null) {
@@ -74,14 +87,15 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
       );
       return;
     }
-    if(_formKey.currentState!.validate()){
+    //if(_formKey.currentState!.validate()){
       final nama = _namaController.text.trim();
       final key = extractKey(nama);
       final kategori = _kategoriController.text.trim();
       final harga = _hargaController.text.trim();
       final lokasi = _lokasiController.text.trim();
       final stok = int.tryParse(_stokController.text.trim()) ?? 0;
-      final deskripsi = _deskripsiController.text.trim();
+      final deskripsi = _deskripsiController.text.isEmpty ? '-' :
+      _deskripsiController.text.trim();
       final brand = _selectedBrand;
       final brandNama = _selectedBrandnama;
 
@@ -111,8 +125,8 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
         'stok': stok,
         'deskripsi': deskripsi,
        // 'brandId': widget.brand.id,
-        'brandId' : _selectedBrand,
-        'brandNama': _selectedBrandnama,
+        'brandId' : brand,
+        'brandNama': brandNama,
         'gambarUrl': _base64Image,
         'createdAt': now,
         'userId': uid,
@@ -122,7 +136,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
         const SnackBar(content: Text("Data Barang berhasil ditambahkan")),
       );
       Navigator.pop(context);
-    }
+    //}
 
   }
 
@@ -401,8 +415,10 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(
                       )
-                    )
+                    ),
+                    
                   ),
+                  
                 ),
                 const SizedBox(height: 16,),
                 ElevatedButton(

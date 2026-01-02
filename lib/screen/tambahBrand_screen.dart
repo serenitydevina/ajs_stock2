@@ -53,7 +53,32 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
   }
 
   Future<void> _tambahBrand() async {
-     if(_base64Image == null|| _namaController.text.isEmpty) return;
+    _formKey.currentState!.validate();
+    //  if(_base64Image == null|| _namaController.text.isEmpty) return;
+    //if(!_formKey.currentState!.validate()) return;
+  //   if (_image == null) {
+  //   ScaffoldMessenger.of(context).showSnackBar(
+  //     SnackBar(
+  //       content: Text('Foto wajib diisi'),
+  //       backgroundColor: Colors.red,
+  //     ),
+  //   );
+  //   return; // STOP proses simpan
+  // }
+
+   //if (_formKey.currentState!.validate()) {
+
+    if (_image == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Foto wajib diisi'),
+        backgroundColor: Colors.red,
+      ),
+    );
+    return; // STOP proses simpan
+  }
+
+  if(!_formKey.currentState!.validate() || _image == null) return;
 
   final uid = FirebaseAuth.instance.currentUser?.uid;
   final now = DateTime.now();
@@ -63,10 +88,38 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
     );
     return;
   }
+  // if (_image == null) {
+  //   ScaffoldMessenger.of(context).showSnackBar(
+  //     const SnackBar(
+  //       content: Text('Foto wajib diisi'),
+  //       backgroundColor: Colors.red,
+  //     ),
+  //   );
+  //   return; // STOP proses simpan
+  // }
+  //  if (_image == null) {
+  //   ScaffoldMessenger.of(context).showSnackBar(
+  //     SnackBar(
+  //       content: Text('Foto wajib diisi'),
+  //       backgroundColor: Colors.red,
+  //     ),
+  //   );
+  //   return; // STOP proses simpan
+  // }
 
-  if (_formKey.currentState!.validate()) {
+  
     final nama = _namaController.text.trim();
     final key = nama.toLowerCase();
+
+  //    if (_image == null) {
+  //   ScaffoldMessenger.of(context).showSnackBar(
+  //     const SnackBar(
+  //       content: Text('Foto wajib diisi'),
+  //       backgroundColor: Colors.red,
+  //     ),
+  //   );
+  //   return; // STOP proses simpan
+  // }
 
      if (await _cekDuplikat(key)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -87,7 +140,7 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
       SnackBar(content: Text('Brand berhasil ditambahkan')),
     );
     Navigator.pop(context);
-  }
+  //}
   }
   @override
   Widget build(BuildContext context) {
@@ -155,7 +208,7 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Harap isi nama brand terlebih dahulu';
+                  return 'Harap isi nama brand';
                 }
                 return null;
               },
