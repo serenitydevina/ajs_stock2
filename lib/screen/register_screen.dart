@@ -203,7 +203,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ),
                           validator: (value) {
-                            if (value == null || value.isEmpty || !value.contains('@')) {
+                            if (value == null || value.isEmpty ) {
                               return 'Silahkan Masukkan Email anda';
                             }
                             return null;
@@ -365,7 +365,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       case 'email-already-in-use':
         return 'Email sudah terdaftar, silahkan gunakan email lain';
       case 'invalid-email':
-        return 'Email tidak valid';
+        return 'Format Email tidak valid. Pastikan berformat nama@domain.ext, contoh: ajs@gmail.com';
       default:
         return 'Terjadi kesalahan, silahkan coba lagi';
     }
