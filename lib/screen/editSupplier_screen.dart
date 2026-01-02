@@ -197,7 +197,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Minimal pilih 1 brand';
+                      return 'Harap di isi!';
                     }
                     return null;
                   },

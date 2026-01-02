@@ -32,6 +32,17 @@ List<String> _selectedBrandnama = [];
   }
 
  Future<void> _tambahSupplier() async {
+  _formKey.currentState!.validate();
+
+  if(_selectedBrands.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Minimal pilih 1 brand')),
+      );
+      return;
+    }
+
+    if(!_formKey.currentState!.validate()|| _selectedBrands.isEmpty) return;
+
   final uid = FirebaseAuth.instance.currentUser?.uid;
    final now = DateTime.now();
   if (uid == null) {
@@ -41,7 +52,7 @@ List<String> _selectedBrandnama = [];
     return;
   }
 
-  if (_formKey.currentState!.validate()) {
+  //if (_formKey.currentState!.validate()) {
     final nama = _namaController.text.trim();
     final key = extractKey(nama);
     //final brand = _selectedBrands;
@@ -52,12 +63,12 @@ List<String> _selectedBrandnama = [];
     // _telpcontroller.text.trim();
     _telpController.text.isEmpty ? '-' : _telpController.text.trim();
 
-    if(_selectedBrands.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Minimal pilih 1 brand')),
-      );
-      return;
-    }
+    // if(_selectedBrands.isEmpty) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(content: Text('Minimal pilih 1 brand')),
+    //   );
+    //   return;
+    // }
     
     if (await _cekDuplikat(key)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -81,7 +92,7 @@ List<String> _selectedBrandnama = [];
       SnackBar(content: Text('Supplier Berhasil Ditambahkan')),
     );
     Navigator.pop(context);  
-  }
+  //}
 }
 
   @override
@@ -207,12 +218,12 @@ List<String> _selectedBrandnama = [];
                         color: Colors.black),
                       ),
                   ),
-                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Harap Di isi!';
-                    }
-                    return null;
-                  },
+                  //  validator: (value) {
+                  //   if (value == null || value.isEmpty) {
+                  //     return 'Harap Di isi!';
+                  //   }
+                  //   return null;
+                  // },
                 ),
               ),
                Padding(
@@ -237,12 +248,12 @@ List<String> _selectedBrandnama = [];
                         color: Colors.black),
                       ),
                   ),
-                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Harap Di isi!';
-                    }
-                    return null;
-                  },
+                  //  validator: (value) {
+                  //   if (value == null || value.isEmpty) {
+                  //     return 'Harap Di isi!';
+                  //   }
+                  //   return null;
+                  // },
                 ),
               ),
               const SizedBox(height: 16),
