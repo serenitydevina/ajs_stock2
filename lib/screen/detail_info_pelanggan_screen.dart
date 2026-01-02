@@ -132,32 +132,28 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 2.0),
                   child: Text(
-                    nama,
+                    nama, textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.black, fontSize: 36),
                   ),
                 ),
-                Text(asal, style: TextStyle(color: Colors.black, fontSize: 32)),
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 16.0),
-                    child: Text(
-                      'Alamat : ',
-                      style: TextStyle(color: Colors.black, fontSize: 32),
-                    ),
+                Text(asal, textAlign: TextAlign.center, style: TextStyle(color: Colors.black, fontSize: 32)),
+                Padding(
+                  padding: const EdgeInsets.only(top: 16.0),
+                  child: Text(
+                    'Alamat : ', textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.black, fontSize: 32),
                   ),
                 ),
                 Text(
-                  alamat,
+                  alamat, 
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.black, fontSize: 30),
                 ),
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 16.0),
-                    child: Text(
-                      'No Telepon : ',
-                      style: TextStyle(color: Colors.black, fontSize: 32),
-                    ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 16.0),
+                  child: Text(
+                    'No Telepon : ', textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.black, fontSize: 32),
                   ),
                 ),
                 Text(
@@ -165,47 +161,45 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.black, fontSize: 30),
                 ),
-                Center(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 2, left: 8),
-                    child: StreamBuilder<DocumentSnapshot>(
-                      stream:
-                          pembuat == '-' || pembuat.isEmpty
-                              ? null
-                              : FirebaseFirestore.instance
-                                  .collection("Users")
-                                  .doc(pembuat)
-                                  .snapshots(),
-                      builder: (context, snapshot) {
-                        if (!snapshot.hasData || snapshot.data == null|| !snapshot.data!.exists) {
-                          return 
-                          // const Center(
-                          //   child: CircularProgressIndicator(),
-                          // );
-                          Text(
-                            "Pembuat : -",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20,
-                            ),
-                          );
-                        }
-                        // final data =
-                        //     snapshot.data!.data() as Map<String, dynamic>;
-                        final data =
-                            snapshot.data!.data() as Map<String, dynamic>;
-                        final namaUser = data['userName']??'-';
-                        return Text(
-                          "Pembuat : ${namaUser}",
+                Padding(
+                  padding: EdgeInsets.only(top: 2, left: 8),
+                  child: StreamBuilder<DocumentSnapshot>(
+                    stream:
+                        pembuat == '-' || pembuat.isEmpty
+                            ? null
+                            : FirebaseFirestore.instance
+                                .collection("Users")
+                                .doc(pembuat)
+                                .snapshots(),
+                    builder: (context, snapshot) {
+                      if (!snapshot.hasData || snapshot.data == null|| !snapshot.data!.exists) {
+                        return 
+                        // const Center(
+                        //   child: CircularProgressIndicator(),
+                        // );
+                        Text(
+                          "Pembuat : -",
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 20,
                           ),
                         );
-                      },
-                    ),
+                      }
+                      // final data =
+                      //     snapshot.data!.data() as Map<String, dynamic>;
+                      final data =
+                          snapshot.data!.data() as Map<String, dynamic>;
+                      final namaUser = data['userName']??'-';
+                      return Text(
+                        "Pembuat : ${namaUser}",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                        ),
+                      );
+                    },
                   ),
                 ),
 

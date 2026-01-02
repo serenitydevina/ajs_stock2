@@ -12,7 +12,7 @@ class ManageAkunScreen extends StatefulWidget {
 }
 
 class _ManageakunScreenState extends State<ManageAkunScreen>  {
-    List<String> role = ['Staff Gudang', 'admin','pimpinan'];
+    List<String> role = ['staffGudang', 'admin','pimpinan'];
   //late AnimationController _controller;
     Map<String, String> selectedRoles = {};
     
@@ -74,7 +74,7 @@ class _ManageakunScreenState extends State<ManageAkunScreen>  {
         id: doc.id,
         userName: data['userName'] ?? '',
         email: data['email'] ?? '',
-        role: data['role'] ?? 'Staff Gudang',
+        role: data['role'] ?? 'staffGudang',
         gambarUrl: data['gambarUrl'] ?? '',
       );
     }).toList();
@@ -136,13 +136,15 @@ class _ManageakunScreenState extends State<ManageAkunScreen>  {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              user.userName,
-                              maxLines: 1,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                overflow: TextOverflow.ellipsis
+                            Flexible(
+                              child: Text(
+                                user.userName,
+                                //maxLines: 1,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  overflow: TextOverflow.ellipsis
+                                ),
                               ),
                             ),
                             Text(
@@ -163,7 +165,18 @@ class _ManageakunScreenState extends State<ManageAkunScreen>  {
                               items: role.map((value) {
                                 return DropdownMenuItem(
                                   value: value,
-                                  child: Text(value),
+                                  child: 
+                                  // Text(value),
+                                  Text(
+                                    value == 'staffGudang'
+                                        ? 'Staff Gudang'
+                                        : value == 'admin'
+                                            ? 'Admin'
+                                            : value == 'pimpinan'
+                                            ? 'Pimpinan'
+                                            : '',
+                                   // style: const TextStyle(color: Colors.white),
+                                  ),
                             
                                 );
                               }).toList(),
@@ -204,6 +217,8 @@ class _ManageakunScreenState extends State<ManageAkunScreen>  {
                       {'role': role},
                 );
               });
+              //print('SELECTED ROLES: $selectedRoles');
+
               await batch.commit();
               if(!mounted) return;
           

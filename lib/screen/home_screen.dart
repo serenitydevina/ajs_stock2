@@ -487,13 +487,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    brand.nama,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontFamily: 'Righteous',
-                                      fontSize: 14,
+                                  Flexible(
+                                    child: Text(
+                                      brand.nama,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: 'Righteous',
+                                        fontSize: 14,
+                                      ),
                                     ),
                                   ),
                                 ],
