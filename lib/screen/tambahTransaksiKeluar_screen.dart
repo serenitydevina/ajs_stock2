@@ -73,7 +73,14 @@ class _TambahtransaksikeluarScreenState
   }
 
   void tambahItem() {
-    if (selectedBarangId == null || jumlahBarang <= 0) return;
+    if (selectedBarangId == null || jumlahBarang <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Barang dan jumlah harus dinput')),
+      );
+      return;
+    }
+    //return;
+    if (selectedBarangId == null) return;
 
     final index = items.indexWhere((item) => item.barangId == selectedBarangId);
     setState(() {
@@ -437,7 +444,7 @@ class _TambahtransaksikeluarScreenState
               child: ElevatedButton(
                 onPressed:
                     () => tambahTransaksiKeluar(jenis: JenisTransaksi.keluar),
-                child: const Text('Simpan Transaksi'),
+                child: const Text('Tambah Transaksi'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
                   foregroundColor: Colors.white,

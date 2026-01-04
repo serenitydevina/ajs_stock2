@@ -90,10 +90,15 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
     });
   }
 
-  Future<bool> _cekDuplikat(String nama) async {
+  String extractKey(String input) {
+    return input.toLowerCase().replaceAll(RegExp(r'[^a-zA-Z0-9]'), '');
+  }
+
+
+  Future<bool> _cekDuplikat(String key) async {
     final snapshot = await FirebaseFirestore.instance
         .collection('Barang')
-        .where('nama', isEqualTo: nama)
+        .where('key', isEqualTo: key)
         .get();
     for(var doc in snapshot.docs){
       if(doc.id != widget.barang.id){
@@ -108,6 +113,7 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
       return;
   }
   final newNama = _namaController.text.trim();
+  final key = extractKey(newNama);
   final newKategori = _kategoriController.text.trim();
   final newHarga = _hargaController.text.trim();
   final newLokasi = _lokasiController.text.trim();
@@ -126,22 +132,27 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
       'harga': newHarga,
       'lokasi': newLokasi,
       'stok': int.parse(newStok),
-      'deskripsi': newDeskripsi,
+      'deskripsi': _deskripsiController.text.isEmpty ? '-' : newDeskripsi,
       'brandId': newBrand,
       'gambarUrl': finalGambarUrl,
     });
+     if (!mounted) return;
+      //Navigator.pop(context);
+        //Navigator.of(context).pop();
+        // return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text("Data Barang berhasil diperbarui")),
     );
     Navigator.of(context).pop();
   }
 
-  if(await _cekDuplikat(newNama)){
+  if(await _cekDuplikat(key)){
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Barang ini sudah ada")),
+      SnackBar(content: Text("Barang ini sudah ada")),
     );
     return;
   }
+  //Navigator.pop(context);
   await FirebaseFirestore.instance
       .collection('Barang')
       .doc(widget.barang.id)
@@ -151,7 +162,7 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
       'harga': newHarga,
       'lokasi': newLokasi,
       'stok': int.tryParse(_stokController.text.trim()) ?? 0,
-      'deskripsi': newDeskripsi,
+      'deskripsi': _deskripsiController.text.isEmpty ? '-' : newDeskripsi,
       'brandId': newBrand,
       'gambarUrl': finalGambarUrl,
   });
@@ -199,7 +210,7 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
                   ),
                 ),
               ),
-const SizedBox(height: 16),
+               const SizedBox(height: 16),
                 ElevatedButton.icon(
                   onPressed: () {
                     _pickImage(ImageSource.gallery);

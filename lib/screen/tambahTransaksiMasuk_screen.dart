@@ -95,9 +95,16 @@ class _TambahTransaksiMasukScreenState
   }
 
   void tambahItem() {
-    if (selectedBarangId == null || jumlahBarang <= 0) return;
+    if (selectedBarangId == null || jumlahBarang <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('barang dan jumlah harus diinput')),
+      );
+      return;
+    } 
+     if(selectedBarangId == null) return;
 
     final index = items.indexWhere((item) => item.barangId == selectedBarangId);
+    
     setState(() {
       if (index != -1) {
         items[index] = ItemTransaksi(
@@ -115,12 +122,15 @@ class _TambahTransaksiMasukScreenState
           ),
         );
       }
+
+      
       _jumlahController.clear();
       selectedBarangId = null;
       selectedBarangNama = null;
       _searchBarangController.clear();
       jumlahBarang = 0;
     });
+    
   }
 
   Future<void> tambahTransaksiMasuk({required JenisTransaksi jenis}) async {
@@ -421,7 +431,7 @@ class _TambahTransaksiMasukScreenState
               child: ElevatedButton(
                 onPressed:
                     () => tambahTransaksiMasuk(jenis: JenisTransaksi.masuk),
-                child: const Text('Simpan Transaksi'),
+                child: const Text('Tambah Transaksi'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
                   foregroundColor: Colors.white,

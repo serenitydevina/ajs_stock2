@@ -15,65 +15,76 @@ class _EditpelangganScreenState extends State<EditPelangganScreen> {
   final TextEditingController _asalcontroller = TextEditingController();
   final TextEditingController _alamatcontroller = TextEditingController();
   final TextEditingController _telpcontroller = TextEditingController();
-   final _formKey = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
 
-@override
-void initState() {
-  super.initState();
-  _loadData();
-  // _namacontroller.text = widget.pelanggan.nama;
-  // _asalcontroller.text = widget.pelanggan.asal;
-  // _alamatcontroller.text = widget.pelanggan.alamat;
-  // _telpcontroller.text = widget.pelanggan.telp;
-}
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+    // _namacontroller.text = widget.pelanggan.nama;
+    // _asalcontroller.text = widget.pelanggan.asal;
+    // _alamatcontroller.text = widget.pelanggan.alamat;
+    // _telpcontroller.text = widget.pelanggan.telp;
+  }
 
-Future<void> _loadData() async{
-  final doc = await FirebaseFirestore.instance
-  .collection('Pelanggan')
-  .doc(widget.pelanggan.id)
-  .get();
+  Future<void> _loadData() async {
+    final doc =
+        await FirebaseFirestore.instance
+            .collection('Pelanggan')
+            .doc(widget.pelanggan.id)
+            .get();
 
-  final data = doc.data();
-  if (data != null) {
+    final data = doc.data();
+    if (data != null) {
       _namacontroller.text = data['nama'] ?? '';
       _asalcontroller.text = data['asal'] ?? '';
       _alamatcontroller.text = data['alamat'] ?? '';
       _telpcontroller.text = data['telp'] ?? '';
     }
-}
+  }
 
-Future<bool> _cekDuplikat(String nama, String asal, String alamat, String telp) async {
-    final snapshot = await FirebaseFirestore.instance
-        .collection('Pelanggan')
-        .where('nama', isEqualTo: nama)
-        .where('asal', isEqualTo: asal)
-        .where('alamat', isEqualTo: alamat)
-        .where('telp', isEqualTo: telp)
-        .get();
+  Future<bool> _cekDuplikat(
+    String nama,
+    String asal,
+    String alamat,
+    String telp,
+  ) async {
+    final snapshot =
+        await FirebaseFirestore.instance
+            .collection('Pelanggan')
+            .where('nama', isEqualTo: nama)
+            .where('asal', isEqualTo: asal)
+            .where('alamat', isEqualTo: alamat)
+            .where('telp', isEqualTo: telp)
+            .get();
     // return snapshot.docs.isNotEmpty;
-    for(var doc in snapshot.docs){
-      if(doc.id != widget.pelanggan.id){
+    for (var doc in snapshot.docs) {
+      if (doc.id != widget.pelanggan.id) {
         return true;
       }
     }
     return false;
   }
 
-Future<void> _updateData() async{
-  final newNama = _namacontroller.text.trim();
-  final newAsal = _asalcontroller.text.trim();
- final newAlamat = _alamatcontroller.text.trim();
-  final newTelp = _telpcontroller.text.trim();
+  Future<void> _updateData() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
 
-if (_formKey.currentState!.validate()) {
-    final nama = _namacontroller.text.trim();
-    final asal = _asalcontroller.text.trim();
-    final alamat =
-    //  _alamatcontroller.text.trim();
-    _alamatcontroller.text.isEmpty ? '-' : _alamatcontroller.text.trim();
-    final telp = 
-    // _telpcontroller.text.trim();
-    _telpcontroller.text.isEmpty ? '-' : _telpcontroller.text.trim();
+    final newNama = _namacontroller.text.trim();
+    final newAsal = _asalcontroller.text.trim();
+    final newAlamat = _alamatcontroller.text.trim();
+    final newTelp = _telpcontroller.text.trim();
+
+    if (_formKey.currentState!.validate()) {
+      final nama = _namacontroller.text.trim();
+      final asal = _asalcontroller.text.trim();
+      final alamat =
+          //  _alamatcontroller.text.trim();
+          _alamatcontroller.text.isEmpty ? '-' : _alamatcontroller.text.trim();
+      final telp =
+          // _telpcontroller.text.trim();
+          _telpcontroller.text.isEmpty ? '-' : _telpcontroller.text.trim();
 
     if (await _cekDuplikat(nama, asal, alamat, telp)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -83,37 +94,38 @@ if (_formKey.currentState!.validate()) {
     }
     Navigator.pop(context);
 
-  await FirebaseFirestore.instance
-  .collection('Pelanggan')
-  .doc(widget.pelanggan.id)
-  .update({
-    'nama': newNama,
-    'asal': newAsal,
-    'alamat': newAlamat,
-    'telp': newTelp,  
-    });
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Data Pelanggan berhasil diperbarui")));
-}
-}
+      await FirebaseFirestore.instance
+          .collection('Pelanggan')
+          .doc(widget.pelanggan.id)
+          .update({
+            'nama': newNama,
+            'asal': newAsal,
+            'alamat': _alamatcontroller.text.isEmpty ? '-' : newAlamat,
+            'telp': _telpcontroller.text.isEmpty ? '-' : newTelp,
+          });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Data Pelanggan berhasil diperbarui")),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:  Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text("Edit Pelanggan"),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         leading: IconButton(
-          onPressed: (){
+          onPressed: () {
             Navigator.pop(context);
-            }, 
-            icon: Icon(Icons.arrow_back, color: Colors.black,)
-            ),
+          },
+          icon: Icon(Icons.arrow_back, color: Colors.black),
+        ),
       ),
-      body:  SingleChildScrollView(
-         padding : EdgeInsets.all(16),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
         child: Form(
           key: _formKey,
           child: Column(
@@ -128,18 +140,17 @@ if (_formKey.currentState!.validate()) {
                     hintText: 'Nama Usaha / Individu',
                     hintStyle: TextStyle(color: Colors.black),
                     border: OutlineInputBorder(
-                      borderSide: BorderSide(color : Colors.black),
+                      borderSide: BorderSide(color: Colors.black),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: Colors.black),
                     ),
                     suffixIcon: IconButton(
-                      onPressed: (){
-                        _namacontroller.clear();}, 
-                      icon: Icon(Icons.cancel_outlined, 
-                        color: Colors.black),
-                      ),
-                          
+                      onPressed: () {
+                        _namacontroller.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, color: Colors.black),
+                    ),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -160,17 +171,17 @@ if (_formKey.currentState!.validate()) {
                     hintText: 'Nama Kota',
                     hintStyle: TextStyle(color: Colors.black),
                     border: OutlineInputBorder(
-                      borderSide: BorderSide(color : Colors.black),
+                      borderSide: BorderSide(color: Colors.black),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: Colors.black),
                     ),
                     suffixIcon: IconButton(
-                      onPressed: (){
-                        _asalcontroller.clear();}, 
-                      icon: Icon(Icons.cancel_outlined, 
-                        color: Colors.black),
-                      ),
+                      onPressed: () {
+                        _asalcontroller.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, color: Colors.black),
+                    ),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -190,17 +201,17 @@ if (_formKey.currentState!.validate()) {
                     hintText: 'Lokasi Tempat Pelanggan',
                     hintStyle: TextStyle(color: Colors.black),
                     border: OutlineInputBorder(
-                      borderSide: BorderSide(color : Colors.black),
+                      borderSide: BorderSide(color: Colors.black),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: Colors.black),
                     ),
                     suffixIcon: IconButton(
-                      onPressed: (){
-                        _alamatcontroller.clear();}, 
-                      icon: Icon(Icons.cancel_outlined, 
-                        color: Colors.black),
-                      ),
+                      onPressed: () {
+                        _alamatcontroller.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, color: Colors.black),
+                    ),
                   ),
                 ),
               ),
@@ -214,32 +225,35 @@ if (_formKey.currentState!.validate()) {
                     hintText: 'Nomor Telepon Perusahaan',
                     hintStyle: TextStyle(color: Colors.black),
                     border: OutlineInputBorder(
-                      borderSide: BorderSide(color : Colors.black),
+                      borderSide: BorderSide(color: Colors.black),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: Colors.black),
                     ),
                     suffixIcon: IconButton(
-                      onPressed: (){
-                        _telpcontroller.clear();}, 
-                      icon: Icon(Icons.cancel_outlined, 
-                        color: Colors.black),
-                      ),
+                      onPressed: () {
+                        _telpcontroller.clear();
+                      },
+                      icon: Icon(Icons.cancel_outlined, color: Colors.black),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed:  _updateData,
+                onPressed: _updateData,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(50),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 50,
+                    vertical: 16,
+                  ),
                 ),
-                child: Text('Save', style: TextStyle(color: Colors.white),),
-                )
+                child: Text('Save', style: TextStyle(color: Colors.white)),
+              ),
             ],
           ),
         ),

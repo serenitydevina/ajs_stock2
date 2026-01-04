@@ -106,6 +106,9 @@ class _EditbrandScreenState extends State<EditBrandScreen> {
     });
 
     if (!mounted) return;
+    // ScaffoldMessenger.of(context).showSnackBar(
+    //   SnackBar(content: Text('Brand berhasil diupdate')),
+    // );
 
     Navigator.pop(context);
     return;

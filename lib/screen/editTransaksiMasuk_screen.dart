@@ -222,7 +222,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          backgroundColor: Color.fromRGBO(253, 240, 213, 1.0), title: const Text('Barang Masuk'),
+          backgroundColor: Color.fromRGBO(253, 240, 213, 1.0), title: const Text(' Edit Barang Masuk'),
           ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(12),

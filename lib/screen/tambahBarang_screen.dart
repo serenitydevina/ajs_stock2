@@ -283,7 +283,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                   decoration: InputDecoration(
                     labelText: 'Kategori',
                     labelStyle: const TextStyle(color: Colors.black),
-                    hintText: 'Masukkan Nama atau Kode Barang',
+                    hintText: 'mis : kalkulator, lakban, dll',
                     hintStyle: const TextStyle(color: Colors.black),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -398,7 +398,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                     ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return "Kategori harus diisi";
+                      return "jumlah stok harus diisi";
                 }
                 return null;
                 }

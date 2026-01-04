@@ -119,8 +119,8 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
               'nama': nama,
               'brandId': newBrand,
               'brandNama': newBrandnama,
-              'alamat': newAlamat,
-              'telp': newTelp,
+              'alamat': _alamatController.text.isEmpty ? '-' : newAlamat,
+              'telp': _telpController.text.isEmpty ? '-' : newTelp,
             });
 
         if (!mounted) return;
@@ -143,8 +143,8 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
             'nama': newNama,
             'brandId': newBrand,
             'brandNama': newBrandnama,
-            'alamat': newAlamat,
-            'telp': newTelp,
+            'alamat': _alamatController.text.isEmpty ? '-' : newAlamat,
+            'telp': _telpController.text.isEmpty ? '-' : newTelp,
           });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Data Supplier berhasil diperbarui")),
