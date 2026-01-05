@@ -1,3 +1,4 @@
+import 'package:ajs_stock2/model/barang.dart';
 import 'package:ajs_stock2/model/enums/jenis_transaksi.dart';
 import 'package:ajs_stock2/model/itemTransaksi.dart';
 import 'package:ajs_stock2/services/transaksi_service.dart';
@@ -33,31 +34,37 @@ class _TambahtransaksikeluarScreenState
   String? selectedBarangId;
   String? selectedBarangNama;
   int jumlahBarang = 0;
+  
+
+  @override
+  void initState() {
+    super.initState();
+  }
 
   // String generateKode() {
   //   final now = DateTime.now();
   //   return "TR-${now.year}${now.month}${now.day}";
   // }
 
-  Future<String> generateKode(JenisTransaksi jenis) async {
-    final ref = FirebaseFirestore.instance
-        .collection('Counters')
-        .doc('transaksi');
+  // Future<String> generateKode(JenisTransaksi jenis) async {
+  //   final ref = FirebaseFirestore.instance
+  //       .collection('Counters')
+  //       .doc('transaksi');
 
-    return FirebaseFirestore.instance.runTransaction((tr) async {
-      final snap = await tr.get(ref);
-      final lastKeluar = (snap.data()?['lastKeluar'] ?? 0) as int;
-      final next = lastKeluar + 1;
+  //   return FirebaseFirestore.instance.runTransaction((tr) async {
+  //     final snap = await tr.get(ref);
+  //     final lastKeluar = (snap.data()?['lastKeluar'] ?? 0) as int;
+  //     final next = lastKeluar + 1;
 
-      tr.set(ref, {'lastKeluar': next}, SetOptions(merge: true));
+  //     tr.set(ref, {'lastKeluar': next}, SetOptions(merge: true));
 
-      final now = DateTime.now();
-      final tanggal =
-          '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+  //     final now = DateTime.now();
+  //     final tanggal =
+  //         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
 
-      return '${jenis.kode}-$tanggal-${next.toString()}';
-    });
-  }
+  //     return '${jenis.kode}-$tanggal-${next.toString()}';
+  //   });
+  // }
 
   Future<void> pilihTanggal() async {
     final picked = await showDatePicker(
@@ -72,6 +79,8 @@ class _TambahtransaksikeluarScreenState
     }
   }
 
+ 
+
   void tambahItem() {
     if (selectedBarangId == null || jumlahBarang <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -81,7 +90,6 @@ class _TambahtransaksikeluarScreenState
     }
     //return;
     if (selectedBarangId == null) return;
-
     final index = items.indexWhere((item) => item.barangId == selectedBarangId);
     setState(() {
       if (index != -1) {
@@ -106,6 +114,13 @@ class _TambahtransaksikeluarScreenState
       _searchBarangController.clear();
       jumlahBarang = 0;
     });
+
+    // if(totalJumlah > stokBarangTerpilih) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(content: Text('Stok barang ini tidak cukup')),
+    //   );
+    // }
+
   }
 
   Future<void> tambahTransaksiKeluar({required JenisTransaksi jenis}) async {
@@ -121,8 +136,8 @@ class _TambahtransaksikeluarScreenState
       return;
     }
 
-    final firestore = FirebaseFirestore.instance;
-    final kodeTransaksi = await generateKode(jenis);
+    //final firestore = FirebaseFirestore.instance;
+    //final kodeTransaksi = await generateKode(jenis);
     try {
       // await firestore.runTransaction((transaction) async {
       //   final transaksiRef = firestore.collection('Transaksi').doc();
@@ -257,6 +272,7 @@ class _TambahtransaksikeluarScreenState
                         .map((e) => {
                           'id': e.id, 
                           'nama': e['nama'],
+                          'brand': e['brandNama'],
                           //'asal': e['asal'],
                           })
                         .toList();
@@ -292,7 +308,7 @@ class _TambahtransaksikeluarScreenState
                             final barang = barangList[index];
                             return ListTile(
                               title: Text(barang['nama']),
-                              //subtitle: Text(barang['asal']),
+                              subtitle: Text(barang['brand']),
                               onTap: () {
                                 setState(() {
                                   selectedBarangId = barang['id'];

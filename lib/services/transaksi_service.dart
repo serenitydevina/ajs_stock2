@@ -7,7 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class TransaksiService {
-  static Future<String> generateKode(JenisTransaksi jenis) async {
+  static Future<String> generateKodeMasuk(JenisTransaksi jenis) async {
     final ref = FirebaseFirestore.instance
         .collection('Counters')
         .doc('transaksi');
@@ -18,6 +18,26 @@ class TransaksiService {
       final next = lastMasuk + 1;
 
       tr.set(ref, {'lastMasuk': next}, SetOptions(merge: true));
+
+      final now = DateTime.now();
+      final tanggal =
+          '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+
+      return '${jenis.kode}-$tanggal-${next.toString()}';
+    });
+  }
+
+  static Future<String> generateKodeKeluar(JenisTransaksi jenis) async {
+    final ref = FirebaseFirestore.instance
+        .collection('Counters')
+        .doc('transaksi');
+
+    return FirebaseFirestore.instance.runTransaction((tr) async {
+      final snap = await tr.get(ref);
+      final lastKeluar = (snap.data()?['lastKeluar'] ?? 0) as int;
+      final next = lastKeluar + 1;
+
+      tr.set(ref, {'lastKeluar': next}, SetOptions(merge: true));
 
       final now = DateTime.now();
       final tanggal =
@@ -48,7 +68,7 @@ class TransaksiService {
     final firestore = FirebaseFirestore.instance;
     //final batch = firestore.batch();
     final transaksiRef = firestore.collection('Transaksi').doc();
-    final kodeTransaksi = await generateKode(JenisTransaksi.masuk);
+    final kodeTransaksi = await generateKodeMasuk(JenisTransaksi.masuk);
     await firestore.runTransaction((tr) async {
       tr.set(transaksiRef, {
         'kode': kodeTransaksi,
@@ -83,7 +103,7 @@ class TransaksiService {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     final firestore = FirebaseFirestore.instance;
-    final kodeTransaksi = await generateKode(JenisTransaksi.keluar);
+    final kodeTransaksi = await generateKodeKeluar(JenisTransaksi.keluar);
     // try {
     await firestore.runTransaction((transaction) async {
       final transaksiRef = firestore.collection('Transaksi').doc();

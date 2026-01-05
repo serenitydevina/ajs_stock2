@@ -232,6 +232,7 @@ class _TambahTransaksiMasukScreenState
                             'id': e.id,
                             'nama': e['nama'],
                             'brand': e['brandId'],
+                            'brandNama' : e['brandNama'],
                           },
                         )
                         .toList();
@@ -267,6 +268,7 @@ class _TambahTransaksiMasukScreenState
                             final barang = barangList[index];
                             return ListTile(
                               title: Text(barang['nama']),
+                              subtitle: Text(barang['brandNama']),
                               onTap: () {
                                 setState(() {
                                   selectedBarangId = barang['id'];

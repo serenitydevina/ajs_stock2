@@ -207,6 +207,7 @@ class _EdittransaksikeluarScreenState extends State<EdittransaksikeluarScreen> {
                     .map((e) => {
                           'id': e.id,
                           'nama': e['nama'],
+                          'brandNama' : e['brandNama'],
                         })
                     .toList();
 
@@ -238,6 +239,7 @@ class _EdittransaksikeluarScreenState extends State<EdittransaksikeluarScreen> {
                             final barang = barangList[index];
                             return ListTile(
                               title: Text(barang['nama']),
+                              subtitle: Text(barang['brandNama']),
                               onTap: () {
                                 setState(() {
                                   selectedBarangId = barang['id'];
