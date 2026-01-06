@@ -10,6 +10,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:ajs_stock2/screen/splash_screen.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:http/http.dart' as http;
 
@@ -317,10 +318,13 @@ String? token = await FirebaseMessaging.instance.getToken();
 print('FCM Token: $token');
 }
 
+
 @override
 
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
+
+  
 
   // This widget is the root of your application.
   @override
@@ -365,6 +369,25 @@ class MainScreen extends StatefulWidget {
   final String role;
   const MainScreen({super.key, required this.role,});
 
+ Future<bool> _onWillPop(BuildContext context) async {
+    return (await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Anda yakin ingin keluar?'),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Tidak'),
+          ),
+          TextButton(
+            onPressed: () => SystemNavigator.pop(),
+            child: const Text('Ya'),
+          ),
+        ],
+      ),
+    )) ?? false;
+  }
+
   // This widget is the home page of your application. It is stateful, meaning
   // that it has a State object (defined below) that contains fields that affect
   // how it looks.
@@ -383,6 +406,10 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
   late List<Widget> _screens;
+
+
+   
+
 
   @override
   void initState() {
@@ -411,37 +438,66 @@ class _MainScreenState extends State<MainScreen> {
     // The Flutter framework has been optimized to make rerunning build methods
     // fast, so that you can just rebuild anything that needs updating rather
     // than having to individually change instances of widgets.
-    return Scaffold(
-     body: _screens[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        items: [
-          _buildBottomNavigationBarItem(
-            icon: Icons.home, 
-            label: 'Home', 
-            isSelected: _currentIndex == 0,
-            context: context,
-            ),
-          _buildBottomNavigationBarItem(
-            icon: Icons.warehouse, 
-            label: 'Produk', 
-            isSelected: _currentIndex == 1,
-            context: context,
-            ),
-          _buildBottomNavigationBarItem(
-            icon: Icons.person, 
-            label: 'Profile', 
-            isSelected: _currentIndex == 2,
-            context: context,
-            ),
-        ],
-        backgroundColor: Color.fromRGBO(193, 18, 31, 1.0) ,
-        selectedItemColor: Colors.white,
-        unselectedItemColor: Colors.white,
+    return PopScope(
+     canPop: false,
+     onPopInvokedWithResult: (didPop, result) async {
+       if(didPop) return;
+       final shouldExit = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            
+            title: const Text('Konfirmasi'),
+            content: const Text('Ingin keluar dari aplikasi ini?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Tidak'),
+              ),
+              TextButton(
+                onPressed: () => SystemNavigator.pop(),
+                child: const Text('Ya'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+
+    if (shouldExit) {
+      SystemNavigator.pop();
+    }
+  },
+      child: Scaffold(
+       body: _screens[_currentIndex],
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: _currentIndex,
+          onTap: (index) => setState(() => _currentIndex = index),
+          items: [
+            _buildBottomNavigationBarItem(
+              icon: Icons.home, 
+              label: 'Home', 
+              isSelected: _currentIndex == 0,
+              context: context,
+              ),
+            _buildBottomNavigationBarItem(
+              icon: Icons.warehouse, 
+              label: 'Produk', 
+              isSelected: _currentIndex == 1,
+              context: context,
+              ),
+            _buildBottomNavigationBarItem(
+              icon: Icons.person, 
+              label: 'Profile', 
+              isSelected: _currentIndex == 2,
+              context: context,
+              ),
+          ],
+          backgroundColor: Color.fromRGBO(193, 18, 31, 1.0) ,
+          selectedItemColor: Colors.white,
+          unselectedItemColor: Colors.white,
+        ),
+        floatingActionButton: 
+        _buildFAB(context),
       ),
-      floatingActionButton: 
-      _buildFAB(context),
     );
     
   }
@@ -494,7 +550,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   // PRODUK → Tambah Barang
-  if (_currentIndex == 1) {
+  if (_currentIndex == 1 && widget.role == 'pimpinan' || widget.role == 'admin') {
     return FloatingActionButton(
       onPressed: () {
         Navigator.push(

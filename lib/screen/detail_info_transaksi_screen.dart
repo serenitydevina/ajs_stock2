@@ -9,9 +9,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class DetailInfoTransaksiScreen extends StatefulWidget {
+  final String role;
   final Transaksi transaksi;
   //final ItemTransaksi itemTransaksi;
-  const DetailInfoTransaksiScreen({super.key, required this.transaksi});
+  const DetailInfoTransaksiScreen({super.key, required this.transaksi, required this.role});
 
   @override
   State<DetailInfoTransaksiScreen> createState() =>
@@ -155,8 +156,8 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 20,
-                      decoration: TextDecoration.underline,
-                      decorationThickness: 2.0,
+                      //decoration: TextDecoration.underline,
+                      //decorationThickness: 2.0,
                     ),
                   ),
                 ),
@@ -164,7 +165,7 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
                   padding: EdgeInsets.all(8),
                   child: Text(
                     "Tanggal : ${tanggal}",
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                 ),
                 Padding(
@@ -173,7 +174,7 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
                     jenisTransaksi == "masuk"
                         ? "Nama Supplier : ${nama}"
                         : "Nama Pelanggan : ${nama}",
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                 ),
 
@@ -181,7 +182,7 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
                   padding: const EdgeInsets.all(8.0),
                   child: Text(
                     "Items : ",
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                 ),
 
@@ -278,115 +279,118 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: ElevatedButton(
-                      onPressed:
-                          () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder:
-                                  (context) =>
-                                      JenisTransaksi.masuk ==
-                                              widget.transaksi.jenisTransaksi
-                                          ? EdittransaksimasukScreen(
-                                            transaksi: widget.transaksi,
-                                          )
-                                          : EdittransaksikeluarScreen(
-                                            transaksi: widget.transaksi,
-                                          ),
-                            ),
-                          ),
-                      child: Text(
-                        'Edit Transaksi',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Color.fromRGBO(0, 48, 73, 1.0),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 50,
-                          vertical: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        try {
-                          // await deleteTransaksi(
-                          //   transaksiId: widget.transaksi.id,
-                          //   jenisTransaksi: widget.transaksi.jenisTransaksi,
-                          // );
-                          final confirm = await _deleteDialog();
-                          if (!confirm) return;
-
-                          // Tampilkan snackbar SEBELUM delete
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Transaksi berhasil dihapus'),
+                    child: Visibility(
+                      visible: widget.role == 'pimpinan' || widget.role == 'admin',
+                      child: ElevatedButton(
+                        onPressed:
+                            () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder:
+                                    (context) =>
+                                        JenisTransaksi.masuk ==
+                                                widget.transaksi.jenisTransaksi
+                                            ? EdittransaksimasukScreen(
+                                              transaksi: widget.transaksi,
+                                            )
+                                            : EdittransaksikeluarScreen(
+                                              transaksi: widget.transaksi,
+                                            ),
                               ),
-                            );
-                          }
-
-                         // if (confirm == true) {
-                            await TransaksiService.deleteTransaksi(
-                              transaksiId: widget.transaksi.id,
-                              jenisTransaksi: widget.transaksi.jenisTransaksi,
-                            );
-                            // await FirebaseFirestore.instance.collection('Transaksi').doc(widget.transaksi.id).delete();
-                            await FirebaseFirestore.instance
-                                .collection('Transaksi')
-                                .doc(widget.transaksi.id)
-                                .collection('Items')
-                                .doc(widget.transaksi.id)
-                                .delete();
-                          //}
-                          //if (!mounted) return;
-                          //   await TransaksiService.deleteTransaksi(
-                          //     transaksiId: widget.transaksi.id,
-                          //     jenisTransaksi: widget.transaksi.jenisTransaksi,
-                          //   );
-                          //  // await FirebaseFirestore.instance.collection('Transaksi').doc(widget.transaksi.id).delete();
-                          // await FirebaseFirestore.instance.collection('Transaksi').doc(widget.transaksi.id).collection('Items').doc(widget.transaksi.id).delete();
-
-                          //if (mounted) {
-                          // ScaffoldMessenger.of(context).showSnackBar(
-                          //   const SnackBar(
-                          //     content: Text('Transaksi berhasil dihapus'),
-                          //   ),
-                          // );
-                          // Navigator.pop(context);
-                          // }
-                        } catch (e) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Gagal menghapus transaksi: $e'),
                             ),
-                          );
-                        }
-                      },
-                      child: Text(
-                        'Hapus Transaksi',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(50),
+                        child: Text(
+                          'Edit Transaksi',
+                          style: TextStyle(color: Colors.white),
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 50,
-                          vertical: 16,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Color.fromRGBO(0, 48, 73, 1.0),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(50),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 50,
+                            vertical: 16,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
+                // Center(
+                //   child: Padding(
+                //     padding: const EdgeInsets.all(8.0),
+                //     child: ElevatedButton(
+                //       onPressed: () async {
+                //         try {
+                //           // await deleteTransaksi(
+                //           //   transaksiId: widget.transaksi.id,
+                //           //   jenisTransaksi: widget.transaksi.jenisTransaksi,
+                //           // );
+                //           final confirm = await _deleteDialog();
+                //           if (!confirm) return;
+
+                //           // Tampilkan snackbar SEBELUM delete
+                //           if (mounted) {
+                //             ScaffoldMessenger.of(context).showSnackBar(
+                //               const SnackBar(
+                //                 content: Text('Transaksi berhasil dihapus'),
+                //               ),
+                //             );
+                //           }
+
+                //          // if (confirm == true) {
+                //             await TransaksiService.deleteTransaksi(
+                //               transaksiId: widget.transaksi.id,
+                //               jenisTransaksi: widget.transaksi.jenisTransaksi,
+                //             );
+                //             // await FirebaseFirestore.instance.collection('Transaksi').doc(widget.transaksi.id).delete();
+                //             await FirebaseFirestore.instance
+                //                 .collection('Transaksi')
+                //                 .doc(widget.transaksi.id)
+                //                 .collection('Items')
+                //                 .doc(widget.transaksi.id)
+                //                 .delete();
+                //           //}
+                //           //if (!mounted) return;
+                //           //   await TransaksiService.deleteTransaksi(
+                //           //     transaksiId: widget.transaksi.id,
+                //           //     jenisTransaksi: widget.transaksi.jenisTransaksi,
+                //           //   );
+                //           //  // await FirebaseFirestore.instance.collection('Transaksi').doc(widget.transaksi.id).delete();
+                //           // await FirebaseFirestore.instance.collection('Transaksi').doc(widget.transaksi.id).collection('Items').doc(widget.transaksi.id).delete();
+
+                //           //if (mounted) {
+                //           // ScaffoldMessenger.of(context).showSnackBar(
+                //           //   const SnackBar(
+                //           //     content: Text('Transaksi berhasil dihapus'),
+                //           //   ),
+                //           // );
+                //           // Navigator.pop(context);
+                //           // }
+                //         } catch (e) {
+                //           ScaffoldMessenger.of(context).showSnackBar(
+                //             SnackBar(
+                //               content: Text('Gagal menghapus transaksi: $e'),
+                //             ),
+                //           );
+                //         }
+                //       },
+                //       child: Text(
+                //         'Hapus Transaksi',
+                //         style: TextStyle(color: Colors.white),
+                //       ),
+                //       style: ElevatedButton.styleFrom(
+                //         backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+                //         shape: RoundedRectangleBorder(
+                //           borderRadius: BorderRadius.circular(50),
+                //         ),
+                //         padding: const EdgeInsets.symmetric(
+                //           horizontal: 50,
+                //           vertical: 16,
+                //         ),
+                //       ),
+                //     ),
+                //   ),
+                // ),
               ],
             ),
           );

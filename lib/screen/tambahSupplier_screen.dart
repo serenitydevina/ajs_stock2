@@ -229,6 +229,7 @@ List<String> _selectedBrandnama = [];
                Padding(
                 padding: const EdgeInsets.all(5.0),
                 child: TextFormField(
+                  keyboardType: TextInputType.phone,
                   controller: _telpController,
                   decoration: InputDecoration(
                     labelText: 'No Telepon',

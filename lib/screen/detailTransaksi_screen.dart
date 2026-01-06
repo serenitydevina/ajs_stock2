@@ -101,7 +101,7 @@ class _DetailtransaksiScreenState extends State<DetailTransaksiScreen> {
           padding: const EdgeInsets.all(8.0),
           child: ListTile(
             //contentPadding: EdgeInsets.all(8),
-            title: Text(data['nama'] ?? ''),
+            title: Text(data['kode'] ?? ''),
             subtitle: Text("${data['tanggal']} ",
             ),
             shape: RoundedRectangleBorder(
@@ -112,7 +112,7 @@ class _DetailtransaksiScreenState extends State<DetailTransaksiScreen> {
              subtitleTextStyle: TextStyle(color: Colors.white),
              onTap: () {
                
-               Navigator.of(context).push(MaterialPageRoute(builder: (context) => DetailInfoTransaksiScreen(transaksi: Transaksi.fromDocument(docs[index])))); 
+               Navigator.of(context).push(MaterialPageRoute(builder: (context) => DetailInfoTransaksiScreen(transaksi: Transaksi.fromDocument(docs[index]), role: widget.role,))); 
              },
           ),
         );
@@ -138,10 +138,6 @@ class _DetailtransaksiScreenState extends State<DetailTransaksiScreen> {
 
       floatingActionButton:buildSpeedDial()
     );
-    
-    
-    
-    
   }
   
   Query buildQuery() {

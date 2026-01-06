@@ -179,6 +179,7 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
                 padding: EdgeInsets.all(5.0),
                 child: TextFormField(
                   controller: _telpcontroller,
+                  keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
                     labelText: 'Nomor Telepon',
                     labelStyle: TextStyle(color: Colors.black),
