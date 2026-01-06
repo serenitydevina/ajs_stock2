@@ -13,7 +13,7 @@ class Transaksi {
  // final TipeTransaksi tipeTransaksi;
   final JenisTransaksi jenisTransaksi;
   final String nama;
-  final DateTime tanggal;
+  final DateTime tanggalTransaksi;
   //final int jumlah;
   final DateTime createdAt;
   //final String userId;
@@ -23,7 +23,7 @@ Transaksi({
   required this.id,
   //required this.barangId,
   required this.nama,
-  required this.tanggal,
+  required this.tanggalTransaksi,
   //required this.jumlah,
   required this.createdAt,
   //required this.tipeTransaksi,
@@ -45,7 +45,7 @@ factory Transaksi.fromDocument(DocumentSnapshot doc){
       jenisTransaksi: JenisTransaksi.values.firstWhere(
         (e) => e.name == data['jenisTransaksi'],
       ),
-    tanggal: parseDate(data['tanggal']),
+    tanggalTransaksi: parseDate(data['tanggalTransaksi']),
     //jumlah: data['jumlah'],
     createdAt: parseDate(data['createdAt']),
     //userId: data['userId']?? "",

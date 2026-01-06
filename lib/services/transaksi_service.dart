@@ -14,14 +14,23 @@ class TransaksiService {
 
     return FirebaseFirestore.instance.runTransaction((tr) async {
       final snap = await tr.get(ref);
-      final lastMasuk = (snap.data()?['lastMasuk'] ?? 0) as int;
-      final next = lastMasuk + 1;
+      int lastMasuk = (snap.data()?['lastMasuk'] ?? 0) as int;
+      final lastDate = snap.data()?['lastMasukDate'] as String?;
+      
+      // final next = lastMasuk + 1;
 
-      tr.set(ref, {'lastMasuk': next}, SetOptions(merge: true));
+      //tr.set(ref, {'lastMasuk': next}, SetOptions(merge: true));
 
       final now = DateTime.now();
       final tanggal =
           '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+          if (lastDate != tanggal) {
+              lastMasuk = 0;
+              }
+              final next = lastMasuk + 1;
+
+
+          tr.set(ref, {'lastMasuk': next, 'lastMasukDate': tanggal}, SetOptions(merge: true));
 
       return '${jenis.kode}-$tanggal-${next.toString()}';
     });
@@ -34,14 +43,21 @@ class TransaksiService {
 
     return FirebaseFirestore.instance.runTransaction((tr) async {
       final snap = await tr.get(ref);
-      final lastKeluar = (snap.data()?['lastKeluar'] ?? 0) as int;
-      final next = lastKeluar + 1;
+      final lastDate = snap.data()?['lastKeluarDate'] as String?;
+      int lastKeluar = (snap.data()?['lastKeluar'] ?? 0) as int;
+      // final next = lastKeluar + 1;
 
-      tr.set(ref, {'lastKeluar': next}, SetOptions(merge: true));
+      // tr.set(ref, {'lastKeluar': next}, SetOptions(merge: true));
 
       final now = DateTime.now();
       final tanggal =
           '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+      if (lastDate != tanggal) {
+              lastKeluar = 0;
+              }
+              final next = lastKeluar + 1;
+
+        tr.set(ref, {'lastKeluar': next, lastDate: tanggal}, SetOptions(merge: true));
 
       return '${jenis.kode}-$tanggal-${next.toString()}';
     });
@@ -51,7 +67,8 @@ class TransaksiService {
     required String supplierId,
     required String supplierNama,
     required List<ItemTransaksi> items,
-    required String tanggal,
+    //required String tanggal,
+    required DateTime tanggalTransaksi,
   }) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
@@ -75,7 +92,15 @@ class TransaksiService {
         'namaId': supplierId,
         'nama': supplierNama,
         'jenisTransaksi': JenisTransaksi.masuk.name,
-        'tanggal': tanggal,
+        //'tanggal': tanggal,
+        'tanggalTransaksi': Timestamp.fromDate(
+        DateTime(
+          tanggalTransaksi.year,
+          tanggalTransaksi.month,
+          tanggalTransaksi.day,
+        ),
+      ),
+
         'createdAt': DateTime.now(),
         'userId': uid,
       });
@@ -98,7 +123,8 @@ class TransaksiService {
     required String pelangganId,
     required String pelangganNama,
     required List<ItemTransaksi> items,
-    required String tanggal,
+    // required String tanggal,
+    required DateTime tanggalTransaksi,
   }) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
@@ -141,18 +167,32 @@ class TransaksiService {
         'namaId' :pelangganId,
         'nama': pelangganNama,
         'jenisTransaksi': JenisTransaksi.keluar.name,
-        'tanggal': tanggal,
+        //'tanggal': tanggal,
+         'tanggalTransaksi': Timestamp.fromDate(
+        DateTime(
+          tanggalTransaksi.year,
+          tanggalTransaksi.month,
+          tanggalTransaksi.day,
+        ),
+      ),
+
         'createdAt': DateTime.now(),
         'userId': uid,
       });
 
+      
       for (final item in items) {
         transaction.set(transaksiRef.collection('Items').doc(), item.toMap());
+        }
+    });
+
+    for (final item in items) {
         await StokService.updateStok(
           barangId: item.barangId,
           operator: -item.jumlah,
           namaBarang: item.barangNama,
         );
+    
         // final barangRef = firestore.collection('Barang').doc(item.barangId);
         // //final barangSnap = await transaction.get(barangRef);
         // transaction.update(barangRef, {
@@ -161,7 +201,7 @@ class TransaksiService {
 
         // transaction.set(transaksiRef.collection('Items').doc(), item.toMap());
       }
-    });
+    
 
     // for(final item in items){
     //   await StokService.checkAndNotify(
@@ -178,7 +218,8 @@ class TransaksiService {
     required String supplierId,
     required String transaksiId,
     required String supplierNama,
-    required String tanggal,
+    // required String tanggal,
+    required DateTime tanggalTransaksi,
     //required List<ItemTransaksi> itemsLama,
     required List<ItemTransaksi> itemsBaru,
   }) async {
@@ -198,7 +239,15 @@ class TransaksiService {
       tr.update(transaksiRef, {
         'supplierId': supplierId,
         'nama': supplierNama,
-        'tanggal': tanggal,
+        //'tanggal': tanggal,
+         'tanggalTransaksi': Timestamp.fromDate(
+        DateTime(
+          tanggalTransaksi.year,
+          tanggalTransaksi.month,
+          tanggalTransaksi.day,
+        ),
+      ),
+
         'updatedAt': DateTime.now(),
       });
 
@@ -259,7 +308,8 @@ class TransaksiService {
     required String pelangganId,
     required String transaksiId,
     required String pelangganNama,
-    required String tanggal,
+    // required String tanggal,
+    required DateTime tanggalTransaksi,
     required List<ItemTransaksi> itemsBaru,
   }) async {
     final firestore = FirebaseFirestore.instance;
@@ -275,7 +325,15 @@ class TransaksiService {
       tr.update(transaksiRef, {
         'pelangganId': pelangganId,
         'nama': pelangganNama,
-        'tanggal': tanggal,
+        //'tanggal': tanggal,
+         'tanggalTransaksi': Timestamp.fromDate(
+        DateTime(
+          tanggalTransaksi.year,
+          tanggalTransaksi.month,
+          tanggalTransaksi.day,
+        ),
+      ),
+
         'updatedAt': DateTime.now(),
       });
 

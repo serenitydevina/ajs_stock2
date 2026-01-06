@@ -7,12 +7,17 @@ import 'package:ajs_stock2/services/transaksi_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class DetailInfoTransaksiScreen extends StatefulWidget {
   final String role;
   final Transaksi transaksi;
   //final ItemTransaksi itemTransaksi;
-  const DetailInfoTransaksiScreen({super.key, required this.transaksi, required this.role});
+  const DetailInfoTransaksiScreen({
+    super.key,
+    required this.transaksi,
+    required this.role,
+  });
 
   @override
   State<DetailInfoTransaksiScreen> createState() =>
@@ -129,7 +134,15 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
           final data = snapshot.data!.data()!;
           final kode = data['kode'] ?? '-';
           final nama = data['nama'] ?? '-';
-          final tanggal = data['tanggal'] ?? '-';
+          //final tanggal = data['tanggalTransaksi'] ?? '-';
+          String tanggal = '-';
+
+          if (data['tanggalTransaksi'] != null &&
+              data['tanggalTransaksi'] is Timestamp) {
+            final Timestamp ts = data['tanggalTransaksi'];
+            final DateTime dt = ts.toDate();
+            tanggal = DateFormat('yyyy-MM-dd').format(dt);
+          }
           final jenisTransaksi = data['jenisTransaksi'] ?? '-';
           final pembuat = data['userId'] ?? "-";
           //final uid = FirebaseAuth.instance.currentUser!.uid;
@@ -280,7 +293,8 @@ class _DetailInfoTransaksiScreenState extends State<DetailInfoTransaksiScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Visibility(
-                      visible: widget.role == 'pimpinan' || widget.role == 'admin',
+                      visible:
+                          widget.role == 'pimpinan' || widget.role == 'admin',
                       child: ElevatedButton(
                         onPressed:
                             () => Navigator.of(context).push(

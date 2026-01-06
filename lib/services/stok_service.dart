@@ -44,7 +44,9 @@ class StokService {
   await FirebaseFirestore.instance.runTransaction((tr) async {
     final snap = await tr.get(barangRef);
 
-    final stok = snap['stok'];
+    // final stok = snap['stok'];
+    final data = snap.data() as Map<String, dynamic>;
+final int stok = (data['stok'] ?? 0) as int;
     //final notifikasi = snap['notifikasi'] ?? false;
 
     newStok = stok + operator;

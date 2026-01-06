@@ -14,12 +14,12 @@ ItemTransaksi({
 
 });
 factory ItemTransaksi.fromDocument(DocumentSnapshot doc){
-  final data = doc.data() as Map<String, dynamic>;
+  final data = Map<String, dynamic>.from(doc.data() as Map);
   return ItemTransaksi(
    //id: doc.id,
     barangId: data['barangId']??'',
     barangNama: data['barangNama']??'',
-    jumlah: doc['jumlah'] ?? 0,
+    jumlah: data['jumlah'] ?? 0,
   );
 }
 

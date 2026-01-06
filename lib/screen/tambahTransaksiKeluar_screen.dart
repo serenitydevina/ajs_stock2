@@ -22,6 +22,8 @@ class _TambahtransaksikeluarScreenState
   final TextEditingController _dateController = TextEditingController();
   final TextEditingController _jumlahController = TextEditingController();
 
+    DateTime? selectedTanggalTransaksi;
+
   List<Map<String, dynamic>> PelangganList = [];
   List<Map<String, dynamic>> barangList = [];
   List<ItemTransaksi> items = [];
@@ -34,6 +36,7 @@ class _TambahtransaksikeluarScreenState
   String? selectedBarangId;
   String? selectedBarangNama;
   int jumlahBarang = 0;
+  
   
 
   @override
@@ -75,6 +78,7 @@ class _TambahtransaksikeluarScreenState
     );
 
     if (picked != null) {
+       selectedTanggalTransaksi = picked;
       _dateController.text = picked.toString().split(" ")[0];
     }
   }
@@ -199,7 +203,7 @@ class _TambahtransaksikeluarScreenState
         pelangganId: selectedPelanggan!,
         pelangganNama: selectedPelanggan!,
         items: items,
-        tanggal: _dateController.text,
+        tanggalTransaksi: selectedTanggalTransaksi!,
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -258,6 +262,85 @@ class _TambahtransaksikeluarScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+             TextField(
+              controller: _dateController,
+              readOnly: true,
+              decoration: const InputDecoration(
+                labelText: 'Tanggal',
+                border: OutlineInputBorder(),
+              ),
+              onTap: pilihTanggal,
+            ),
+            const SizedBox(height: 16),
+            StreamBuilder<QuerySnapshot>(
+              stream:
+                  FirebaseFirestore.instance
+                      .collection('Pelanggan')
+                      .snapshots(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const CircularProgressIndicator();
+                }
+
+                final data =
+                    snapshot.data!.docs
+                        .map((e) => {
+                          'id': e.id, 
+                          'nama': e['nama'],
+                          'asal': e['asal'],
+                          })
+                        .toList();
+
+                return Column(
+                  children: [
+                    TextField(
+                      controller: _searchPelangganController,
+                      decoration: const InputDecoration(
+                        labelText: 'Cari Pelanggan',
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          showPelangganList = true;
+                          PelangganList =
+                              data
+                                  .where(
+                                    (e) => e['nama'].toLowerCase().contains(
+                                      value.toLowerCase(),
+                                    ),
+                                  )
+                                  .toList();
+                        });
+                      },
+                    ),
+                    if (showPelangganList)
+                      SizedBox(
+                        height: 150,
+                        child: ListView.builder(
+                          itemCount: PelangganList.length,
+                          itemBuilder: (context, index) {
+                            final pelanggan = PelangganList[index];
+                            return ListTile(
+                              title: Text(pelanggan['nama']),
+                              subtitle: Text(pelanggan['asal']),
+                              onTap: () {
+                                setState(() {
+                                  selectedPelangganId = pelanggan['id'];
+                                  selectedPelanggan = pelanggan['nama'];
+                                  _searchPelangganController.text =
+                                      pelanggan['nama'];
+                                  showPelangganList = false;
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+             const SizedBox(height: 16),
             /// ================= BARANG =================
             StreamBuilder<QuerySnapshot>(
               stream:
@@ -370,91 +453,91 @@ class _TambahtransaksikeluarScreenState
               ),
             ),
 
-           // const Divider(),
+           const Divider(),
 
-            /// Pelanggabn
-            StreamBuilder<QuerySnapshot>(
-              stream:
-                  FirebaseFirestore.instance
-                      .collection('Pelanggan')
-                      .snapshots(),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return const CircularProgressIndicator();
-                }
+            /// Pelanggan
+            // StreamBuilder<QuerySnapshot>(
+            //   stream:
+            //       FirebaseFirestore.instance
+            //           .collection('Pelanggan')
+            //           .snapshots(),
+            //   builder: (context, snapshot) {
+            //     if (!snapshot.hasData) {
+            //       return const CircularProgressIndicator();
+            //     }
 
-                final data =
-                    snapshot.data!.docs
-                        .map((e) => {
-                          'id': e.id, 
-                          'nama': e['nama'],
-                          'asal': e['asal'],
-                          })
-                        .toList();
+            //     final data =
+            //         snapshot.data!.docs
+            //             .map((e) => {
+            //               'id': e.id, 
+            //               'nama': e['nama'],
+            //               'asal': e['asal'],
+            //               })
+            //             .toList();
 
-                return Column(
-                  children: [
-                    TextField(
-                      controller: _searchPelangganController,
-                      decoration: const InputDecoration(
-                        labelText: 'Cari Pelanggan',
-                        border: OutlineInputBorder(),
-                      ),
-                      onChanged: (value) {
-                        setState(() {
-                          showPelangganList = true;
-                          PelangganList =
-                              data
-                                  .where(
-                                    (e) => e['nama'].toLowerCase().contains(
-                                      value.toLowerCase(),
-                                    ),
-                                  )
-                                  .toList();
-                        });
-                      },
-                    ),
-                    if (showPelangganList)
-                      SizedBox(
-                        height: 150,
-                        child: ListView.builder(
-                          itemCount: PelangganList.length,
-                          itemBuilder: (context, index) {
-                            final pelanggan = PelangganList[index];
-                            return ListTile(
-                              title: Text(pelanggan['nama']),
-                              subtitle: Text(pelanggan['asal']),
-                              onTap: () {
-                                setState(() {
-                                  selectedPelangganId = pelanggan['id'];
-                                  selectedPelanggan = pelanggan['nama'];
-                                  _searchPelangganController.text =
-                                      pelanggan['nama'];
-                                  showPelangganList = false;
-                                });
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
+            //     return Column(
+            //       children: [
+            //         TextField(
+            //           controller: _searchPelangganController,
+            //           decoration: const InputDecoration(
+            //             labelText: 'Cari Pelanggan',
+            //             border: OutlineInputBorder(),
+            //           ),
+            //           onChanged: (value) {
+            //             setState(() {
+            //               showPelangganList = true;
+            //               PelangganList =
+            //                   data
+            //                       .where(
+            //                         (e) => e['nama'].toLowerCase().contains(
+            //                           value.toLowerCase(),
+            //                         ),
+            //                       )
+            //                       .toList();
+            //             });
+            //           },
+            //         ),
+            //         if (showPelangganList)
+            //           SizedBox(
+            //             height: 150,
+            //             child: ListView.builder(
+            //               itemCount: PelangganList.length,
+            //               itemBuilder: (context, index) {
+            //                 final pelanggan = PelangganList[index];
+            //                 return ListTile(
+            //                   title: Text(pelanggan['nama']),
+            //                   subtitle: Text(pelanggan['asal']),
+            //                   onTap: () {
+            //                     setState(() {
+            //                       selectedPelangganId = pelanggan['id'];
+            //                       selectedPelanggan = pelanggan['nama'];
+            //                       _searchPelangganController.text =
+            //                           pelanggan['nama'];
+            //                       showPelangganList = false;
+            //                     });
+            //                   },
+            //                 );
+            //               },
+            //             ),
+            //           ),
+            //       ],
+            //     );
+            //   },
+            // ),
 
-            const SizedBox(height: 16),
+            // const SizedBox(height: 16),
 
-            TextField(
-              controller: _dateController,
-              readOnly: true,
-              decoration: const InputDecoration(
-                labelText: 'Tanggal',
-                border: OutlineInputBorder(),
-              ),
-              onTap: pilihTanggal,
-            ),
+            // TextField(
+            //   controller: _dateController,
+            //   readOnly: true,
+            //   decoration: const InputDecoration(
+            //     labelText: 'Tanggal',
+            //     border: OutlineInputBorder(),
+            //   ),
+            //   onTap: pilihTanggal,
+            // ),
 
-            const SizedBox(height: 20),
+            // const SizedBox(height: 20),
 
             Center(
               child: ElevatedButton(

@@ -30,6 +30,8 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
   List<Map<String, dynamic>> barangList = [];
   List<ItemTransaksi> items = [];
 
+  DateTime? selectedTanggalTransaksi;
+
   bool showSupplierList = false;
   bool showBarangList = false;
 
@@ -42,6 +44,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
   bool isLoading = true;
    Map<String, String> brandMap = {};
   bool brandLoaded = false;
+    List<String> selectedSupplierBrands = [];
 
 
   Future<void> _loadData() async {
@@ -74,6 +77,13 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
 
     // _searchSupplierController.text = widget.transaksi.nama;
     // _dateController.text = widget.transaksi.tanggal;
+    final supplierId = Transaksisnapshot['namaId'];
+
+  // 🔥 AMBIL BRAND DARI SUPPLIER
+  final supplierSnap = await FirebaseFirestore.instance
+      .collection('Supplier')
+      .doc(supplierId)
+      .get();
 
     if (!mounted) return;
     setState(() {
@@ -83,6 +93,8 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
       selectedSupplierId = Transaksisnapshot['namaId'] ?? '';
       selectedSupplierNama = Transaksisnapshot['nama'] ?? '';
       selectedBrand = brand.isNotEmpty ? brand.first : '';
+       selectedSupplierBrands =
+        List<String>.from(supplierSnap['brandId']);
       isLoading = false;
     });
   }
@@ -110,6 +122,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
     );
 
     if (picked != null) {
+       selectedTanggalTransaksi = picked;
       _dateController.text = picked.toString().split(" ")[0];
     }
   }
@@ -193,7 +206,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
       supplierId: selectedSupplierId!,
       transaksiId: widget.transaksi.id, 
       supplierNama: selectedSupplierNama!, 
-      tanggal: _dateController.text, 
+      tanggalTransaksi: selectedTanggalTransaksi!, 
       //itemsLama: items, 
       itemsBaru: items, 
       );
@@ -229,10 +242,117 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            TextField(
+              controller: _dateController,
+              readOnly: true,
+              decoration: const InputDecoration(
+                labelText: 'Tanggal',
+                border: OutlineInputBorder(),
+              ),
+              onTap: pilihTanggal,
+            ),
+
+            const SizedBox(height: 20),
+
+            StreamBuilder<QuerySnapshot>(
+              stream:
+                  FirebaseFirestore.instance
+                  .collection('Supplier')
+                  //.where('brandId', arrayContains: selectedBrand)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const CircularProgressIndicator();
+                }
+
+                final data =
+                    snapshot.data!.docs
+                        .map((e) => {
+                          'id': e.id, 
+                          'nama': e['nama'],
+                          'brandId': List<String>.from(e['brandId']),
+                            'brandNama': List<String>.from(
+                              (e['brandId'] as List).map(
+                                (id) => brandMap[id] ?? id,
+                              ),
+                            ),
+                          })
+                        .toList();
+
+                return Column(
+                  children: [
+                    TextField(
+                      controller: _searchSupplierController,
+                      decoration: const InputDecoration(
+                        labelText: 'Cari Supplier',
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          showSupplierList = true;
+                          supplierList =
+                              data
+                                  .where(
+                                    (e) => e['nama'].toLowerCase().contains(
+                                      value.toLowerCase(),
+                                    ),
+                                  )
+                                  .toList();
+                        });
+                      },
+                    ),
+                    if (showSupplierList)
+                      SizedBox(
+                        height: 150,
+                        child: ListView.builder(
+                          itemCount: supplierList.length,
+                          itemBuilder: (context, index) {
+                            final supplier = supplierList[index];
+                            return ListTile(
+                              title: Text(supplier['nama']),
+                              subtitle: Text(supplier['brandNama'].join(', ')),
+                              onTap: () {
+                                setState(() {
+                                  selectedSupplierId = supplier['id'];
+                                  selectedSupplierNama = supplier['nama'];
+                                  _searchSupplierController.text =
+                                      supplier['nama'];
+                                      
+                                      selectedSupplierBrands = List<String>.from(
+                                    supplier['brandId'],
+                                  );
+                                  if (selectedSupplierBrands.length == 1) {
+                                    selectedBrand =
+                                        selectedSupplierBrands.first;
+                                  } else {
+                                    selectedBrand = null; // tunggu user pilih
+                                  }
+                                  showSupplierList = false;
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+
+            const SizedBox(height: 16),
+            if (selectedSupplierBrands.isEmpty)
+              const TextField(
+                enabled: false,
+                decoration: InputDecoration(
+                  labelText: 'Pilih Supplier terlebih dahulu',
+                ),
+              )
+            else
+
             /// BARANG 
             StreamBuilder<QuerySnapshot>(
               stream:
-                  FirebaseFirestore.instance.collection('Barang').snapshots(),
+                  FirebaseFirestore.instance.collection('Barang').where('brandId', whereIn: selectedSupplierBrands).snapshots(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) {
                   return const CircularProgressIndicator();
@@ -342,94 +462,94 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
               ),
             ),
 
-            //const Divider(),
+            const Divider(),
 
-            /// SUPPLIER 
-            StreamBuilder<QuerySnapshot>(
-              stream:
-                  FirebaseFirestore.instance.collection('Supplier').where('brandId', arrayContains: selectedBrand).snapshots(),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return const CircularProgressIndicator();
-                }
+            // SUPPLIER 
+            // StreamBuilder<QuerySnapshot>(
+            //   stream:
+            //       FirebaseFirestore.instance.collection('Supplier').where('brandId', arrayContains: selectedBrand).snapshots(),
+            //   builder: (context, snapshot) {
+            //     if (!snapshot.hasData) {
+            //       return const CircularProgressIndicator();
+            //     }
 
-                final data =
-                    snapshot.data!.docs
-                        .map((e) => {
-                          'id': e.id, 
-                          'nama': e['nama'],
-                          'brandId': List<String>.from(e['brandId']),
-                            'brandNama': List<String>.from(
-                              (e['brandId'] as List).map(
-                                (id) => brandMap[id] ?? id,
-                              ),
-                            ),
-                          })
-                        .toList();
+            //     final data =
+            //         snapshot.data!.docs
+            //             .map((e) => {
+            //               'id': e.id, 
+            //               'nama': e['nama'],
+            //               'brandId': List<String>.from(e['brandId']),
+            //                 'brandNama': List<String>.from(
+            //                   (e['brandId'] as List).map(
+            //                     (id) => brandMap[id] ?? id,
+            //                   ),
+            //                 ),
+            //               })
+            //             .toList();
 
-                return Column(
-                  children: [
-                    TextField(
-                      controller: _searchSupplierController,
-                      decoration: const InputDecoration(
-                        labelText: 'Cari Supplier',
-                        border: OutlineInputBorder(),
-                      ),
-                      onChanged: (value) {
-                        setState(() {
-                          showSupplierList = true;
-                          supplierList =
-                              data
-                                  .where(
-                                    (e) => e['nama'].toLowerCase().contains(
-                                      value.toLowerCase(),
-                                    ),
-                                  )
-                                  .toList();
-                        });
-                      },
-                    ),
-                    if (showSupplierList)
-                      SizedBox(
-                        height: 150,
-                        child: ListView.builder(
-                          itemCount: supplierList.length,
-                          itemBuilder: (context, index) {
-                            final supplier = supplierList[index];
-                            return ListTile(
-                              title: Text(supplier['nama']),
-                              subtitle: Text(supplier['brandNama'].join(', ')),
-                              onTap: () {
-                                setState(() {
-                                  selectedSupplierId = supplier['id'];
-                                  selectedSupplierNama = supplier['nama'];
-                                  _searchSupplierController.text =
-                                      supplier['nama'];
-                                  showSupplierList = false;
-                                });
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
+            //     return Column(
+            //       children: [
+            //         TextField(
+            //           controller: _searchSupplierController,
+            //           decoration: const InputDecoration(
+            //             labelText: 'Cari Supplier',
+            //             border: OutlineInputBorder(),
+            //           ),
+            //           onChanged: (value) {
+            //             setState(() {
+            //               showSupplierList = true;
+            //               supplierList =
+            //                   data
+            //                       .where(
+            //                         (e) => e['nama'].toLowerCase().contains(
+            //                           value.toLowerCase(),
+            //                         ),
+            //                       )
+            //                       .toList();
+            //             });
+            //           },
+            //         ),
+            //         if (showSupplierList)
+            //           SizedBox(
+            //             height: 150,
+            //             child: ListView.builder(
+            //               itemCount: supplierList.length,
+            //               itemBuilder: (context, index) {
+            //                 final supplier = supplierList[index];
+            //                 return ListTile(
+            //                   title: Text(supplier['nama']),
+            //                   subtitle: Text(supplier['brandNama'].join(', ')),
+            //                   onTap: () {
+            //                     setState(() {
+            //                       selectedSupplierId = supplier['id'];
+            //                       selectedSupplierNama = supplier['nama'];
+            //                       _searchSupplierController.text =
+            //                           supplier['nama'];
+            //                       showSupplierList = false;
+            //                     });
+            //                   },
+            //                 );
+            //               },
+            //             ),
+            //           ),
+            //       ],
+            //     );
+            //   },
+            // ),
 
-            const SizedBox(height: 16),
+            // const SizedBox(height: 16),
 
-            TextField(
-              controller: _dateController,
-              readOnly: true,
-              decoration: const InputDecoration(
-                labelText: 'Tanggal',
-                border: OutlineInputBorder(),
-              ),
-              onTap: pilihTanggal,
-            ),
+            // TextField(
+            //   controller: _dateController,
+            //   readOnly: true,
+            //   decoration: const InputDecoration(
+            //     labelText: 'Tanggal',
+            //     border: OutlineInputBorder(),
+            //   ),
+            //   onTap: pilihTanggal,
+            // ),
 
-            const SizedBox(height: 20),
+            // const SizedBox(height: 20),
 
             Center(
               child: ElevatedButton(
