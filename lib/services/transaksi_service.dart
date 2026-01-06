@@ -57,7 +57,7 @@ class TransaksiService {
               }
               final next = lastKeluar + 1;
 
-        tr.set(ref, {'lastKeluar': next, lastDate: tanggal}, SetOptions(merge: true));
+        tr.set(ref, {'lastKeluar': next, 'lastKeluarDate': tanggal}, SetOptions(merge: true));
 
       return '${jenis.kode}-$tanggal-${next.toString()}';
     });
@@ -183,16 +183,11 @@ class TransaksiService {
       
       for (final item in items) {
         transaction.set(transaksiRef.collection('Items').doc(), item.toMap());
-        }
-    });
-
-    for (final item in items) {
         await StokService.updateStok(
           barangId: item.barangId,
           operator: -item.jumlah,
           namaBarang: item.barangNama,
         );
-    
         // final barangRef = firestore.collection('Barang').doc(item.barangId);
         // //final barangSnap = await transaction.get(barangRef);
         // transaction.update(barangRef, {
@@ -201,7 +196,7 @@ class TransaksiService {
 
         // transaction.set(transaksiRef.collection('Items').doc(), item.toMap());
       }
-    
+    });
 
     // for(final item in items){
     //   await StokService.checkAndNotify(
@@ -213,7 +208,6 @@ class TransaksiService {
     //   print(e);
     // }
   }
-
   static Future<void> editTransaksiMasuk({
     required String supplierId,
     required String transaksiId,

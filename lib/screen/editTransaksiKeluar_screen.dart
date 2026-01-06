@@ -63,13 +63,18 @@ class _EdittransaksikeluarScreenState extends State<EdittransaksikeluarScreen> {
 
     // _searchSupplierController.text = widget.transaksi.nama;
     // _dateController.text = widget.transaksi.tanggal;
+final ts = Transaksisnapshot['tanggalTransaksi'] as Timestamp;
 
     if (!mounted) return;
     setState(() {
-      _searchPelangganController.text = Transaksisnapshot['nama'] ?? '';
-      _dateController.text = Transaksisnapshot['tanggal'] ?? '';
+      selectedPelangganId = Transaksisnapshot['namaId'];
+       selectedPelanggan = Transaksisnapshot['nama'] ?? '';
+      selectedTanggalTransaksi = ts.toDate();
+      _searchPelangganController.text = selectedPelanggan!;
+      _dateController.text = selectedTanggalTransaksi!.toString().split(' ')[0];
+
       //_searchBarangController.text = Transaksisnapshot['barangId'] ?? '';
-      selectedPelanggan = Transaksisnapshot['nama'] ?? '';
+     
       isLoading = false;
     });
   }
