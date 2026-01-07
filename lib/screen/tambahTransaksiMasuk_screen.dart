@@ -179,6 +179,12 @@ class _TambahTransaksiMasukScreenState
 
     // // await batch.commit();
     // });
+    if (items.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Item tidak boleh kosong')));
+      return;
+    }
 
     try {
       await TransaksiService.TambahTransaksiMasuk(

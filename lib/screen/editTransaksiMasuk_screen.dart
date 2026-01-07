@@ -79,22 +79,26 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
     // _dateController.text = widget.transaksi.tanggal;
     final supplierId = Transaksisnapshot['namaId'];
 
-  // 🔥 AMBIL BRAND DARI SUPPLIER
+  // AMBIL BRAND DARI SUPPLIER
   final supplierSnap = await FirebaseFirestore.instance
       .collection('Supplier')
       .doc(supplierId)
       .get();
 
+      final ts = Transaksisnapshot['tanggalTransaksi'] as Timestamp;
+
     if (!mounted) return;
     setState(() {
-      _searchSupplierController.text = Transaksisnapshot['nama'] ?? '';
-      _dateController.text = Transaksisnapshot['tanggal'] ?? '';
-      //_searchBarangController.text = Transaksisnapshot['barangId'] ?? '';
       selectedSupplierId = Transaksisnapshot['namaId'] ?? '';
       selectedSupplierNama = Transaksisnapshot['nama'] ?? '';
+      selectedTanggalTransaksi = ts.toDate();
       selectedBrand = brand.isNotEmpty ? brand.first : '';
        selectedSupplierBrands =
         List<String>.from(supplierSnap['brandId']);
+      _searchSupplierController.text = selectedSupplierNama!;
+      _dateController.text = selectedTanggalTransaksi!.toString().split(' ')[0];
+      //_searchBarangController.text = Transaksisnapshot['barangId'] ?? '';
+      
       isLoading = false;
     });
   }
@@ -201,6 +205,13 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
     //     });
     //   }
     // });
+
+    if (items.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Item tidak boleh kosong')));
+      return;
+    }
     try{
     await TransaksiService.editTransaksiMasuk(
       supplierId: selectedSupplierId!,
@@ -210,12 +221,6 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
       //itemsLama: items, 
       itemsBaru: items, 
       );
-    if (items.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Item tidak boleh kosong')));
-      return;
-    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Transaksi berhasil diperbarui')),
@@ -442,7 +447,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
                    style: ElevatedButton.styleFrom(
                 backgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
                 foregroundColor: Colors.white,
-              ),
+                              ),
                 ),
               ],
             ),

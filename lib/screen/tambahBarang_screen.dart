@@ -311,6 +311,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
 
                 SizedBox(height: 16),
                 TextFormField(
+                  keyboardType: TextInputType.number,
                   controller: _hargaController,
                   decoration: InputDecoration(
                     labelText: 'Harga',
@@ -411,7 +412,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                   maxLines: 5,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
-                    hintText: "Deskrispsi",
+                    hintText: "Deskripsi",
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(
                       )

@@ -167,7 +167,14 @@ final ts = Transaksisnapshot['tanggalTransaksi'] as Timestamp;
     //     });
     //   }
     // });
+    if (items.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Item tidak boleh kosong')));
+      return;
+    }
 
+    try{
     await TransaksiService.editTransaksiKeluar(
       pelangganId: selectedPelangganId!,
       transaksiId: widget.transaksi.id, 
@@ -176,19 +183,18 @@ final ts = Transaksisnapshot['tanggalTransaksi'] as Timestamp;
       itemsBaru: items
       );
 
-    if (items.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Item tidak boleh kosong')));
-      return;
-    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Transaksi berhasil diperbarui')),
     );
     Navigator.pop(context);
     //await transaksiRef.update({'supplierId': selectedSupplier, 'tanggal': _dateController.text});
+  } catch(e){
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Transaksi berhasil diperbarui')),
+    );
   }
+   }
 
   @override
   Widget build(BuildContext context) {

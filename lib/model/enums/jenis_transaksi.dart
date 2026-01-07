@@ -25,9 +25,9 @@ extension JenisTransaksiLabel on JenisTransaksi {
   String get kode{
     switch (this) {
       case JenisTransaksi.masuk:
-        return 'IN';
+        return 'PI';
       case JenisTransaksi.keluar:
-        return 'OUT';
+        return 'SI';
     }
   }
 }

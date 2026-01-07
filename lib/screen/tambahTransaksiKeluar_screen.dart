@@ -198,9 +198,15 @@ class _TambahtransaksikeluarScreenState
       //   items: items,
       //   tanggal: _dateController.text,
       // );
+      if (items.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Item tidak boleh kosong')));
+      return;
+    }
 
       await TransaksiService.tambahTransaksiKeluar(
-        pelangganId: selectedPelanggan!,
+        pelangganId: selectedPelangganId!,
         pelangganNama: selectedPelanggan!,
         items: items,
         tanggalTransaksi: selectedTanggalTransaksi!,

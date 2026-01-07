@@ -354,6 +354,7 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
 
                 SizedBox(height: 16),
                 TextFormField(
+                  keyboardType: TextInputType.number,
                   controller: _hargaController,
                   decoration: InputDecoration(
                     labelText: 'Harga',

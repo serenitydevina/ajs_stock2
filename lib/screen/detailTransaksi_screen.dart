@@ -301,7 +301,7 @@ class _DetailTransaksiScreenState extends State<DetailTransaksiScreen> {
           ),
         ],
       ),
-      floatingActionButton: buildSpeedDial(),
+      floatingActionButton: widget.role == 'pimpinan' || widget.role == 'admin' ? buildSpeedDial() : null,
     );
   }
 
