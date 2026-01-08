@@ -372,16 +372,19 @@ class MainScreen extends StatefulWidget {
  Future<bool> _onWillPop(BuildContext context) async {
     return (await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Anda yakin ingin keluar?'),
+      builder: (context) => AlertDialog( 
+        backgroundColor:  Color.fromRGBO(102, 155, 188, 1.0),
+        title: const Text('Anda yakin ingin keluar?', style: TextStyle(color: Color.fromRGBO(193, 18, 31, 1.0),
+        ),
+        ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Tidak'),
+            child: const Text('Tidak', style: TextStyle(color: Color.fromRGBO(193, 18, 31, 1.0)),),
           ),
           TextButton(
             onPressed: () => SystemNavigator.pop(),
-            child: const Text('Ya'),
+            child: const Text('Ya', style: TextStyle(color: Color.fromRGBO(193, 18, 31, 1.0)),),
           ),
         ],
       ),
@@ -445,17 +448,17 @@ class _MainScreenState extends State<MainScreen> {
        final shouldExit = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            
-            title: const Text('Konfirmasi'),
-            content: const Text('Ingin keluar dari aplikasi ini?'),
+              backgroundColor:  Color.fromRGBO(102, 155, 188, 1.0),
+            title: const Text('Konfirmasi', style: TextStyle(color: Color.fromRGBO(193, 18, 31, 1.0))),
+            content: const Text('Ingin keluar dari aplikasi ini?', style: TextStyle(color: Color.fromRGBO(193, 18, 31, 1.0))),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Tidak'),
+                child: const Text('Tidak', style: TextStyle(color: Color.fromRGBO(193, 18, 31, 1.0))),
               ),
               TextButton(
                 onPressed: () => SystemNavigator.pop(),
-                child: const Text('Ya'),
+                child: const Text('Ya', style: TextStyle(color: Color.fromRGBO(193, 18, 31, 1.0))),
               ),
             ],
           ),
