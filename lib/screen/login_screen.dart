@@ -259,7 +259,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } else if (role == 'admin') {
       Navigator.pushReplacementNamed(context, '/admin');
     } else if (role == 'staffGudang') {
-      Navigator.pushReplacementNamed(context, '/staffGudang');
+      Navigator.pushReplacementNamed(context, '/staff');
     } else {
       _showSnackBar('Role tidak valid');
     }

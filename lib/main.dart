@@ -357,7 +357,7 @@ class MainApp extends StatelessWidget {
         '/splash': (context) => SplashScreen(),
         '/login': (context) => LoginScreen(),
         '/register': (context) => RegisterScreen(),
-        '/staffGudang': (context) => MainScreen(role: 'Staff Gudang',),
+        '/staff': (context) => MainScreen(role: 'Staff Gudang',),
         '/admin': (context) => MainScreen(role: 'admin',),
         '/pimpinan': (context) => MainScreen(role: 'pimpinan',),
       }
