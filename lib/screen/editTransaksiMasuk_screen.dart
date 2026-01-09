@@ -132,8 +132,13 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
   }
 
   void tambahItem() {
-    if (selectedBarangId == null || jumlahBarang <= 0) return;
-
+    if (selectedBarangId == null || jumlahBarang <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('barang dan jumlah harus diinput')),
+      );
+      return;
+    }
+    if (selectedBarangId == null) return;
     final index = items.indexWhere((item) => item.barangId == selectedBarangId);
      setState(() {
  if (index !=-1 ){
