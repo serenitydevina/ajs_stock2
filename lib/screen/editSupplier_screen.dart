@@ -294,17 +294,18 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                       icon: Icon(Icons.cancel_outlined, color: Colors.black),
                     ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Harap Di isi!';
-                    }
-                    return null;
-                  },
+                  // validator: (value) {
+                  //   if (value == null || value.isEmpty) {
+                  //     return 'Harap Di isi!';
+                  //   }
+                  //   return null;
+                  // },
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.all(5.0),
                 child: TextFormField(
+                  keyboardType: TextInputType.phone,
                   controller: _telpController,
                   decoration: InputDecoration(
                     labelText: 'No Telepon',
@@ -324,12 +325,12 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                       icon: Icon(Icons.cancel_outlined, color: Colors.black),
                     ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Harap Di isi!';
-                    }
-                    return null;
-                  },
+                  // validator: (value) {
+                  //   if (value == null || value.isEmpty) {
+                  //     return 'Harap Di isi!';
+                  //   }
+                  //   return null;
+                  // },
                 ),
               ),
               const SizedBox(height: 16),

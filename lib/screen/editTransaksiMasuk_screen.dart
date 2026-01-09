@@ -228,7 +228,7 @@ class _EdittransaksiScreenState extends State<EdittransaksimasukScreen> {
       );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Transaksi berhasil diperbarui')),
+      const SnackBar(content: Text('Transaksi Barang Masuk berhasil diperbarui')),
     );
     Navigator.pop(context);
     //await transaksiRef.update({'supplierId': selectedSupplier, 'tanggal': _dateController.text});

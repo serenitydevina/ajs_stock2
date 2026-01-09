@@ -38,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen> {
       }else if(role == 'admin'){
         Navigator.pushReplacementNamed(context, '/admin');
       }else{
-        Navigator.pushReplacementNamed(context, '/staffGudang');
+        Navigator.pushReplacementNamed(context, '/staff');
       }
       } on FirebaseException catch(e){
         print('Firebase error: ${e.code}');

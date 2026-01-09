@@ -191,7 +191,7 @@ final ts = Transaksisnapshot['tanggalTransaksi'] as Timestamp;
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Transaksi berhasil diperbarui')),
+      const SnackBar(content: Text('Transaksi Barang Keluar berhasil diperbarui')),
     );
     Navigator.pop(context);
     //await transaksiRef.update({'supplierId': selectedSupplier, 'tanggal': _dateController.text});

@@ -16,135 +16,135 @@ import 'package:http/http.dart' as http;
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
-Future<void> requestNotificationPermission() async {
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
-  NotificationSettings settings = await messaging.requestPermission(
-    alert: true,
-    announcement: false,
-    badge: true,
-    carPlay: false,
-    criticalAlert: false,
-    provisional: false,
-    sound: true,
-  );
+// Future<void> requestNotificationPermission() async {
+//   FirebaseMessaging messaging = FirebaseMessaging.instance;
+//   NotificationSettings settings = await messaging.requestPermission(
+//     alert: true,
+//     announcement: false,
+//     badge: true,
+//     carPlay: false,
+//     criticalAlert: false,
+//     provisional: false,
+//     sound: true,
+//   );
 
-  // FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-  //   //print('Got a message : ${message.notification?.title}');
-  //   flutterLocalNotificationsPlugin.show(
-  //     0,
-  //     message.notification?.title,
-  //     message.notification?.body,
-  //     NotificationDetails(
-  //       android: AndroidNotificationDetails(
-  //         'stok_channel',
-  //         'peringatan stok menipis',
-  //         importance: Importance.max,
-  //         priority: Priority.high,
-  //       ),
-  //     ),
-  //   );
-  // });
+//   // FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+//   //   //print('Got a message : ${message.notification?.title}');
+//   //   flutterLocalNotificationsPlugin.show(
+//   //     0,
+//   //     message.notification?.title,
+//   //     message.notification?.body,
+//   //     NotificationDetails(
+//   //       android: AndroidNotificationDetails(
+//   //         'stok_channel',
+//   //         'peringatan stok menipis',
+//   //         importance: Importance.max,
+//   //         priority: Priority.high,
+//   //       ),
+//   //     ),
+//   //   );
+//   // });
 
-  // FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-  //   print('A new onMessageOpenedApp event was published!');
-  // });
+//   // FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+//   //   print('A new onMessageOpenedApp event was published!');
+//   // });
 
-    if(settings.authorizationStatus == AuthorizationStatus.authorized){
-      print('Izin Notifikasi diberikan');
-    }else if (settings.authorizationStatus == AuthorizationStatus.provisional){
-      print('Izin Notifikasi sementara diberikan');
-    }else{
-      print('Izin Notifikasi tidak diberikan');
-    }
-}
+//     if(settings.authorizationStatus == AuthorizationStatus.authorized){
+//       print('Izin Notifikasi diberikan');
+//     }else if (settings.authorizationStatus == AuthorizationStatus.provisional){
+//       print('Izin Notifikasi sementara diberikan');
+//     }else{
+//       print('Izin Notifikasi tidak diberikan');
+//     }
+// }
 
-void setupFCMListeners() {
-  FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-    // if (message.data.isNotEmpty) {
-    //   await showNotificationFromData(message.data);
-    // } 
-    // else if (message.notification != null) {
-    //   await showBasicNotification(
-    //     message.notification!.title,
-    //     message.notification!.body,
-    //   );
-    // }
-    print('=== FCM MESSAGE MASUK ===');
-    print('Notification: ${message.notification}');
-    print('Data: ${message.data}');
-    print('========================');
+// void setupFCMListeners() {
+//   FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
+//     // if (message.data.isNotEmpty) {
+//     //   await showNotificationFromData(message.data);
+//     // } 
+//     // else if (message.notification != null) {
+//     //   await showBasicNotification(
+//     //     message.notification!.title,
+//     //     message.notification!.body,
+//     //   );
+//     // }
+//     print('=== FCM MESSAGE MASUK ===');
+//     print('Notification: ${message.notification}');
+//     print('Data: ${message.data}');
+//     print('========================');
 
-    if (message.notification != null) {
-      await showBasicNotification(
-        message.notification!.title,
-        message.notification!.body,
-      );
-    }
-  });
-}
+//     if (message.notification != null) {
+//       await showBasicNotification(
+//         message.notification!.title,
+//         message.notification!.body,
+//       );
+//     }
+//   });
+// }
 
-Future<void> showBasicNotification(String? title, String? body) async {
-  final android = AndroidNotificationDetails(
-    'stok_channel',
-    'Peringatan Stok Menipis',
-    importance: Importance.max,
-    priority: Priority.high,
-  );
-  final platform = NotificationDetails(android: android);
-  await flutterLocalNotificationsPlugin.show(
-    0,
-    title,
-    body,
-    platform,
-  );
-}
-Future<void> showNotificationFromData(Map<String, dynamic> data) async {
-  final title = data['title'] ?? 'Pesan Baru';
-  final body = data['body'] ?? '';
-  // final sender = data['senderName'] ?? 'Pengirim tidak diketahui';
-  // final time = data['sentAt'] ?? '';
-  // final photoUrl = data['senderPhotoUrl'] ?? '';
+// Future<void> showBasicNotification(String? title, String? body) async {
+//   final android = AndroidNotificationDetails(
+//     'stok_channel',
+//     'Peringatan Stok Menipis',
+//     importance: Importance.max,
+//     priority: Priority.high,
+//   );
+//   final platform = NotificationDetails(android: android);
+//   await flutterLocalNotificationsPlugin.show(
+//     0,
+//     title,
+//     body,
+//     platform,
+//   );
+// }
+// Future<void> showNotificationFromData(Map<String, dynamic> data) async {
+//   final title = data['title'] ?? 'Pesan Baru';
+//   final body = data['body'] ?? '';
+//   // final sender = data['senderName'] ?? 'Pengirim tidak diketahui';
+//   // final time = data['sentAt'] ?? '';
+//   // final photoUrl = data['senderPhotoUrl'] ?? '';
 
-  // ByteArrayAndroidBitmap? largeIconBitmap;
-  // if (photoUrl.isNotEmpty) {
-  //   final base64 = await _networkImageToBase64(photoUrl);
-  //   if (base64 != null) {
-  //     largeIconBitmap = ByteArrayAndroidBitmap.fromBase64String(base64);
-  //   }
-  // }
+//   // ByteArrayAndroidBitmap? largeIconBitmap;
+//   // if (photoUrl.isNotEmpty) {
+//   //   final base64 = await _networkImageToBase64(photoUrl);
+//   //   if (base64 != null) {
+//   //     largeIconBitmap = ByteArrayAndroidBitmap.fromBase64String(base64);
+//   //   }
+//   // }
 
-  // final styleInfo =
-  //     largeIconBitmap != null
-  //         ? BigPictureStyleInformation(
-  //           largeIconBitmap,
-  //           contentTitle: title,
-  //           summaryText: '$body\n\nDari: $sender - $time',
-  //           largeIcon: largeIconBitmap,
-  //           hideExpandedLargeIcon: true,
-  //         )
-  //         : BigTextStyleInformation(
-  //           '$body\n\nDari: $sender\nWaktu: $time',
-  //           contentTitle: title,
-  //         );
+//   // final styleInfo =
+//   //     largeIconBitmap != null
+//   //         ? BigPictureStyleInformation(
+//   //           largeIconBitmap,
+//   //           contentTitle: title,
+//   //           summaryText: '$body\n\nDari: $sender - $time',
+//   //           largeIcon: largeIconBitmap,
+//   //           hideExpandedLargeIcon: true,
+//   //         )
+//   //         : BigTextStyleInformation(
+//   //           '$body\n\nDari: $sender\nWaktu: $time',
+//   //           contentTitle: title,
+//   //         );
 
-  // final simpleStyleInfo = BigTextStyleInformation(
-  //   '$body\n\nDari: $sender\nWaktu: $time',
-  //   contentTitle: title,
-  // );
+//   // final simpleStyleInfo = BigTextStyleInformation(
+//   //   '$body\n\nDari: $sender\nWaktu: $time',
+//   //   contentTitle: title,
+//   // );
 
-  final androidDetails = AndroidNotificationDetails(
-    'stok_channel',
-    'Peringatan Stok Menipis',
-    channelDescription: 'Notifikasi dengan detail tambahan',
-    //styleInformation: simpleStyleInfo,
-    //largeIcon: largeIconBitmap,
-    importance: Importance.max,
-    priority: Priority.max,
-  );
+//   final androidDetails = AndroidNotificationDetails(
+//     'stok_channel',
+//     'Peringatan Stok Menipis',
+//     channelDescription: 'Notifikasi dengan detail tambahan',
+//     //styleInformation: simpleStyleInfo,
+//     //largeIcon: largeIconBitmap,
+//     importance: Importance.max,
+//     priority: Priority.max,
+//   );
 
-  final platform = NotificationDetails(android: androidDetails);
-  await flutterLocalNotificationsPlugin.show(1, title, body, platform);
-}
+//   final platform = NotificationDetails(android: androidDetails);
+//   await flutterLocalNotificationsPlugin.show(1, title, body, platform);
+// }
 
 // Future<String?> _networkImageToBase64(String url) async {
 //   try {
@@ -156,22 +156,22 @@ Future<void> showNotificationFromData(Map<String, dynamic> data) async {
 //   return null;
 // }
 
-Future<void> subscribeToTopic() async {
-  await FirebaseMessaging.instance.subscribeToTopic('stok-alert');
-}
+// Future<void> subscribeToTopic() async {
+//   await FirebaseMessaging.instance.subscribeToTopic('stok-alert');
+// }
 
-Future<void> unsubscribeFromTopic() async {
-  await FirebaseMessaging.instance.unsubscribeFromTopic('stok-alert');
-}
+// Future<void> unsubscribeFromTopic() async {
+//   await FirebaseMessaging.instance.unsubscribeFromTopic('stok-alert');
+// }
 
-Future<void> handleTopic(String role) async {
-  if(role == 'pimpinan') {
-    await subscribeToTopic();
-  }else {
-    await unsubscribeFromTopic();
-  }
-  //await subscribeToTopic(topic);
-}
+// Future<void> handleTopic(String role) async {
+//   if(role == 'pimpinan') {
+//     await subscribeToTopic();
+//   }else {
+//     await unsubscribeFromTopic();
+//   }
+//   //await subscribeToTopic(topic);
+// }
 
 // Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 //   await Firebase.initializeApp();
@@ -225,89 +225,59 @@ Future<void> handleTopic(String role) async {
 //   // }
 // }
 
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+// Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+//   WidgetsFlutterBinding.ensureInitialized();
+//   await Firebase.initializeApp(
+//     options: DefaultFirebaseOptions.currentPlatform,
+//   );
 
-  final FlutterLocalNotificationsPlugin fln =
-      FlutterLocalNotificationsPlugin();
+//   final FlutterLocalNotificationsPlugin fln =
+//       FlutterLocalNotificationsPlugin();
 
-  const AndroidInitializationSettings androidInit =
-      AndroidInitializationSettings('@mipmap/ic_launcher');
+//   const AndroidInitializationSettings androidInit =
+//       AndroidInitializationSettings('@mipmap/ic_launcher');
 
-  const InitializationSettings initSettings =
-      InitializationSettings(android: androidInit);
+//   const InitializationSettings initSettings =
+//       InitializationSettings(android: androidInit);
 
-  await fln.initialize(initSettings);
+//   await fln.initialize(initSettings);
 
-  const AndroidNotificationDetails androidDetails =
-      AndroidNotificationDetails(
-    'stok_channel',
-    'Peringatan Stok Menipis',
-    importance: Importance.max,
-    priority: Priority.high,
-  );
+//   const AndroidNotificationDetails androidDetails =
+//       AndroidNotificationDetails(
+//     'stok_channel',
+//     'Peringatan Stok Menipis',
+//     importance: Importance.max,
+//     priority: Priority.high,
+//   );
 
-  const NotificationDetails platformDetails =
-      NotificationDetails(android: androidDetails);
+//   const NotificationDetails platformDetails =
+//       NotificationDetails(android: androidDetails);
 
-  // final title = message.data['title'] ?? 'Notifikasi';
-  // final body = message.data['body'] ?? '';
-  final title = message.notification?.title ?? 'Notifikasi';
-final body = message.notification?.body ?? '';
+//   // final title = message.data['title'] ?? 'Notifikasi';
+//   // final body = message.data['body'] ?? '';
+//   final title = message.notification?.title ?? 'Notifikasi';
+// final body = message.notification?.body ?? '';
 
 
-  await fln.show(
-    message.hashCode,
-    title,
-    body,
-    platformDetails,
-  );
-}
+//   await fln.show(
+//     message.hashCode,
+//     title,
+//     body,
+//     platformDetails,
+//   );
+// }
 
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  print('MAIN() START');
+
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-    print('FIREBASE INIT DONE');
 
-  await FirebaseMessaging.instance.subscribeToTopic('stok-alert');
-  print('SUBSCRIBE ke topic stok-alert');
-
-FirebaseMessaging.onBackgroundMessage(
-    _firebaseMessagingBackgroundHandler,
-  );
-  const AndroidInitializationSettings androidInit =
-      AndroidInitializationSettings('@mipmap/ic_launcher');
-
-  final InitializationSettings settings = InitializationSettings(
-    android: androidInit,
-    iOS: DarwinInitializationSettings(),
-  );
-
-  await flutterLocalNotificationsPlugin.initialize(settings);
-
-  const AndroidNotificationChannel channel = AndroidNotificationChannel(
-  'stok_channel',
-  'Peringatan Stok Menipis',
-  description: 'Notifikasi stok menipis',
-  importance: Importance.max,
-);
-  
-
-  await flutterLocalNotificationsPlugin
-      .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()
-      ?.createNotificationChannel(channel);
-
-  setupFCMListeners();
-
-  await requestNotificationPermission();
+  // FirebaseMessaging.onBackgroundMessage(
+  //   _firebaseMessagingBackgroundHandler,
+  // );
 
   runApp(const MainApp());
 }

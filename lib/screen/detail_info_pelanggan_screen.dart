@@ -44,7 +44,12 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
                 child: Text('Batal', style: TextStyle(color: Colors.white)),
               ),
               TextButton(
-                onPressed: () => Navigator.pop(context, true),
+                onPressed: () {
+                  Navigator.pop(context, true);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Pelanggan berhasil dihapus')),
+                      );
+                },
                 child: Text('Hapus', style: TextStyle(color: Colors.white)),
               ),
             ],
@@ -251,9 +256,9 @@ class _DetailInfoPelangganScreenState extends State<DetailInfoPelangganScreen> {
 
                       //Navigator.pop(context);
 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Pelanggan berhasil dihapus')),
-                      );
+                      // ScaffoldMessenger.of(context).showSnackBar(
+                      //   SnackBar(content: Text('Pelanggan berhasil dihapus')),
+                      // );
                     },
                     child: Text(
                       'Hapus Pelanggan',

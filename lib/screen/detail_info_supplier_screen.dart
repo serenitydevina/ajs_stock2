@@ -36,7 +36,10 @@ class _DetailInfoSupplierScreenState extends State<DetailInfoSupplierScreen> {
                 child: Text('Batal', style: TextStyle(color: Colors.white)),
               ),
               TextButton(
-                onPressed: () => Navigator.pop(context, true),
+                onPressed: () {
+                  Navigator.pop(context, true);
+                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Supplier berhasil dihapus')));
+                },
                 child: Text('Hapus', style: TextStyle(color: Colors.white)),
               ),
             ],
@@ -252,7 +255,7 @@ class _DetailInfoSupplierScreenState extends State<DetailInfoSupplierScreen> {
           
           //Navigator.pop(context);
           
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Supplier berhasil dihapus')));
+          // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Supplier berhasil dihapus')));
               },
               child: Text(
           'Hapus Supplier',

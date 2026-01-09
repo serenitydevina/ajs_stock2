@@ -218,6 +218,7 @@ class _EditpelangganScreenState extends State<EditPelangganScreen> {
               Padding(
                 padding: EdgeInsets.all(5.0),
                 child: TextFormField(
+                  keyboardType: TextInputType.phone,
                   controller: _telpcontroller,
                   decoration: InputDecoration(
                     labelText: 'Nomor Telepon',
