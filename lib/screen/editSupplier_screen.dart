@@ -45,6 +45,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
       _telpController.text = data['telp'] ?? '';
       //_selectedBrands = data['brandId'] ?? '';
       _selectedBrands = List<String>.from(data['brandId'] ?? []);
+      _selectedBrandnama = List<String>.from(data['brandNama'] ?? []);
     }
   }
   // Future<bool> _cekDuplikat(String nama, String alamat, String telp) async {
