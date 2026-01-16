@@ -47,6 +47,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
       _selectedBrands = List<String>.from(data['brandId'] ?? []);
       _selectedBrandnama = List<String>.from(data['brandNama'] ?? []);
     }
+    assert(_selectedBrands.length == _selectedBrandnama.length);
   }
   // Future<bool> _cekDuplikat(String nama, String alamat, String telp) async {
   //   final snapshot = await FirebaseFirestore.instance
@@ -256,11 +257,20 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                                 onChanged: (isChecked) {
                                   setState(() {
                                     if (isChecked == true) {
+                                      if(!_selectedBrands.contains(brandId)){
+
+                                      
                                       _selectedBrands.add(brandId);
                                       _selectedBrandnama.add(brandName);
+                                      }
                                     } else {
+                                      final index = _selectedBrands.indexOf(brandId);
+                                      if(index != -1){
+                                        
+                                      
                                       _selectedBrands.remove(brandId);
                                       _selectedBrandnama.remove(brandName);
+                                      }
                                     }
                                   });
                                 },

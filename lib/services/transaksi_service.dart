@@ -35,7 +35,7 @@ class TransaksiService {
         tr.set(ref, {'lastMasuk': next, 'lastMonth': tanggal}, SetOptions(merge: true));
 
 
-      return '${jenis.kode} / AJS - ${tanggal}${next.toString().padLeft(4, '0')}';
+      return '${jenis.kode} / AJS - ${tanggal}${next.toString().padLeft(3, '0')}';
     });
   }
 
@@ -65,7 +65,7 @@ class TransaksiService {
 
         tr.set(ref, {'lastKeluar': next, 'lastMonth': tanggal}, SetOptions(merge: true));
 
-      return '${jenis.kode} / AJS - ${tanggal}${next.toString().padLeft(4, '0')}';
+      return '${jenis.kode} / AJS - ${tanggal}${next.toString().padLeft(3, '0')}';
     });
   }
 
