@@ -47,7 +47,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<bool> _dialogSignOut() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
+        title: Text('Konfirmasi Log out', style: TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          'Apakah anda yakin ingin log out / akun keluar dari aplikasi ini?',
+          style: TextStyle(color: Colors.white),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('Tidak', style: TextStyle(color: Colors.white),
+            ),
+          ),
+          TextButton(
+            onPressed: () { Navigator.pop(context, true);
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Anda berhasil Logout')),  
+              );
+            },
+            child: Text('Ya', style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ]  
+        ),
+      );
+   return confirm ?? false;
+  }
+
 Future<void> signOut(BuildContext context) async{
+
    if (!mounted) return;
   await FirebaseAuth.instance.signOut();
   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => LoginScreen()), (route) => false);
@@ -124,7 +158,17 @@ Future<void> signOut(BuildContext context) async{
                 leading: Icon(Icons.logout, ),
                 title: Text('Logout'),
                 trailing: Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () => signOut(context),
+                // onTap: () => signOut(context),
+                onTap: () async {
+                 final confirm = await _dialogSignOut();
+                 if(confirm == true){
+                   await signOut(context);
+              //      ScaffoldMessenger.of(context).showSnackBar(
+              //   SnackBar(content: Text('Anda berhasil Logout')),  
+              // );
+                 }
+                 //if(!mounted) return;
+                },
               ),
           ],
         ),
