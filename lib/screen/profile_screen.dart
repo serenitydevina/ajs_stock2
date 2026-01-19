@@ -53,16 +53,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         backgroundColor: Color.fromRGBO(102, 155, 188, 1.0),
-        title: Text('Konfirmasi Log out', style: TextStyle(color:Color.fromRGBO(193, 18, 31, 1.0),),
+        title: Text('Konfirmasi Log out', style: TextStyle(color: Colors.white),
         ),
         content: Text(
           'Apakah anda yakin ingin log out / akun keluar dari aplikasi ini?',
-          style: TextStyle(color: Color.fromRGBO(193, 18, 31, 1.0),),
+          style: TextStyle(color:Colors.white),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Tidak', style: TextStyle(color: Color.fromRGBO(193, 18, 31, 1.0),),
+            child: Text('Tidak', style: TextStyle(color:Colors.white),
             ),
           ),
           TextButton(
@@ -71,7 +71,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SnackBar(content: Text('Anda berhasil Logout')),  
               );
             },
-            child: Text('Ya', style: TextStyle(color:Color.fromRGBO(193, 18, 31, 1.0),),
+            child: Text('Ya', style: TextStyle(color:Colors.white),
             ),
           ),
         ]  
