@@ -21,6 +21,7 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
   final ImagePicker _picker = ImagePicker();
   //bool _isUploading = false;
    final _formKey = GlobalKey<FormState>();
+   bool _isLoading = false;
   Future<void> _pickImage(ImageSource source) async {
     final pickedFile = await _picker.pickImage(source: source);
     if(pickedFile !=null){
@@ -77,8 +78,17 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
     );
     return; // STOP proses simpan
   }
+  if(_isLoading) return;
 
   if(!_formKey.currentState!.validate() || _image == null) return;
+  
+  // if(!_formKey.currentState!.validate()) return;
+  setState(() {
+    _isLoading = true;
+
+  });
+
+  try{
 
   final uid = FirebaseAuth.instance.currentUser?.uid;
   final now = DateTime.now();
@@ -141,6 +151,15 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
     );
     Navigator.pop(context);
   //}
+  }catch (e){
+    ScaffoldMessenger.of(context). showSnackBar(
+      SnackBar(content: Text("Gagal Menambah: $e"))
+    );
+  } finally{
+    setState(() {
+      _isLoading = false;
+    });
+  }
   }
   @override
   Widget build(BuildContext context) {
@@ -216,9 +235,10 @@ class _TambahbrandScreenState extends State<TambahbrandScreen> {
             SizedBox(height: 16),
             ElevatedButton(
               onPressed: (){
-                _tambahBrand();
+                _isLoading? null : _tambahBrand();
               }, 
-              child: Text("Submit", style: TextStyle(color: Colors.white)), 
+              child: _isLoading ? const CircularProgressIndicator(color: Colors.white,) :
+              Text("Submit", style: TextStyle(color: Colors.white)), 
               style: ElevatedButton.styleFrom(backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10.0),

@@ -18,6 +18,7 @@ final TextEditingController _telpController = TextEditingController();
 List<String> _selectedBrands = [];
 List<String> _selectedBrandnama = [];
  final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
 
  String extractKey(String input) {
     return input.toLowerCase().replaceAll(RegExp(r'[^a-zA-Z0-9]'), '');
@@ -40,8 +41,15 @@ List<String> _selectedBrandnama = [];
       );
       return;
     }
-
+    if(_isLoading) return;
     if(!_formKey.currentState!.validate()|| _selectedBrands.isEmpty) return;
+  //if(!_formKey.currentState!.validate()) return;
+  setState(() {
+    _isLoading = true;
+
+  });
+
+  try{
 
   final uid = FirebaseAuth.instance.currentUser?.uid;
    final now = DateTime.now();
@@ -93,7 +101,16 @@ List<String> _selectedBrandnama = [];
     );
     Navigator.pop(context);  
   //}
+} catch (e){
+  ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Gagal menambah: $e'))
+  );
+} finally {
+  setState(() {
+    _isLoading = false;
+  });
 }
+ }
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +277,7 @@ List<String> _selectedBrandnama = [];
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: (){
-                  _tambahSupplier();
+                  _isLoading? null : _tambahSupplier();
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
@@ -269,7 +286,8 @@ List<String> _selectedBrandnama = [];
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
                 ),
-                child: Text('Tambah', style: TextStyle(color: Colors.white),),
+                child: _isLoading? const CircularProgressIndicator( color: Colors.white,) :
+                Text('Tambah', style: TextStyle(color: Colors.white),),
                 )
            ],
       

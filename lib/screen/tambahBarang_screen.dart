@@ -30,6 +30,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
   final _formKey = GlobalKey<FormState>();
   String? _selectedBrand;
   String? _selectedBrandnama;
+  bool _isLoading = false;
 
   Future<void> _pickImage(ImageSource source) async {
     final pickedFile = await _picker.pickImage(source: source);
@@ -66,6 +67,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
   }
 
   Future<void> _tambahBarang() async{
+    
     _formKey.currentState!.validate();
     if (_image == null) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -76,9 +78,14 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
     );
     return; // STOP proses simpan
   }
+  if(_isLoading) return;
 
   if(!_formKey.currentState!.validate() || _image == null) return;
 
+  setState(() {
+    _isLoading = true;
+  });
+try{
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final now = DateTime.now();
     if (uid == null) {
@@ -137,7 +144,15 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
       );
       Navigator.pop(context);
     //}
-
+} catch (e){
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('Gagal menambah: $e'))
+  );
+} finally{
+  setState(() {
+    _isLoading = false;
+  });
+}
   }
 
   @override
@@ -424,7 +439,7 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                 const SizedBox(height: 16,),
                 ElevatedButton(
                   onPressed: (){
-                    _tambahBarang();
+                   _isLoading?null: _tambahBarang();
                   }, 
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
@@ -433,7 +448,8 @@ class _TambahbarangScreenState extends State<TambahBarangScreen> {
                     ),
                     padding: EdgeInsets.symmetric(horizontal: 50, vertical: 16),
                   ),
-                  child: Text('Tambah', style: TextStyle(color: Colors.white),
+                  child: _isLoading ? const CircularProgressIndicator(color: Colors.white,) : 
+                  Text('Tambah', style: TextStyle(color: Colors.white),
                   ),
                   ),
               ],

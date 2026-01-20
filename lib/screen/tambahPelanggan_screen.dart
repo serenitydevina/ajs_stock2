@@ -15,6 +15,7 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
   final TextEditingController _alamatcontroller = TextEditingController();
   final TextEditingController _telpcontroller = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
 
   Future<bool> _cekDuplikat(String nama, String asal, String alamat, String telp) async {
     final snapshot = await FirebaseFirestore.instance
@@ -28,6 +29,14 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
   }
 
  Future<void> _tambahPelanggan() async {
+  if(_isLoading) return;
+  
+  if(!_formKey.currentState!.validate()) return;
+  setState(() {
+    _isLoading = true;
+
+  });
+  try {
   final uid = FirebaseAuth.instance.currentUser?.uid;
    final now = DateTime.now();
   if (uid == null) {
@@ -61,13 +70,27 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
       'createdAt': now,
       'uid': uid,
     });
-
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Pelanggan Berhasil Ditambahkan')),
     );
+    //if(!mounted) return;
     Navigator.pop(context);  
+    //Navigator.pop(context, true);
+  } 
+
+  } catch(e){
+     ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Gagal menambah: $e'))
+     );
+  } finally {
+    if(mounted){
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
-}
+
+  } 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -202,7 +225,7 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed:  _tambahPelanggan,
+                onPressed: _isLoading?null : _tambahPelanggan,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
                   shape: RoundedRectangleBorder(
@@ -210,7 +233,8 @@ class _TambahpelangganScreenState extends State<TambahpelangganScreen> {
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
                 ),
-                child: Text('Tambah', style: TextStyle(color: Colors.white),),
+                child: _isLoading ? const CircularProgressIndicator(color: Colors.white,) :
+                Text('Tambah', style: TextStyle(color: Colors.white),),
                 )
             ],
           ),
