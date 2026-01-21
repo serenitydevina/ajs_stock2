@@ -293,7 +293,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 
                 children: [
                   ElevatedButton(
-                    onPressed: _register,
+                    onPressed: _isLoading?null:_register,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
                       shape: RoundedRectangleBorder(
@@ -302,7 +302,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                      fixedSize: Size(225, 40),
                     ),
-                    child: Text('Register', style: TextStyle(
+                    child: _isLoading?const CircularProgressIndicator(color: Colors.white,) :
+                    Text('Register', style: TextStyle(
                       fontFamily: 'Righteous',
                       color: Colors.white, ),
                     ),

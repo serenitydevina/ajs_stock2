@@ -171,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 
                 children: [
                   ElevatedButton(
-                    onPressed: _login,
+                    onPressed: _isLoading?null:_login,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Color.fromRGBO(193, 18, 31, 1.0),
                       shape: RoundedRectangleBorder(
@@ -180,7 +180,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                      fixedSize: Size(225, 40),
                     ),
-                    child: Text('Login', style: TextStyle(
+                    child: _isLoading ? CircularProgressIndicator(color: Colors.white,) :
+                    Text('Login', style: TextStyle(
                       fontFamily: 'Righteous',
                       color: Colors.white, ),
                     ),
