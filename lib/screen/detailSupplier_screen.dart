@@ -16,13 +16,14 @@ class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
   List<Supplier> _allResult = [];
   List<Supplier> _resultList = [];
   final TextEditingController _searchController = TextEditingController();
-  
+
   @override
-  void initState(){
+  void initState() {
     super.initState();
     _searchController.addListener(_onSearchChanged);
   }
-  _onSearchChanged(){
+
+  _onSearchChanged() {
     searchResultList();
   }
 
@@ -32,7 +33,9 @@ class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
       for (var supplier in _allResult) {
         var name = supplier.nama.toLowerCase();
         var search = _searchController.text.toLowerCase();
-         var brand = supplier.brandNama.any((x) => x.toLowerCase().contains(search));
+        var brand = supplier.brandNama.any(
+          (x) => x.toLowerCase().contains(search),
+        );
         if (name.contains(search) || brand) {
           showResults.add(supplier);
         }
@@ -58,13 +61,13 @@ class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        leading: IconButton
-        (onPressed: () {
-          Navigator.pop(context);
+        leading: IconButton(
+          onPressed: () {
+            Navigator.pop(context);
           },
-          icon: Icon(Icons.arrow_back, color: Colors.black,),
-          ),
-        title: Text('Supplier', style: TextStyle(color: Colors.black),),
+          icon: Icon(Icons.arrow_back, color: Colors.black),
+        ),
+        title: Text('Supplier', style: TextStyle(color: Colors.black)),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       ),
       body: SingleChildScrollView(
@@ -81,25 +84,28 @@ class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
                   controller: _searchController,
                   autofocus: false,
                   decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.search, color: Colors.white,),
+                    prefixIcon: Icon(Icons.search, color: Colors.white),
                     hintText: 'Cari Supplier',
                     hintStyle: TextStyle(color: Colors.white),
                     border: InputBorder.none,
-                     contentPadding: EdgeInsets.all(16),
+                    contentPadding: EdgeInsets.all(16),
                   ),
-                  style: TextStyle(color: Colors.white), 
+                  style: TextStyle(color: Colors.white),
                 ),
               ),
-              ),
-              SizedBox(
-                height: 16,
-              ),
-              StreamBuilder<QuerySnapshot>(
-                  stream: 
-                  FirebaseFirestore.instance.collection('Supplier').orderBy('nama', descending: false).snapshots(),
-                   builder: (context, snapshot) {
-                     if(!snapshot.hasData) return Center(child: CircularProgressIndicator(),);
-                    _allResult = snapshot.data!.docs.map((doc) {
+            ),
+            SizedBox(height: 16),
+            StreamBuilder<QuerySnapshot>(
+              stream:
+                  FirebaseFirestore.instance
+                      .collection('Supplier')
+                      .orderBy('nama', descending: false)
+                      .snapshots(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData)
+                  return Center(child: CircularProgressIndicator());
+                _allResult =
+                    snapshot.data!.docs.map((doc) {
                       final data = doc.data() as Map<String, dynamic>;
                       DateTime createdAt;
                       if (data['createdAt'] is Timestamp) {
@@ -111,22 +117,21 @@ class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
                       } else {
                         createdAt = DateTime.now();
                       }
-                        return Supplier(
-                          id: doc.id,
-                          nama: data['nama'],
-                          brandId: List<String>.from(data['brandId'] ?? []),
-                          brandNama: List<String>.from(data['brandNama'] ?? []),
-                          alamat: data['alamat'],
-                          telp: data['telp'],
-                          createdAt: createdAt,
-            
-                        );
+                      return Supplier(
+                        id: doc.id,
+                        nama: data['nama'],
+                        brandId: List<String>.from(data['brandId'] ?? []),
+                        brandNama: List<String>.from(data['brandNama'] ?? []),
+                        alamat: data['alamat'],
+                        telp: data['telp'],
+                        createdAt: createdAt,
+                      );
                     }).toList();
 
-                    if (_searchController.text.isEmpty) {
-                      _resultList = List.from(_allResult);
-                    }
-                   return ListView.builder(
+                if (_searchController.text.isEmpty) {
+                  _resultList = List.from(_allResult);
+                }
+                return ListView.builder(
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   itemCount: _resultList.length,
@@ -141,30 +146,54 @@ class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.white),
                         ),
-                        subtitle: StreamBuilder<QuerySnapshot>(
-                           stream: FirebaseFirestore.instance
-                            .collection('Brand')
-                            .where(FieldPath.documentId, whereIn: supplier.brandId)
-                            .snapshots(),
-                            builder: (context, brandSnap) {
-                               if (!brandSnap.hasData) return Text("-", style: TextStyle(color: Colors.white));
-
-                                final brandNames = brandSnap.data!.docs.map((doc) {
-                                    final b = doc.data() as Map<String, dynamic>;
-                                 return b['nama'] ?? "-";
-                                }).toList();
-
-                          return Text(
-                              brandNames.isEmpty ? "-" : brandNames.join(", "),
-                              textAlign: TextAlign.center,
+                        subtitle:
+                            supplier.brandId.isEmpty
+                                ? const Text(
+                                  "-",
+                                  textAlign: TextAlign.center,
                                   style: TextStyle(color: Colors.white),
-                                );
-                          },
-                      ),
+                                )
+                                : StreamBuilder<QuerySnapshot>(
+                                  stream:
+                                      FirebaseFirestore.instance
+                                          .collection('Brand')
+                                          .where(
+                                            FieldPath.documentId,
+                                            whereIn: supplier.brandId,
+                                          )
+                                          .snapshots(),
+                                  builder: (context, brandSnap) {
+                                    if (!brandSnap.hasData)
+                                      return Text(
+                                        "-",
+                                        style: TextStyle(color: Colors.white),
+                                      );
+
+                                    final brandNames =
+                                        brandSnap.data!.docs.map((doc) {
+                                          final b =
+                                              doc.data()
+                                                  as Map<String, dynamic>;
+                                          return b['nama'] ?? "-";
+                                        }).toList();
+
+                                    return Text(
+                                      brandNames.isEmpty
+                                          ? "-"
+                                          : brandNames.join(", "),
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(color: Colors.white),
+                                    );
+                                  },
+                                ),
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => DetailInfoSupplierScreen(supplier: supplier, role: widget.role,),
+                              builder:
+                                  (context) => DetailInfoSupplierScreen(
+                                    supplier: supplier,
+                                    role: widget.role,
+                                  ),
                             ),
                           );
                         },
@@ -179,20 +208,24 @@ class _DetailsupplierScreenState extends State<DetailSupplierScreen> {
               },
             ),
           ],
-          ),
+        ),
       ),
       floatingActionButton:
-       widget.role == "pimpinan" || widget.role == "admin" ?
-              FloatingActionButton(
-                onPressed: (){
-                  Navigator.of(context).push(MaterialPageRoute(builder: (context) => TambahSupplierScreen()));
-              }, 
-             child: Icon(Icons.add),
-             foregroundColor: Colors.white, 
-             backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
-             shape: CircleBorder(),
+          widget.role == "pimpinan" || widget.role == "admin"
+              ? FloatingActionButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => TambahSupplierScreen(),
+                    ),
+                  );
+                },
+                child: Icon(Icons.add),
+                foregroundColor: Colors.white,
+                backgroundColor: Color.fromRGBO(120, 0, 0, 1.0),
+                shape: CircleBorder(),
               )
               : null,
-    );  
+    );
   }
 }

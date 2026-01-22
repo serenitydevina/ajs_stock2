@@ -230,7 +230,7 @@ List<String> _selectedBrandnama = [];
                       ),
                         suffixIcon: IconButton(
                       onPressed: (){
-                        _namaController.clear();}, 
+                        _alamatController.clear();}, 
                       icon: Icon(Icons.cancel_outlined, 
                         color: Colors.black),
                       ),
@@ -261,7 +261,7 @@ List<String> _selectedBrandnama = [];
                       ),
                         suffixIcon: IconButton(
                       onPressed: (){
-                        _namaController.clear();}, 
+                        _telpController.clear();}, 
                       icon: Icon(Icons.cancel_outlined, 
                         color: Colors.black),
                       ),

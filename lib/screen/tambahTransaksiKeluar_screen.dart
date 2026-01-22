@@ -88,7 +88,7 @@ class _TambahtransaksikeluarScreenState
   void tambahItem() {
     if (selectedBarangId == null || jumlahBarang <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Barang dan jumlah harus dinput')),
+        const SnackBar(content: Text('Barang dan jumlah harus diinput')),
       );
       return;
     }

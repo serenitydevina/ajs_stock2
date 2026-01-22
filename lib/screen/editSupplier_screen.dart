@@ -19,6 +19,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
   //String? _selectedBrand;
   List<String> _selectedBrands = [];
   List<String> _selectedBrandnama = [];
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -99,6 +100,22 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
   }
 
   Future<void> _updateData() async {
+
+    _formKey.currentState!.validate();
+
+  if(_selectedBrands.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Minimal pilih 1 brand')),
+      );
+      return;
+    }
+    if(_isLoading) return;
+    if(!_formKey.currentState!.validate()|| _selectedBrands.isEmpty) return;
+  //if(!_formKey.currentState!.validate()) return;
+  setState(() {
+    _isLoading = true;
+
+  });
     final newNama = _namaController.text.trim();
     final newBrand = _selectedBrands;
     final newBrandnama = _selectedBrandnama;
@@ -300,7 +317,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
-                        _namaController.clear();
+                        _alamatController.clear();
                       },
                       icon: Icon(Icons.cancel_outlined, color: Colors.black),
                     ),
@@ -331,7 +348,7 @@ class _EditsupplierScreenState extends State<EditSupplierScreen> {
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
-                        _namaController.clear();
+                        _telpController.clear();
                       },
                       icon: Icon(Icons.cancel_outlined, color: Colors.black),
                     ),

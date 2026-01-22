@@ -309,7 +309,7 @@ try{
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
-                        _namaController.clear();
+                        _kategoriController.clear();
                       },
                       icon: Icon(Icons.cancel_outlined, 
                       color: Colors.black,
@@ -342,7 +342,7 @@ try{
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
-                        _namaController.clear();
+                        _hargaController.clear();
                       },
                       icon: Icon(Icons.cancel_outlined, 
                       color: Colors.black,
@@ -373,7 +373,7 @@ try{
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
-                        _namaController.clear();
+                        _lokasiController.clear();
                       },
                       icon: Icon(Icons.cancel_outlined, 
                       color: Colors.black,
@@ -405,7 +405,7 @@ try{
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
-                        _namaController.clear();
+                        _stokController.clear();
                       },
                       icon: Icon(Icons.cancel_outlined, 
                       color: Colors.black,

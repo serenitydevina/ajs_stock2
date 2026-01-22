@@ -290,21 +290,51 @@ class TransaksiService {
       }
     });
 
-    for(final item in itemLama){
-      await StokService.updateStok(
-        barangId: item.barangId,
-        operator: -item.jumlah,
-        namaBarang: item.barangNama,
-      );
-    }
-    for (var item in itemsBaru) {
-      await StokService.updateStok(
-        barangId: item.barangId,
-        operator: item.jumlah,
-        namaBarang: item.barangNama,
-      );
-    }
+    // for(final item in itemLama){
+    //   await StokService.updateStok(
+    //     barangId: item.barangId,
+    //     operator: -item.jumlah,
+    //     namaBarang: item.barangNama,
+    //   );
+    // }
+    // for (var item in itemsBaru) {
+    //   await StokService.updateStok(
+    //     barangId: item.barangId,
+    //     operator: item.jumlah,
+    //     namaBarang: item.barangNama,
+    //   );
+    // }
+
+    final Map<String, ItemTransaksi> mapLama = {
+      for(var item in itemLama) item.barangId: item,
+    };
+     final Map<String, ItemTransaksi> mapBaru = {
+    for (var i in itemsBaru) i.barangId: i
+  };
+
+  final semuaBarangId = {
+    ...mapLama.keys,
+    ...mapBaru.keys,
+  };
+  for (final barangId in semuaBarangId) {
+    final lama = mapLama[barangId]?.jumlah ?? 0;
+    final baru = mapBaru[barangId]?.jumlah ?? 0;
+
+    final selisih = baru - lama;
+
+    // jika tidak ada perubahan, LEWATI
+    if (selisih == 0) continue;
+
+    final namaBarang =
+        mapBaru[barangId]?.barangNama ?? mapLama[barangId]!.barangNama;
+
+    await StokService.updateStok(
+      barangId: barangId,
+      operator: selisih, 
+      namaBarang: namaBarang,
+    );
   }
+}
 
   static Future<void> editTransaksiKeluar({
     required String pelangganId,
@@ -354,30 +384,62 @@ class TransaksiService {
 
       // simpan item baru + apply stok baru
       for (final item in itemsBaru) {
-        tr.set(transaksiRef.collection('Items').doc(), item.toMap());
+        tr.set(transaksiRef.collection('Items').doc(), item.toMap()
+        );
 
         // tr.update(
         //   firestore.collection('Barang').doc(item.barangId),
         //   {'stok': FieldValue.increment(-item.jumlah)}, // - baru
         // );
-        for (final item in itemsLama) {
-          await StokService.updateStok(
-            barangId: item.barangId,
-            operator: item.jumlah,
-            namaBarang: item.barangNama,
-          );
-        }
+        // for (final item in itemsLama) {
+        //   await StokService.updateStok(
+        //     barangId: item.barangId,
+        //     operator: item.jumlah,
+        //     namaBarang: item.barangNama,
+        //   );
+        // }
 
-        for (final item in itemsBaru) {
-          await StokService.updateStok(
-            barangId: item.barangId,
-            operator: -item.jumlah,
-            namaBarang: item.barangNama,
-          );
-        }
+        // for (final item in itemsBaru) {
+        //   await StokService.updateStok(
+        //     barangId: item.barangId,
+        //     operator: -item.jumlah,
+        //     namaBarang: item.barangNama,
+        //   );
+        // }
       }
     });
+    final Map<String, ItemTransaksi> mapLama = {
+    for (var i in itemsLama) i.barangId: i
+  };
+
+  final Map<String, ItemTransaksi> mapBaru = {
+    for (var i in itemsBaru) i.barangId: i
+  };
+
+  final semuaBarangId = {
+    ...mapLama.keys,
+    ...mapBaru.keys,
+  };
+
+  for (final barangId in semuaBarangId) {
+    final lama = mapLama[barangId]?.jumlah ?? 0;
+    final baru = mapBaru[barangId]?.jumlah ?? 0;
+
+    final selisih = baru - lama;
+
+    // jika tidak ada perubahan, LEWATI
+    if (selisih == 0) continue;
+
+    final namaBarang =
+        mapBaru[barangId]?.barangNama ?? mapLama[barangId]!.barangNama;
+
+    await StokService.updateStok(
+      barangId: barangId,
+      operator: -selisih, // KELUAR → stok berkurang
+      namaBarang: namaBarang,
+    );
   }
+}
 
   static Future<void> deleteTransaksi({
     required String transaksiId,

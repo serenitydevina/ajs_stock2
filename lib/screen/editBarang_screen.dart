@@ -337,7 +337,7 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
-                        _namaController.clear();
+                        _kategoriController.clear();
                       },
                       icon: Icon(Icons.cancel_outlined, 
                       color: Colors.black,
@@ -370,7 +370,7 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
-                        _namaController.clear();
+                        _hargaController.clear();
                       },
                       icon: Icon(Icons.cancel_outlined, 
                       color: Colors.black,
@@ -401,7 +401,7 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
-                        _namaController.clear();
+                        _lokasiController.clear();
                       },
                       icon: Icon(Icons.cancel_outlined, 
                       color: Colors.black,
@@ -433,7 +433,7 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
-                        _namaController.clear();
+                        _stokController.clear();
                       },
                       icon: Icon(Icons.cancel_outlined, 
                       color: Colors.black,
@@ -455,7 +455,7 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
                   maxLines: 5,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
-                    hintText: "Deskrispsi",
+                    hintText: "Deskripsi",
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(
                       )

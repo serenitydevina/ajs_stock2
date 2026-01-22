@@ -255,7 +255,7 @@ class _SearchScreenState extends State<ProdukScreen> {
                                             style: TextStyle(
                                               color: Colors.white,
                                             ),
-                                            // maxLines: 1,
+                                            //maxLines: 1,
                                             //overflow: TextOverflow.ellipsis,
                                           );
                                         },
