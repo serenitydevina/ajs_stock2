@@ -523,7 +523,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   // PRODUK → Tambah Barang
-  if (_currentIndex == 1 && widget.role == 'pimpinan' || widget.role == 'admin') {
+  if (_currentIndex == 1 && (widget.role == 'pimpinan' || widget.role == 'admin')) {
     return FloatingActionButton(
       onPressed: () {
         Navigator.push(
