@@ -177,6 +177,7 @@ Future<void> _loadData() async{
                         decoration: InputDecoration(
                           labelText: 'Nama',
                           border: OutlineInputBorder(),
+                          //suffixIcon: IconButton(onPressed: _namaController.clear, icon: Icon(Icons.cancel_outlined)),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {

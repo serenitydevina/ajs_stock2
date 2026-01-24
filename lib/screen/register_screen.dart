@@ -46,7 +46,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           titleTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'Righteous', fontSize: 30, ),
           content: SingleChildScrollView(
             child: Text("Gambar profil perusahaan di halaman ini \n"
-            "adalah tempat pengisian foto profil akun anda.\n"
+            "adalah tempat pengisian foto profil akun anda. Anda hanya perlu klik gambar tersebut dan memilih camera atau galeri untuk mengunggah gambar profil. \n"
             "Namun, anda tidak wajib isi foto profil di halaman ini, anda masih bisa pilih foto profil di halaman edit profil akun.",
             textAlign: TextAlign.justify, style: TextStyle(color: Colors.white),
             ),

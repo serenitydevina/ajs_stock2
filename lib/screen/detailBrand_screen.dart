@@ -41,8 +41,7 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
           title: Text('Informasi', textAlign: TextAlign.center,),
           titleTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'Righteous', fontSize: 30, ),
           content: SingleChildScrollView(
-            child: Text("Tombol di ujung kiri halaman ini \n"
-            "untuk menonaktifkan brand yang dipilih (brand tidak dapat digunakan).\n"
+            child: Text("Tombol di ujung kiri halaman ini untuk menonaktifkan brand yang dipilih (brand tidak dapat digunakan) dengan cara klik tombol tersebut.\n"
             "Jika warna merah, artinya brand masih aktif.\n"
             "Jika warna abu-abu, artinya brand tidak aktif.",
             textAlign: TextAlign.justify, style: TextStyle(color: Colors.white),
