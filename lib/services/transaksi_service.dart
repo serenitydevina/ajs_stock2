@@ -336,79 +336,196 @@ class TransaksiService {
   }
 }
 
-  static Future<void> editTransaksiKeluar({
-    required String pelangganId,
-    required String transaksiId,
-    required String pelangganNama,
-    // required String tanggal,
-    required DateTime tanggalTransaksi,
-    required List<ItemTransaksi> itemsBaru,
-  }) async {
-    final firestore = FirebaseFirestore.instance;
-    final transaksiRef = firestore.collection('Transaksi').doc(transaksiId);
+//   static Future<void> editTransaksiKeluar({
+//     required String pelangganId,
+//     required String transaksiId,
+//     required String pelangganNama,
+//     // required String tanggal,
+//     required DateTime tanggalTransaksi,
+//     required List<ItemTransaksi> itemsBaru,
+//   }) async {
+//     final firestore = FirebaseFirestore.instance;
+//     final transaksiRef = firestore.collection('Transaksi').doc(transaksiId);
 
-    // Ambil item lama
-    final itemsLamaSnap = await transaksiRef.collection('Items').get();
-    final itemsLama =
-        itemsLamaSnap.docs.map((d) => ItemTransaksi.fromDocument(d)).toList();
+//     // Ambil item lama
+//     final itemsLamaSnap = await transaksiRef.collection('Items').get();
+//     final itemsLama =
+//         itemsLamaSnap.docs.map((d) => ItemTransaksi.fromDocument(d)).toList();
 
-    await firestore.runTransaction((tr) async {
-      // update header transaksi
-      tr.update(transaksiRef, {
-        'namaId': pelangganId,
-        'nama': pelangganNama,
-        //'tanggal': tanggal,
-         'tanggalTransaksi': Timestamp.fromDate(
-        DateTime(
-          tanggalTransaksi.year,
-          tanggalTransaksi.month,
-          tanggalTransaksi.day,
-        ),
-      ),
+//   //   await firestore.runTransaction((tr) async {
+//   //     // update header transaksi
+//   //     tr.update(transaksiRef, {
+//   //       'namaId': pelangganId,
+//   //       'nama': pelangganNama,
+//   //       //'tanggal': tanggal,
+//   //        'tanggalTransaksi': Timestamp.fromDate(
+//   //       DateTime(
+//   //         tanggalTransaksi.year,
+//   //         tanggalTransaksi.month,
+//   //         tanggalTransaksi.day,
+//   //       ),
+//   //     ),
 
-        'updatedAt': DateTime.now(),
-      });
+//   //       'updatedAt': DateTime.now(),
+//   //     });
 
-      // rollback stok lama (KELUAR → stok dikembalikan)
-      // for (final item in itemsLama) {
-      //   tr.update(
-      //     firestore.collection('Barang').doc(item.barangId),
-      //     {'stok': FieldValue.increment(item.jumlah)}, // + lama
-      //   );
-      // }
+//   //     // rollback stok lama (KELUAR → stok dikembalikan)
+//   //     // for (final item in itemsLama) {
+//   //     //   tr.update(
+//   //     //     firestore.collection('Barang').doc(item.barangId),
+//   //     //     {'stok': FieldValue.increment(item.jumlah)}, // + lama
+//   //     //   );
+//   //     // }
 
-      // hapus item lama
-      for (final doc in itemsLamaSnap.docs) {
-        tr.delete(doc.reference);
-      }
+//   //     // hapus item lama
+//   //     for (final doc in itemsLamaSnap.docs) {
+//   //       tr.delete(doc.reference);
+//   //     }
 
-      // simpan item baru + apply stok baru
-      for (final item in itemsBaru) {
-        tr.set(transaksiRef.collection('Items').doc(), item.toMap()
-        );
+//   //     // simpan item baru + apply stok baru
+//   //     for (final item in itemsBaru) {
+//   //       tr.set(transaksiRef.collection('Items').doc(), item.toMap()
+//   //       );
 
-        // tr.update(
-        //   firestore.collection('Barang').doc(item.barangId),
-        //   {'stok': FieldValue.increment(-item.jumlah)}, // - baru
-        // );
-        // for (final item in itemsLama) {
-        //   await StokService.updateStok(
-        //     barangId: item.barangId,
-        //     operator: item.jumlah,
-        //     namaBarang: item.barangNama,
-        //   );
-        // }
+//   //       // tr.update(
+//   //       //   firestore.collection('Barang').doc(item.barangId),
+//   //       //   {'stok': FieldValue.increment(-item.jumlah)}, // - baru
+//   //       // );
+//   //       // for (final item in itemsLama) {
+//   //       //   await StokService.updateStok(
+//   //       //     barangId: item.barangId,
+//   //       //     operator: item.jumlah,
+//   //       //     namaBarang: item.barangNama,
+//   //       //   );
+//   //       // }
 
-        // for (final item in itemsBaru) {
-        //   await StokService.updateStok(
-        //     barangId: item.barangId,
-        //     operator: -item.jumlah,
-        //     namaBarang: item.barangNama,
-        //   );
-        // }
-      }
-    });
-    final Map<String, ItemTransaksi> mapLama = {
+//   //       // for (final item in itemsBaru) {
+//   //       //   await StokService.updateStok(
+//   //       //     barangId: item.barangId,
+//   //       //     operator: -item.jumlah,
+//   //       //     namaBarang: item.barangNama,
+//   //       //   );
+//   //       // }
+//   //     }
+//   //   });
+
+//   //   final Map<String, ItemTransaksi> mapLama = {
+//   //   for (var i in itemsLama) i.barangId: i
+//   // };
+
+//   // final Map<String, ItemTransaksi> mapBaru = {
+//   //   for (var i in itemsBaru) i.barangId: i
+//   // };
+
+//   // final semuaBarangId = {
+//   //   ...mapLama.keys,
+//   //   ...mapBaru.keys,
+//   // };
+
+//   // for (final barangId in semuaBarangId) {
+//   //   final lama = mapLama[barangId]?.jumlah ?? 0;
+//   //   final baru = mapBaru[barangId]?.jumlah ?? 0;
+
+//   //   final selisih = baru - lama;
+
+//   //   // jika tidak ada perubahan, LEWATI
+//   //   if (selisih == 0) continue;
+
+//   //   final namaBarang =
+//   //       mapBaru[barangId]?.barangNama ?? mapLama[barangId]!.barangNama;
+
+//   //   await StokService.updateStok(
+//   //     barangId: barangId,
+//   //     operator: -selisih, // KELUAR → stok berkurang
+//   //     namaBarang: namaBarang,
+//   //   );
+//   // }
+//   final Map<String, ItemTransaksi> mapLama = {
+//     for (var i in itemsLama) i.barangId: i
+//   };
+
+//   final Map<String, ItemTransaksi> mapBaru = {
+//     for (var i in itemsBaru) i.barangId: i
+//   };
+
+//   final semuaBarangId = {
+//     ...mapLama.keys,
+//     ...mapBaru.keys,
+//   };
+//   await firestore.runTransaction((tr) async {
+//   // update header transaksi
+//   tr.update(transaksiRef, {
+//     'namaId': pelangganId,
+//     'nama': pelangganNama,
+//     'tanggalTransaksi': Timestamp.fromDate(
+//       DateTime(
+//         tanggalTransaksi.year,
+//         tanggalTransaksi.month,
+//         tanggalTransaksi.day,
+//       ),
+//     ),
+//     'updatedAt': DateTime.now(),
+//   });
+
+//   // hapus item lama
+//   for (final doc in itemsLamaSnap.docs) {
+//     tr.delete(doc.reference);
+//   }
+
+//   // simpan item baru
+//   for (final item in itemsBaru) {
+//     tr.set(transaksiRef.collection('Items').doc(), item.toMap());
+//   }
+
+//   // 🔥 UPDATE STOK + VALIDASI DI SINI
+//   for (final barangId in semuaBarangId) {
+//     final lama = mapLama[barangId]?.jumlah ?? 0;
+//     final baru = mapBaru[barangId]?.jumlah ?? 0;
+//     final selisih = baru - lama;
+
+//     if (selisih == 0) continue;
+
+//     final barangRef =
+//         firestore.collection('Barang').doc(barangId);
+
+//     final snap = await tr.get(barangRef);
+//     final stok = (snap['stok'] ?? 0) as int;
+
+//     final newStok = stok - selisih;
+
+//     if (newStok < 0) {
+//       throw Exception('Stok tidak mencukupi');
+//     }
+
+//     tr.update(barangRef, {
+//       'stok': newStok,
+//       'notifikasi': newStok <= 10,
+//     });
+//   }
+// });
+
+//   }
+
+static Future<void> editTransaksiKeluar({
+  required String pelangganId,
+  required String transaksiId,
+  required String pelangganNama,
+  required DateTime tanggalTransaksi,
+  required List<ItemTransaksi> itemsBaru,
+}) async {
+  final firestore = FirebaseFirestore.instance;
+  final transaksiRef =
+      firestore.collection('Transaksi').doc(transaksiId);
+
+  // Ambil item lama (di luar transaction boleh)
+  final itemsLamaSnap =
+      await transaksiRef.collection('Items').get();
+
+  final itemsLama = itemsLamaSnap.docs
+      .map((d) => ItemTransaksi.fromDocument(d))
+      .toList();
+
+  final Map<String, ItemTransaksi> mapLama = {
     for (var i in itemsLama) i.barangId: i
   };
 
@@ -421,25 +538,95 @@ class TransaksiService {
     ...mapBaru.keys,
   };
 
-  for (final barangId in semuaBarangId) {
-    final lama = mapLama[barangId]?.jumlah ?? 0;
-    final baru = mapBaru[barangId]?.jumlah ?? 0;
+  await firestore.runTransaction((tr) async {
+    
+    // READ SEMUA STOK DULU
+    final Map<String, int> stokAwal = {};
 
-    final selisih = baru - lama;
+    for (final barangId in semuaBarangId) {
+      final barangRef =
+          firestore.collection('Barang').doc(barangId);
 
-    // jika tidak ada perubahan, LEWATI
-    if (selisih == 0) continue;
+      final snap = await tr.get(barangRef);
 
-    final namaBarang =
-        mapBaru[barangId]?.barangNama ?? mapLama[barangId]!.barangNama;
+      if (!snap.exists) {
+        throw Exception('Barang tidak ditemukan');
+      }
 
-    await StokService.updateStok(
-      barangId: barangId,
-      operator: -selisih, // KELUAR → stok berkurang
-      namaBarang: namaBarang,
-    );
-  }
+      final data = snap.data()!;
+      final stokRaw = data['stok'] ?? 0;
+      final int stok = stokRaw is int
+          ? stokRaw
+          : (stokRaw as num).toInt();
+
+      stokAwal[barangId] = stok;
+    }
+
+    
+    //VALIDASI STOK
+    for (final barangId in semuaBarangId) {
+      final lama = mapLama[barangId]?.jumlah ?? 0;
+      final baru = mapBaru[barangId]?.jumlah ?? 0;
+
+      final selisih = baru - lama;
+      if (selisih == 0) continue;
+
+      final newStok = stokAwal[barangId]! - selisih;
+
+      if (newStok < 0) {
+        throw Exception(
+          'Stok tidak mencukupi',
+        );
+      }
+    }
+
+    //WRITE (SETELAH SEMUA READ)
+    // update header
+    tr.update(transaksiRef, {
+      'namaId': pelangganId,
+      'nama': pelangganNama,
+      'tanggalTransaksi': Timestamp.fromDate(
+        DateTime(
+          tanggalTransaksi.year,
+          tanggalTransaksi.month,
+          tanggalTransaksi.day,
+        ),
+      ),
+      'updatedAt': DateTime.now(),
+    });
+
+    // hapus item lama
+    for (final doc in itemsLamaSnap.docs) {
+      tr.delete(doc.reference);
+    }
+
+    // simpan item baru
+    for (final item in itemsBaru) {
+      tr.set(
+        transaksiRef.collection('Items').doc(),
+        item.toMap(),
+      );
+    }
+
+    // update stok
+    for (final barangId in semuaBarangId) {
+      final lama = mapLama[barangId]?.jumlah ?? 0;
+      final baru = mapBaru[barangId]?.jumlah ?? 0;
+
+      final selisih = baru - lama;
+      if (selisih == 0) continue;
+
+      tr.update(
+        firestore.collection('Barang').doc(barangId),
+        {
+          'stok': stokAwal[barangId]! - selisih,
+          'notifikasi': (stokAwal[barangId]! - selisih) <= 10,
+        },
+      );
+    }
+  });
 }
+
 
   static Future<void> deleteTransaksi({
     required String transaksiId,

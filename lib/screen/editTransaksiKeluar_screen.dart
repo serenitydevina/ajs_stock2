@@ -196,9 +196,11 @@ final ts = Transaksisnapshot['tanggalTransaksi'] as Timestamp;
     Navigator.pop(context);
     //await transaksiRef.update({'supplierId': selectedSupplier, 'tanggal': _dateController.text});
   } catch(e){
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Transaksi berhasil diperbarui')),
-    );
+   final message = e.toString().replaceFirst('Exception: ', '');
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(message)),
+  );
   }
    }
 

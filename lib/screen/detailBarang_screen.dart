@@ -239,52 +239,58 @@ class _DetailbarangScreenState extends State<DetailBarangScreen> {
                     ),
                   ),
                 ),
-               ElevatedButton(
-                 onPressed: () async{
-                         await Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditBarangScreen(barang: widget.barang)));
-                         
-                 },
-                 child: Text(
-                         'Edit Informasi',
-                         style: TextStyle(color: Colors.white),
-                 ),
-                 style: ElevatedButton.styleFrom(
-                         backgroundColor: Color.fromRGBO(0, 48, 73, 1.0),
-                         shape: RoundedRectangleBorder(
-                   borderRadius: BorderRadius.circular(50),
-                          ),
-               padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
-                         ),
-                 ),
+               Visibility(
+                visible: widget.role == 'pimpinan' || widget.role == 'admin' ,
+                 child: ElevatedButton(
+                   onPressed: () async{
+                           await Navigator.of(context).push(MaterialPageRoute(builder: (context) => EditBarangScreen(barang: widget.barang)));
+                           
+                   },
+                   child: Text(
+                           'Edit Informasi',
+                           style: TextStyle(color: Colors.white),
+                   ),
+                   style: ElevatedButton.styleFrom(
+                           backgroundColor: Color.fromRGBO(0, 48, 73, 1.0),
+                           shape: RoundedRectangleBorder(
+                     borderRadius: BorderRadius.circular(50),
+                            ),
+                 padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
+                           ),
+                   ),
+               ),
           SizedBox(height: 10,),
-               ElevatedButton(
-                 onPressed: () async{
-                        // await FirebaseFirestore.instance.collection('Barang').doc(widget.barang.id).delete();
-                         final confirm = await _deleteDialog();
-                         if (confirm == true) {
-                           await FirebaseFirestore.instance
-                               .collection('Barang')
-                               .doc(widget.barang.id)
-                               .delete();
+               Visibility(
+                visible: widget.role == 'pimpinan' || widget.role == 'admin' ,
+                 child: ElevatedButton(
+                   onPressed: () async{
+                          // await FirebaseFirestore.instance.collection('Barang').doc(widget.barang.id).delete();
+                           final confirm = await _deleteDialog();
+                           if (confirm == true) {
+                             await FirebaseFirestore.instance
+                                 .collection('Barang')
+                                 .doc(widget.barang.id)
+                                 .delete();
+                             //Navigator.pop(context);
+                           }
+                           if(!mounted) return;
                            //Navigator.pop(context);
-                         }
-                         if(!mounted) return;
-                         //Navigator.pop(context);
-                         
-                        //  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Barang berhasil dihapus')));
-                 },
-                 child: Text(
-                         'Hapus Barang',
-                         style: TextStyle(color: Colors.white),
-                 ),
-                 style: ElevatedButton.styleFrom(
-                         backgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
-                         shape: RoundedRectangleBorder(
-                   borderRadius: BorderRadius.circular(50),
-                          ),
-               padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
-                         ),
-                 ),
+                           
+                          //  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Barang berhasil dihapus')));
+                   },
+                   child: Text(
+                           'Hapus Barang',
+                           style: TextStyle(color: Colors.white),
+                   ),
+                   style: ElevatedButton.styleFrom(
+                           backgroundColor:  Color.fromRGBO(193, 18, 31, 1.0),
+                           shape: RoundedRectangleBorder(
+                     borderRadius: BorderRadius.circular(50),
+                            ),
+                 padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
+                           ),
+                   ),
+               ),
             ],
             
             ),
