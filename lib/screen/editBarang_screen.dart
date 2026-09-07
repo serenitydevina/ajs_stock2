@@ -144,6 +144,7 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
       const SnackBar(content: Text("Data Barang berhasil diperbarui")),
     );
     Navigator.of(context).pop();
+    return;
   }
 
   if(await _cekDuplikat(key)){
@@ -166,6 +167,62 @@ class _EditbarangScreenState extends State<EditBarangScreen> {
       'brandId': newBrand,
       'gambarUrl': finalGambarUrl,
   });
+
+  if (!mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text("Data Barang berhasil diperbarui")),
+  );
+  Navigator.of(context).pop();
+  
+ //Versi ke2 : 
+  //  // Cek duplikat hanya jika nama berubah
+  // if (newNama != widget.barang.nama) {
+  //   if (await _cekDuplikat(key)) {
+  //     if (!mounted) return;
+
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Barang ini sudah ada"),
+  //       ),
+  //     );
+  //     return;
+  //   }
+  // }
+
+  // try {
+  //   await FirebaseFirestore.instance
+  //       .collection('Barang')
+  //       .doc(widget.barang.id)
+  //       .update({
+  //     'nama': newNama,
+  //     'key': key,
+  //     'kategori': newKategori,
+  //     'harga': newHarga,
+  //     'lokasi': newLokasi,
+  //     'stok': int.tryParse(newStok) ?? 0,
+  //     'deskripsi': newDeskripsi.isEmpty ? '-' : newDeskripsi,
+  //     'brandId': newBrand,
+  //     'gambarUrl': finalGambarUrl,
+  //   });
+
+  //   if (!mounted) return;
+
+  //   ScaffoldMessenger.of(context).showSnackBar(
+  //     const SnackBar(
+  //       content: Text("Data Barang berhasil diperbarui"),
+  //     ),
+  //   );
+
+  //   Navigator.of(context).pop(true);
+  // } catch (e) {
+  //   if (!mounted) return;
+
+  //   ScaffoldMessenger.of(context).showSnackBar(
+  //     SnackBar(
+  //       content: Text("Gagal memperbarui barang: $e"),
+  //     ),
+  //   );
+  // }
 
   //Navigator.of(context).pop();
 }
