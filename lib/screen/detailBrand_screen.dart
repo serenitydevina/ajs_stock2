@@ -106,8 +106,24 @@ class _DetailbrandScreenState extends State<DetailBrandScreen> {
       stream: FirebaseFirestore.instance
         .collection('Barang')
         .where('brandId', isEqualTo: widget.brand.id)
+        .orderBy('nama', descending: false)
         .snapshots(),
       builder: (context, snapshot){
+        if (snapshot.hasError) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Text(
+            'Terjadi error:\n${snapshot.error}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.red,
+              fontSize: 16,
+            ),
+          ),
+        ),
+      );
+    }
         if(!snapshot.hasData){
           return Center(child: CircularProgressIndicator());
         }
